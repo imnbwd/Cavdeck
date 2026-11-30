@@ -938,4 +938,6 @@
   <data name="Metadata_Block_Encryption" xml:space="preserve"><value>暗号化設定を安全に維持できません。</value></data>
   <data name="Metadata_Block_Retention" xml:space="preserve"><value>保持設定が有効か、確認できません。</value></data>
   <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>このストレージクラスを安全に維持できません。</value></data>
+  <data name="Metadata_Stale" xml:space="preserve"><value>前回取得した値を表示しています。編集前に更新してください。</value></data>
+  <data name="Metadata_Advanced" xml:space="preserve"><value>その他の HTTP メタデータ</value></data>
 </root>

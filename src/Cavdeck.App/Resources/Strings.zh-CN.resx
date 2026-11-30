@@ -942,4 +942,6 @@
   <data name="Metadata_Block_Encryption" xml:space="preserve"><value>无法安全保留对象的加密配置，已禁用编辑。</value></data>
   <data name="Metadata_Block_Retention" xml:space="preserve"><value>对象存在保留策略或无法确认保留状态，已禁用编辑。</value></data>
   <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>无法安全保留此存储类型，已禁用编辑。</value></data>
+  <data name="Metadata_Stale" xml:space="preserve"><value>当前显示上次加载的值，请刷新后再编辑。</value></data>
+  <data name="Metadata_Advanced" xml:space="preserve"><value>其他 HTTP 元数据</value></data>
 </root>

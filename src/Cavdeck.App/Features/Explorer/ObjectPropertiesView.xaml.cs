@@ -19,10 +19,14 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
     private readonly CancellationTokenSource _lifetime = new();
     private ObjectMetadataSnapshot? _snapshot;
     private bool _started, _busy, _disposed, _metadata;
+    private bool _stale;
+    private string? _loadError;
 
     public LocalizationService Texts { get; }
     public string ObjectName { get; }
     public string ConnectionName { get; }
+    public ObjectFileKind FileKind => ObjectFileKinds.Classify(ObjectName, false);
+    public FileIconKind IconKind => FileIconKinds.Classify(ObjectName, false);
     public bool WriteAttempted { get; private set; }
 
     public ObjectPropertiesView(LocalizationService texts, DialogService dialogs, string name, string connection,
@@ -47,17 +51,20 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
         if (_busy || _disposed) return;
         _busy = true; ReloadButton.IsEnabled = false;
         LoadingBar.Visibility = Visibility.Visible; Actions.Visibility = Visibility.Collapsed;
-        SetStatus(Texts["Explorer_Loading"]); Facts.Children.Clear(); _snapshot = null;
+        _loadError = null;
+        _stale = true;
+        EditButton.IsEnabled = false;
+        SetStatus(Texts["Explorer_Loading"]);
         try
         {
             var result = await _read(_lifetime.Token);
-            if (!_disposed) { _snapshot = result; Render(); }
+            if (!_disposed) { _snapshot = result; _stale = false; }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
         catch (Exception ex)
         {
             DiagnosticLog.Current.Queue("object-metadata", ex);
-            if (!_disposed) SetStatus(Error(ex));
+            if (!_disposed) { _loadError = Error(ex); SetStatus(_loadError); }
         }
         finally
         {
@@ -89,12 +96,16 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
             foreach (var pair in value.Values.Custom.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
                 AddFact(pair.Key, pair.Value);
         }
-        SetStatus(_busy ? Texts["Explorer_Loading"] : _metadata && value.EditBlock != MetadataEditBlock.None
-            ? Texts["Metadata_Block_" + value.EditBlock] : "");
+        SetStatus(_busy ? Texts["Explorer_Loading"] : _loadError is not null
+            ? _loadError + " " + Texts["Metadata_Stale"]
+            : _metadata && value.EditBlock != MetadataEditBlock.None
+                ? Texts["Metadata_Block_" + value.EditBlock] : "");
         CopyButton.Content = Texts[_metadata ? "Metadata_CopyValues" : "Metadata_Copy"];
         Actions.Visibility = Visibility.Visible;
         EditButton.Visibility = _metadata ? Visibility.Visible : Visibility.Collapsed;
-        EditButton.IsEnabled = value.EditBlock == MetadataEditBlock.None;
+        EditButton.IsEnabled = !_busy && !_stale && value.EditBlock == MetadataEditBlock.None;
+        EditButton.ToolTip = value.EditBlock != MetadataEditBlock.None ? Texts["Metadata_Block_" + value.EditBlock] : null;
+        ToolTipService.SetShowOnDisabled(EditButton, true);
     }
 
     private IEnumerable<KeyValuePair<string, string?>> GeneralFacts(ObjectMetadataSnapshot value)
@@ -136,15 +147,15 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
     {
         if (_snapshot is not { } value) return;
         IEnumerable<KeyValuePair<string, string?>> pairs = _metadata
-            ? MetadataFields.Headers(value.Values.Http).Concat(value.Values.Custom.Select(p =>
+            ? MetadataFields.Headers(value.Values.Http).Where(p => !string.IsNullOrWhiteSpace(p.Value)).Concat(value.Values.Custom.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p =>
                 new KeyValuePair<string, string?>(p.Key, p.Value)))
             : GeneralFacts(value);
-        _copy(string.Join(Environment.NewLine, pairs.Where(p => !string.IsNullOrWhiteSpace(p.Value)).Select(p => p.Key + ": " + p.Value)));
+        _copy(string.Join(Environment.NewLine, pairs.Where(p => p.Value is not null).Select(p => p.Key + ": " + p.Value)));
     }
 
     private void Edit_Click(object sender, RoutedEventArgs e)
     {
-        if (_snapshot is not { EditBlock: MetadataEditBlock.None } original) return;
+        if (_busy || _stale || _snapshot is not { EditBlock: MetadataEditBlock.None } original) return;
         var editor = new ObjectMetadataEditor(Texts, original);
         ObjectMetadataSnapshot? updated = null;
         _dialogs.ShowWithAsyncValidation(new DialogRequest

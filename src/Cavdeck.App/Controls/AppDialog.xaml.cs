@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Input;
 using Cavdeck.App.Features.Diagnostics;
 
 namespace Cavdeck.App.Controls;
@@ -72,6 +73,13 @@ public partial class AppDialog : Window
         PrimaryAction.Content = request.PrimaryText;
         // Enter should never silently confirm deletion or overwriting.
         PrimaryAction.IsDefault = !request.ExplicitSubmit && DialogInteractionPolicy.IsPrimaryDefault(request.Tone);
+        if (request.ExplicitSubmit)
+            PreviewKeyDown += (_, args) =>
+            {
+                if (args.Key != Key.S || Keyboard.Modifiers != ModifierKeys.Control) return;
+                args.Handled = true;
+                if (PrimaryAction.IsEnabled) Primary_Click(PrimaryAction, new RoutedEventArgs());
+            };
         PrimaryAction.Style = (Style)FindResource(
             request.Tone == DialogTone.Danger ? "DangerButton" : "PrimaryButton");
 

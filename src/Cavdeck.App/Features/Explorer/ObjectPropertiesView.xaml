@@ -9,13 +9,17 @@
       <RowDefinition Height="*"/>
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
-    <StackPanel Margin="0,0,0,12">
-      <TextBlock Text="{Binding ObjectName}" FontSize="17" FontWeight="SemiBold"
-                 TextTrimming="CharacterEllipsis" ToolTip="{Binding ObjectName}"
-                 Foreground="{DynamicResource PrimaryTextBrush}"/>
-      <TextBlock Text="{Binding ConnectionName}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"
-                 Foreground="{DynamicResource MutedTextBrush}" ToolTip="{Binding ConnectionName}"/>
-    </StackPanel>
+    <Grid Margin="0,0,0,12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Path Style="{StaticResource FileGlyph}" Width="32" Height="32" Margin="0,0,12,0"/>
+      <StackPanel Grid.Column="1">
+        <TextBlock Text="{Binding ObjectName}" FontSize="17" FontWeight="SemiBold"
+                   TextTrimming="CharacterEllipsis" ToolTip="{Binding ObjectName}"
+                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+        <TextBlock Text="{Binding ConnectionName}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"
+                   Foreground="{DynamicResource MutedTextBrush}" ToolTip="{Binding ConnectionName}"/>
+      </StackPanel>
+    </Grid>
     <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,8">
       <DockPanel>
         <Button DockPanel.Dock="Right" x:Name="ReloadButton" Content="{Binding Texts[Explorer_RefreshMenu]}"

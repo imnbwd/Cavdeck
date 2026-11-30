@@ -942,4 +942,6 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Metadata_Block_Encryption" xml:space="preserve"><value>The object's encryption settings cannot be safely preserved.</value></data>
   <data name="Metadata_Block_Retention" xml:space="preserve"><value>The object has an active or unverified retention configuration.</value></data>
   <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>This storage class cannot be safely preserved.</value></data>
+  <data name="Metadata_Stale" xml:space="preserve"><value>Showing the last loaded values; refresh before editing.</value></data>
+  <data name="Metadata_Advanced" xml:space="preserve"><value>Other HTTP metadata</value></data>
 </root>

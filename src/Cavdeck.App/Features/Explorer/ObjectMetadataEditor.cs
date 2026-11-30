@@ -49,16 +49,21 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
     {
         _texts = texts; _original = original;
         Children.Add(Heading(texts["Metadata_Http"]));
+        var advanced = new Expander { Header = texts["Metadata_Advanced"], Margin = new Thickness(0, 8, 0, 0) };
+        var advancedFields = new StackPanel();
+        advanced.Content = advancedFields;
         var fields = MetadataFields.Headers(original.Values.Http);
         _headers = fields.Select(pair => Input(pair.Key, pair.Value)).ToArray();
         for (var i = 0; i < fields.Length; i++)
         {
-            Children.Add(Label(fields[i].Key));
-            Children.Add(_headers[i]);
+            var panel = i < 3 ? (Panel)this : advancedFields;
+            panel.Children.Add(Label(fields[i].Key));
+            panel.Children.Add(_headers[i]);
             if (i == 0 && MetadataFields.SuggestedType(original.Head.Key) is { } suggestion)
             {
                 var use = Button(string.Format(texts["Metadata_UseType"], suggestion), "GhostButton");
                 use.Click += (_, _) => _headers[0].Text = suggestion;
+                use.ToolTip = suggestion;
                 Children.Add(use);
             }
             if (i == 1)
@@ -76,8 +81,21 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
                 };
                 Children.Add(presets);
             }
-            if (i == 5) Children.Add(Label(texts["Metadata_ExpiresHint"]));
+            if (i == 2)
+            {
+                var shortcuts = new WrapPanel();
+                foreach (var disposition in new[] { "inline", "attachment" })
+                {
+                    var preset = Button(disposition, "GhostButton");
+                    preset.Click += (_, _) => _headers[2].Text = disposition;
+                    shortcuts.Children.Add(preset);
+                }
+                Children.Add(shortcuts);
+            }
+            if (i == 5) panel.Children.Add(Label(texts["Metadata_ExpiresHint"]));
         }
+        advanced.IsExpanded = fields.Skip(3).Any(pair => !string.IsNullOrEmpty(pair.Value));
+        Children.Add(advanced);
         Children.Add(Heading(texts["Metadata_Custom"]));
         Children.Add(_custom);
         foreach (var pair in original.Values.Custom.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
@@ -170,6 +188,7 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         foreach (UIElement child in Children)
             if (child != _error && child != _validation) child.IsEnabled = !saving;
         if (saving) _error.Text = _texts["Metadata_Saving"];
+        else if (_error.Text == _texts["Metadata_Saving"]) _error.Text = "";
         CanSubmitChanged?.Invoke(this, EventArgs.Empty);
     }
 

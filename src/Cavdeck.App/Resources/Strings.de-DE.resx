@@ -938,4 +938,6 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Metadata_Block_Encryption" xml:space="preserve"><value>Die Verschlüsselung kann nicht sicher beibehalten werden.</value></data>
   <data name="Metadata_Block_Retention" xml:space="preserve"><value>Die Aufbewahrungseinstellungen sind aktiv oder nicht überprüfbar.</value></data>
   <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>Diese Speicherklasse kann nicht sicher beibehalten werden.</value></data>
+  <data name="Metadata_Stale" xml:space="preserve"><value>Zuletzt geladene Werte; vor der Bearbeitung aktualisieren.</value></data>
+  <data name="Metadata_Advanced" xml:space="preserve"><value>Weitere HTTP-Metadaten</value></data>
 </root>
