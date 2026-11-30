@@ -22,7 +22,11 @@ internal static class MetadataFields
         ".svg" => "image/svg+xml", ".gif" => "image/gif", ".mp4" => "video/mp4",
         ".mp3" => "audio/mpeg", ".pdf" => "application/pdf", ".json" => "application/json",
         ".html" or ".htm" => "text/html", ".css" => "text/css", ".js" => "text/javascript",
-        ".txt" => "text/plain", ".wasm" => "application/wasm", _ => null
+        ".txt" => "text/plain", ".wasm" => "application/wasm",
+        ".pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ".csv" => "text/csv", ".xml" => "application/xml", ".zip" => "application/zip", _ => null
     };
 }
 
@@ -115,18 +119,27 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
 
     private void AddRow(string key, string value)
     {
-        var row = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
+        var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var k = Input(_texts["Metadata_Key"], key);
         var v = Input(_texts["Metadata_Value"], value);
         var remove = Button(_texts["Metadata_Remove"], "GhostButton");
-        row.Children.Add(Label(_texts["Metadata_Key"])); row.Children.Add(k);
-        row.Children.Add(Label(_texts["Metadata_Value"])); row.Children.Add(v); row.Children.Add(remove);
+        var keyGroup = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        keyGroup.Children.Add(Label(_texts["Metadata_Key"])); keyGroup.Children.Add(k);
+        var valueGroup = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        valueGroup.Children.Add(Label(_texts["Metadata_Value"])); valueGroup.Children.Add(v);
+        Grid.SetColumn(valueGroup, 1); Grid.SetColumn(remove, 2);
+        remove.VerticalAlignment = VerticalAlignment.Bottom;
+        row.Children.Add(keyGroup); row.Children.Add(valueGroup); row.Children.Add(remove);
         _rows.Add((k, v, row)); _custom.Children.Add(row);
         remove.Click += (_, _) =>
         {
             _rows.RemoveAll(x => ReferenceEquals(x.Row, row)); _custom.Children.Remove(row); Changed();
         };
         Changed();
+        if (!_initializing) { k.Focus(); k.BringIntoView(); }
     }
 
     private MetadataValidation Build(out ObjectMetadataValues? result)
@@ -146,6 +159,7 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         if (_initializing) return;
         var issue = Build(out _);
         _validation.Text = issue == MetadataValidation.None ? "" : _texts["Metadata_Validation_" + issue];
+        _validation.Visibility = issue == MetadataValidation.None ? Visibility.Collapsed : Visibility.Visible;
         CanSubmitChanged?.Invoke(this, EventArgs.Empty);
     }
 

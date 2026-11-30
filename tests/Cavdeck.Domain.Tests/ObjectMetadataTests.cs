@@ -33,6 +33,21 @@ public sealed class ObjectMetadataTests
         Assert.True(original.SameRevision(original with { Values = Values() }));
     }
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("", true)]
+    [InlineData(" ", true)]
+    [InlineData("None", true)]
+    [InlineData("AES256", true)]
+    [InlineData("aws:kms", false)]
+    [InlineData("unknown", false)]
+    public void Optional_encryption_header_does_not_block_normal_objects(string? value, bool supported)
+    {
+        Assert.Equal(supported, ObjectMetadataRules.IsSupportedEncryption(value));
+        if (string.IsNullOrWhiteSpace(value))
+            Assert.Null(ObjectMetadataRules.NormalizeOptional(value));
+    }
+
     [Fact]
     public void R2_is_edit_capable_but_unknown_compatible_providers_are_read_only()
     {

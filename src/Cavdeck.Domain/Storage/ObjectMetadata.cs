@@ -13,7 +13,7 @@ public sealed record ObjectMetadataValues(ObjectHttpMetadata Http, IReadOnlyDict
         Custom.All(pair => other.Custom.TryGetValue(pair.Key, out var value) && value == pair.Value);
 }
 
-public enum MetadataEditBlock { None, ReadOnly, Provider, LargeObject, Incomplete, ProtectedObject, UnverifiedPolicy }
+public enum MetadataEditBlock { None, ReadOnly, Provider, LargeObject, Incomplete, ProtectedObject, UnverifiedPolicy, Encryption, Retention, StorageClass }
 public enum MetadataValidation { None, InvalidHeader, InvalidKey, DuplicateKey, TooLarge, InvalidContentType, InvalidExpires }
 
 public sealed record ObjectMetadataSnapshot(ObjectHead Head, DateTimeOffset? LastModified,
@@ -29,6 +29,12 @@ public sealed record ObjectMetadataSnapshot(ObjectHead Head, DateTimeOffset? Las
 public static class ObjectMetadataRules
 {
     public const long SingleCopyLimit = 5L * 1024 * 1024 * 1024;
+    // SDK ConstantClass values can be present but empty when a provider omits a header.
+    public static string? NormalizeOptional(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
+
+    public static bool IsSupportedEncryption(string? value) =>
+        NormalizeOptional(value) is null or "AES256" or "None";
+
     public static MetadataValidation Validate(ObjectMetadataValues values)
     {
         var h = values.Http;

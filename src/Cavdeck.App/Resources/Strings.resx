@@ -936,4 +936,10 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Metadata_Validation_TooLarge" xml:space="preserve"><value>Custom metadata must not exceed 2 KB.</value></data>
   <data name="Metadata_Validation_InvalidContentType" xml:space="preserve"><value>Enter a valid media type.</value></data>
   <data name="Metadata_Validation_InvalidExpires" xml:space="preserve"><value>Enter an HTTP date in GMT.</value></data>
+  <data name="Metadata_BasicInfo" xml:space="preserve"><value>Basic information</value></data>
+  <data name="Metadata_StorageInfo" xml:space="preserve"><value>Storage information</value></data>
+  <data name="Metadata_CopyValues" xml:space="preserve"><value>Copy metadata</value></data>
+  <data name="Metadata_Block_Encryption" xml:space="preserve"><value>The object's encryption settings cannot be safely preserved.</value></data>
+  <data name="Metadata_Block_Retention" xml:space="preserve"><value>The object has an active or unverified retention configuration.</value></data>
+  <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>This storage class cannot be safely preserved.</value></data>
 </root>

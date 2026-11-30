@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Automation;
+using System.Windows.Input;
 using Cavdeck.App.Controls;
 using Cavdeck.App.Features.Diagnostics;
 using Cavdeck.App.Localization;
@@ -33,19 +34,20 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
         _read = read; _update = update; _copy = copy;
         InitializeComponent();
         DataContext = this;
+        PreviewKeyDown += async (_, e) => { if (e.Key == Key.F5) { e.Handled = true; await ReloadAsync(); } };
         Loaded += async (_, _) => { if (!_started) { _started = true; await ReloadAsync(); } };
     }
 
     private async void Reload_Click(object sender, RoutedEventArgs e) => await ReloadAsync();
-    private void General_Click(object sender, RoutedEventArgs e) { _metadata = false; Render(); }
-    private void Metadata_Click(object sender, RoutedEventArgs e) { _metadata = true; Render(); }
+    private void General_Click(object sender, RoutedEventArgs e) { _metadata = false; FactsScroll.ScrollToTop(); Render(); }
+    private void Metadata_Click(object sender, RoutedEventArgs e) { _metadata = true; FactsScroll.ScrollToTop(); Render(); }
 
     private async Task ReloadAsync()
     {
         if (_busy || _disposed) return;
         _busy = true; ReloadButton.IsEnabled = false;
         LoadingBar.Visibility = Visibility.Visible; Actions.Visibility = Visibility.Collapsed;
-        StatusText.Text = Texts["Explorer_Loading"]; Facts.Children.Clear(); _snapshot = null;
+        SetStatus(Texts["Explorer_Loading"]); Facts.Children.Clear(); _snapshot = null;
         try
         {
             var result = await _read(_lifetime.Token);
@@ -55,12 +57,12 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
         catch (Exception ex)
         {
             DiagnosticLog.Current.Queue("object-metadata", ex);
-            if (!_disposed) StatusText.Text = Error(ex);
+            if (!_disposed) SetStatus(Error(ex));
         }
         finally
         {
             _busy = false;
-            if (!_disposed) { LoadingBar.Visibility = Visibility.Collapsed; ReloadButton.IsEnabled = true; }
+            if (!_disposed) { LoadingBar.Visibility = Visibility.Collapsed; ReloadButton.IsEnabled = true; if (_snapshot is not null) Render(); }
         }
     }
 
@@ -72,7 +74,11 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
         Facts.Children.Clear();
         if (!_metadata)
         {
-            foreach (var pair in GeneralFacts(value)) AddFact(pair.Key, pair.Value);
+            AddHeading(Texts["Metadata_BasicInfo"]);
+            var pairs = GeneralFacts(value).ToArray();
+            foreach (var pair in pairs.Take(5)) AddFact(pair.Key, pair.Value);
+            AddHeading(Texts["Metadata_StorageInfo"]);
+            foreach (var pair in pairs.Skip(5)) AddFact(pair.Key, pair.Value);
         }
         else
         {
@@ -83,8 +89,9 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
             foreach (var pair in value.Values.Custom.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
                 AddFact(pair.Key, pair.Value);
         }
-        StatusText.Text = _metadata && value.EditBlock != MetadataEditBlock.None
-            ? Texts["Metadata_Block_" + value.EditBlock] : "";
+        SetStatus(_busy ? Texts["Explorer_Loading"] : _metadata && value.EditBlock != MetadataEditBlock.None
+            ? Texts["Metadata_Block_" + value.EditBlock] : "");
+        CopyButton.Content = Texts[_metadata ? "Metadata_CopyValues" : "Metadata_Copy"];
         Actions.Visibility = Visibility.Visible;
         EditButton.Visibility = _metadata ? Visibility.Visible : Visibility.Collapsed;
         EditButton.IsEnabled = value.EditBlock == MetadataEditBlock.None;
@@ -116,26 +123,14 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
     private void AddHeading(string title) => Facts.Children.Add(new TextBlock
         { Text = title, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 6) });
 
-    private void AddFact(string key, string? value)
+    private void SetStatus(string? message)
     {
-        var group = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
-        group.Children.Add(Muted(key));
-        if (value is null) group.Children.Add(Muted(Texts["Metadata_NotSet"]));
-        else
-        {
-            var row = new DockPanel { LastChildFill = true };
-            var copy = new Button { Content = Texts["Explorer_Copy"], Margin = new Thickness(8, 0, 0, 0),
-                Style = (Style)FindResource("GhostButton") };
-            AutomationProperties.SetName(copy, Texts["Explorer_Copy"] + " " + key);
-            copy.Click += (_, _) => _copy(value);
-            DockPanel.SetDock(copy, Dock.Right);
-            row.Children.Add(copy);
-            row.Children.Add(new TextBlock { Text = value, TextWrapping = TextWrapping.Wrap,
-                VerticalAlignment = VerticalAlignment.Center });
-            group.Children.Add(row);
-        }
-        Facts.Children.Add(group);
+        StatusText.Text = message ?? "";
+        StatusText.Visibility = string.IsNullOrWhiteSpace(message) ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    private void AddFact(string key, string? value) =>
+        Facts.Children.Add(new PropertyFactRow(key, value, Texts["Metadata_NotSet"], Texts["Explorer_Copy"], _copy));
 
     private void Copy_Click(object sender, RoutedEventArgs e)
     {
@@ -144,7 +139,7 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
             ? MetadataFields.Headers(value.Values.Http).Concat(value.Values.Custom.Select(p =>
                 new KeyValuePair<string, string?>(p.Key, p.Value)))
             : GeneralFacts(value);
-        _copy(string.Join(Environment.NewLine, pairs.Where(p => p.Value is not null).Select(p => p.Key + ": " + p.Value)));
+        _copy(string.Join(Environment.NewLine, pairs.Where(p => !string.IsNullOrWhiteSpace(p.Value)).Select(p => p.Key + ": " + p.Value)));
     }
 
     private void Edit_Click(object sender, RoutedEventArgs e)
@@ -155,6 +150,7 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
         _dialogs.ShowWithAsyncValidation(new DialogRequest
         {
             Title = Texts["Metadata_Edit"], Message = Texts["Metadata_SaveWarning"],
+            Layout = new DialogLayout(640, 680), ExplicitSubmit = true,
             Content = editor, PrimaryText = Texts["Metadata_Save"], SecondaryText = Texts["Dialog_Cancel"],
             ConfirmDismiss = () => !editor.IsSaving && (!editor.IsDirty || _dialogs.Show(null, new DialogRequest
             {
@@ -182,7 +178,7 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
         }, _lifetime.Token);
         if (updated is not null)
         {
-            _snapshot = updated; Render(); StatusText.Text = Texts["Metadata_Saved"];
+            _snapshot = updated; Render(); SetStatus(Texts["Metadata_Saved"]);
         }
         else if (WriteAttempted)
         {

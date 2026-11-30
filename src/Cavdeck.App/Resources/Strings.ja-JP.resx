@@ -932,4 +932,10 @@
   <data name="Metadata_Validation_TooLarge" xml:space="preserve"><value>カスタムメタデータは 2 KB 以下にしてください。</value></data>
   <data name="Metadata_Validation_InvalidContentType" xml:space="preserve"><value>有効なメディアタイプを入力してください。</value></data>
   <data name="Metadata_Validation_InvalidExpires" xml:space="preserve"><value>GMT の HTTP 日付を入力してください。</value></data>
+  <data name="Metadata_BasicInfo" xml:space="preserve"><value>基本情報</value></data>
+  <data name="Metadata_StorageInfo" xml:space="preserve"><value>ストレージ情報</value></data>
+  <data name="Metadata_CopyValues" xml:space="preserve"><value>メタデータをコピー</value></data>
+  <data name="Metadata_Block_Encryption" xml:space="preserve"><value>暗号化設定を安全に維持できません。</value></data>
+  <data name="Metadata_Block_Retention" xml:space="preserve"><value>保持設定が有効か、確認できません。</value></data>
+  <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>このストレージクラスを安全に維持できません。</value></data>
 </root>

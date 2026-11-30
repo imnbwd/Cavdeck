@@ -10,10 +10,28 @@ public partial class AppDialog : Window
     public Func<bool>? ConfirmPrimary { get; set; }
     internal Func<CancellationToken, Task<bool>>? ConfirmPrimaryAsync { get; init; }
     private CancellationTokenSource? _submission;
+    private readonly DialogLayout? _layout;
+    private readonly object? _content;
 
     public AppDialog(DialogRequest request)
     {
         InitializeComponent();
+        _layout = request.Layout;
+        _content = request.Content;
+        if (_layout is { } layout)
+        {
+            SizeToContent = SizeToContent.Manual;
+            MaxWidth = double.PositiveInfinity;
+            Width = layout.Width;
+            Height = layout.Height;
+            MinWidth = layout.MinWidth;
+            MinHeight = layout.MinHeight;
+            ResizeMode = ResizeMode.CanResize;
+            if (System.Windows.Shell.WindowChrome.GetWindowChrome(this) is { } chrome)
+                chrome.ResizeBorderThickness = new Thickness(6);
+            BodyRow.Height = new GridLength(1, GridUnitType.Star);
+            BodyScrollViewer.MaxHeight = double.PositiveInfinity;
+        }
         Closed += (_, _) =>
         {
             if (Choice != DialogChoice.Primary)
@@ -33,7 +51,13 @@ public partial class AppDialog : Window
         else
             MessageText.Text = request.Message;
 
-        if (request.Content is null)
+        if (_layout is { ScrollContent: false })
+        {
+            BodyScrollViewer.Visibility = Visibility.Collapsed;
+            FixedBodyHost.Visibility = Visibility.Visible;
+            FixedBodyHost.Content = request.Content;
+        }
+        else if (request.Content is null)
             BodyHost.Visibility = Visibility.Collapsed;
         else
             BodyHost.Content = request.Content;
@@ -47,7 +71,7 @@ public partial class AppDialog : Window
 
         PrimaryAction.Content = request.PrimaryText;
         // Enter should never silently confirm deletion or overwriting.
-        PrimaryAction.IsDefault = DialogInteractionPolicy.IsPrimaryDefault(request.Tone);
+        PrimaryAction.IsDefault = !request.ExplicitSubmit && DialogInteractionPolicy.IsPrimaryDefault(request.Tone);
         PrimaryAction.Style = (Style)FindResource(
             request.Tone == DialogTone.Danger ? "DangerButton" : "PrimaryButton");
 
@@ -103,7 +127,13 @@ public partial class AppDialog : Window
         Width = Math.Min(Width, MaxWidth);
         MaxHeight = Math.Max(1, workHeightDips - 24);
         // Reserve the title, buttons and border padding before body scrolling.
-        BodyScrollViewer.MaxHeight = Math.Min(360, Math.Max(1, MaxHeight - 176));
+        if (_layout is null)
+            BodyScrollViewer.MaxHeight = Math.Min(360, Math.Max(1, MaxHeight - 176));
+        else
+        {
+            MinHeight = Math.Min(MinHeight, MaxHeight);
+            Height = Math.Min(Height, MaxHeight);
+        }
     }
 
     private void Primary_Click(object sender, RoutedEventArgs e)
@@ -140,7 +170,7 @@ public partial class AppDialog : Window
         {
             _submission = null;
             if (IsVisible)
-                PrimaryAction.IsEnabled = BodyHost.Content is not IDialogSubmitState state || state.CanSubmit;
+                PrimaryAction.IsEnabled = _content is not IDialogSubmitState state || state.CanSubmit;
         }
     }
 

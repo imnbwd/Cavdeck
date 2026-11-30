@@ -35,6 +35,7 @@ public sealed partial class ExplorerViewModel
             _dialogs.Show(null, new DialogRequest
             {
                 Title = _texts["FolderProperties_Title"], Content = properties,
+                Layout = new DialogLayout(620, 610, ScrollContent: false),
                 PrimaryText = _texts["Dialog_Close"]
             });
             if (properties.WriteAttempted)

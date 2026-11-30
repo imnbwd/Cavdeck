@@ -932,4 +932,10 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Metadata_Validation_TooLarge" xml:space="preserve"><value>Benutzerdefinierte Metadaten dürfen 2 KB nicht überschreiten.</value></data>
   <data name="Metadata_Validation_InvalidContentType" xml:space="preserve"><value>Einen gültigen Medientyp eingeben.</value></data>
   <data name="Metadata_Validation_InvalidExpires" xml:space="preserve"><value>Ein HTTP-Datum in GMT eingeben.</value></data>
+  <data name="Metadata_BasicInfo" xml:space="preserve"><value>Allgemeine Informationen</value></data>
+  <data name="Metadata_StorageInfo" xml:space="preserve"><value>Speicherinformationen</value></data>
+  <data name="Metadata_CopyValues" xml:space="preserve"><value>Metadaten kopieren</value></data>
+  <data name="Metadata_Block_Encryption" xml:space="preserve"><value>Die Verschlüsselung kann nicht sicher beibehalten werden.</value></data>
+  <data name="Metadata_Block_Retention" xml:space="preserve"><value>Die Aufbewahrungseinstellungen sind aktiv oder nicht überprüfbar.</value></data>
+  <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>Diese Speicherklasse kann nicht sicher beibehalten werden.</value></data>
 </root>

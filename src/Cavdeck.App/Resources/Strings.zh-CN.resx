@@ -936,4 +936,10 @@
   <data name="Metadata_Validation_TooLarge" xml:space="preserve"><value>自定义元数据不得超过 2 KB。</value></data>
   <data name="Metadata_Validation_InvalidContentType" xml:space="preserve"><value>请输入有效的媒体类型。</value></data>
   <data name="Metadata_Validation_InvalidExpires" xml:space="preserve"><value>请输入 GMT 格式的 HTTP 日期。</value></data>
+  <data name="Metadata_BasicInfo" xml:space="preserve"><value>基本信息</value></data>
+  <data name="Metadata_StorageInfo" xml:space="preserve"><value>存储信息</value></data>
+  <data name="Metadata_CopyValues" xml:space="preserve"><value>复制元数据</value></data>
+  <data name="Metadata_Block_Encryption" xml:space="preserve"><value>无法安全保留对象的加密配置，已禁用编辑。</value></data>
+  <data name="Metadata_Block_Retention" xml:space="preserve"><value>对象存在保留策略或无法确认保留状态，已禁用编辑。</value></data>
+  <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>无法安全保留此存储类型，已禁用编辑。</value></data>
 </root>

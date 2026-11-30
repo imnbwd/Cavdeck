@@ -28,7 +28,8 @@ internal sealed partial class AwsS3Gateway
             var request = CreateMetadataCopy(connection.Provider, current, desired);
             token.ThrowIfCancellationRequested();
             try { await client.CopyObjectAsync(request, token); }
-            catch (AmazonS3Exception ex) when ((int)ex.StatusCode == 409)
+            catch (AmazonS3Exception ex) when ((int)ex.StatusCode == 409 &&
+                ex.ErrorCode is "ConditionalRequestConflict" or "OperationAborted")
             { throw MetadataFailure(StorageFailureKind.PreconditionFailed, "MetadataChanged"); }
 
             // Never repeat a potentially committed copy automatically at application level.
@@ -54,20 +55,32 @@ internal sealed partial class AwsS3Gateway
         var http = new ObjectHttpMetadata(source.Headers.ContentType, source.Headers.CacheControl,
             source.Headers.ContentDisposition, source.Headers.ContentEncoding,
             source.Headers.ContentLanguage, source.ExpiresString ?? source.Headers.Expires?.ToUniversalTime().ToString("r"));
-        var encryption = source.ServerSideEncryptionMethod?.Value;
-        var storage = source.StorageClass?.Value;
+        var encryption = ObjectMetadataRules.NormalizeOptional(source.ServerSideEncryptionMethod?.Value);
+        var storage = ObjectMetadataRules.NormalizeOptional(source.StorageClass?.Value);
         if (string.IsNullOrEmpty(storage) && connection.Provider != StorageProviderKind.S3Compatible)
             storage = "STANDARD";
         var block = source.MissingMeta.GetValueOrDefault() > 0 ? MetadataEditBlock.Incomplete :
             !string.IsNullOrEmpty(source.ServerSideEncryptionCustomerProvidedKeyMD5) ||
             !string.IsNullOrEmpty(source.ServerSideEncryptionKeyManagementServiceKeyId) ||
-            (encryption is not null && encryption != "AES256" && encryption != "None") ||
-            source.ObjectLockMode is not null || source.ObjectLockRetainUntilDate is not null ||
+            !ObjectMetadataRules.IsSupportedEncryption(encryption) ||
+            ObjectMetadataRules.NormalizeOptional(source.ObjectLockMode?.Value) is not null || source.ObjectLockRetainUntilDate is not null ||
             source.ObjectLockLegalHoldStatus?.Value == "ON" ||
             storage is not ("STANDARD" or "STANDARD_IA" or "ONEZONE_IA" or "REDUCED_REDUNDANCY")
                 ? MetadataEditBlock.ProtectedObject : MetadataEditBlock.None;
         if (connection.Provider == StorageProviderKind.CloudflareR2 && !string.IsNullOrEmpty(source.WebsiteRedirectLocation))
             block = MetadataEditBlock.ProtectedObject;
+        if (block == MetadataEditBlock.ProtectedObject)
+        {
+            if (!ObjectMetadataRules.IsSupportedEncryption(encryption) ||
+                !string.IsNullOrEmpty(source.ServerSideEncryptionCustomerProvidedKeyMD5) ||
+                !string.IsNullOrEmpty(source.ServerSideEncryptionKeyManagementServiceKeyId))
+                block = MetadataEditBlock.Encryption;
+            else if (ObjectMetadataRules.NormalizeOptional(source.ObjectLockMode?.Value) is not null ||
+                source.ObjectLockRetainUntilDate is not null || source.ObjectLockLegalHoldStatus?.Value == "ON")
+                block = MetadataEditBlock.Retention;
+            else if (storage is not ("STANDARD" or "STANDARD_IA" or "ONEZONE_IA" or "REDUCED_REDUNDANCY"))
+                block = MetadataEditBlock.StorageClass;
+        }
         var snapshot = new ObjectMetadataSnapshot(
             ToHead(bucket, key, source.Headers.ContentLength, source.ETag, source.Headers.ContentType),
             source.LastModified is { } date ? new DateTimeOffset(date.ToUniversalTime()) : null,
