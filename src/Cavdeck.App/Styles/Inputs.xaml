@@ -666,14 +666,19 @@
     </Setter>
   </Style>
 
-  <!-- Use native progress range semantics, with a fully themed track and a
-       gentle indeterminate pulse. No OS-provided green indicator or track. -->
+  <!-- Preserve the existing native progress animation for transfers and previews. -->
   <Style x:Key="ThemedProgressBar" TargetType="ProgressBar">
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
     <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
     <Setter Property="BorderThickness" Value="0"/>
-    <Setter Property="Height" Value="6"/>
     <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <!-- Use native progress range semantics, with a fully themed track and a
+       gentle indeterminate pulse. No OS-provided green indicator or track. -->
+  <Style x:Key="ThemedLoadingProgressBar" TargetType="ProgressBar" BasedOn="{StaticResource ThemedProgressBar}">
+    <Setter Property="Height" Value="4"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ProgressBar">

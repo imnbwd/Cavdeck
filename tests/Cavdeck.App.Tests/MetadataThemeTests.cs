@@ -17,16 +17,19 @@ public sealed class MetadataThemeTests
     public void Property_loading_uses_shared_progress_style(string name)
     {
         var bar = Assert.Single(Read(name).Descendants(Wpf + "ProgressBar"));
-        Assert.Equal("{StaticResource ThemedProgressBar}", (string?)bar.Attribute("Style"));
+        Assert.Equal("{StaticResource ThemedLoadingProgressBar}", (string?)bar.Attribute("Style"));
     }
 
     [Fact]
     public void Shared_progress_has_native_parts_and_themed_indicator()
     {
-        var style = FindStyle("ThemedProgressBar");
+        var style = FindStyle("ThemedLoadingProgressBar");
         foreach (var name in new[] { "PART_Track", "PART_Indicator", "BusyIndicator" })
             Assert.Contains(style.Descendants(), e => (string?)e.Attribute(Xaml + "Name") == name);
-        Assert.Contains(style.Descendants(Wpf + "Setter"), e => (string?)e.Attribute("Value") == "{DynamicResource AccentBrush}");
+        Assert.Equal("{StaticResource ThemedProgressBar}", (string?)style.Attribute("BasedOn"));
+        var palette = FindStyle("ThemedProgressBar");
+        Assert.Contains(palette.Descendants(Wpf + "Setter"), e => (string?)e.Attribute("Value") == "{DynamicResource AccentBrush}");
+        Assert.Null(palette.Descendants(Wpf + "ControlTemplate").FirstOrDefault());
         Assert.Contains(style.Descendants(Wpf + "RemoveStoryboard"), e => (string?)e.Attribute("BeginStoryboardName") == "BusyPulse");
     }
 

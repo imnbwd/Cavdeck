@@ -27,7 +27,7 @@
         </Grid>
       </StackPanel>
     </Border>
-    <ProgressBar x:Name="ScanProgress" Style="{StaticResource ThemedProgressBar}" IsIndeterminate="True" Height="4" Margin="0,12,0,0" Visibility="Collapsed"
+    <ProgressBar x:Name="ScanProgress" Style="{StaticResource ThemedLoadingProgressBar}" IsIndeterminate="True" Height="4" Margin="0,12,0,0" Visibility="Collapsed"
                  AutomationProperties.Name="{Binding Texts[FolderProperties_Scanning]}"/>
     <TextBlock x:Name="StatusText" Margin="0,10,0,0" TextWrapping="Wrap"
                Foreground="{DynamicResource PrimaryTextBrush}" AutomationProperties.LiveSetting="Polite"/>
