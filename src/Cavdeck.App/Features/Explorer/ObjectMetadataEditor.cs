@@ -35,9 +35,10 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
     private readonly LocalizationService _texts;
     private readonly ObjectMetadataSnapshot _original;
     private readonly TextBox[] _headers;
+    private readonly FormField[] _headerFields;
     private readonly StackPanel _custom = new();
     private readonly TextBlock _validation = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     private readonly List<(TextBox Key, TextBox Value, UIElement Row)> _rows = [];
     private bool _initializing = true, _blocked;
     public bool IsSaving { get; private set; }
@@ -49,26 +50,34 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
     {
         _texts = texts; _original = original;
         Children.Add(Heading(texts["Metadata_Http"]));
-        var advanced = new Expander { Header = texts["Metadata_Advanced"], Margin = new Thickness(0, 8, 0, 0) };
+        var advanced = new Expander { Header = texts["Metadata_Advanced"], Margin = new Thickness(0, 4, 0, 0) };
+        advanced.SetResourceReference(StyleProperty, "ThemedExpander");
         var advancedFields = new StackPanel();
         advanced.Content = advancedFields;
         var fields = MetadataFields.Headers(original.Values.Http);
         _headers = fields.Select(pair => Input(pair.Key, pair.Value)).ToArray();
+        _headerFields = fields.Select((pair, index) => Field(pair.Key, _headers[index])).ToArray();
         for (var i = 0; i < fields.Length; i++)
         {
             var panel = i < 3 ? (Panel)this : advancedFields;
-            panel.Children.Add(Label(fields[i].Key));
-            panel.Children.Add(_headers[i]);
+            var group = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
+            group.Children.Add(_headerFields[i]);
+            panel.Children.Add(group);
             if (i == 0 && MetadataFields.SuggestedType(original.Head.Key) is { } suggestion)
             {
                 var use = Button(string.Format(texts["Metadata_UseType"], suggestion), "GhostButton");
+                use.Margin = new Thickness(0, 4, 0, 0);
+                use.Visibility = string.Equals(_headers[0].Text, suggestion, StringComparison.OrdinalIgnoreCase)
+                    ? Visibility.Collapsed : Visibility.Visible;
+                _headers[0].TextChanged += (_, _) => use.Visibility = string.Equals(_headers[0].Text, suggestion, StringComparison.OrdinalIgnoreCase)
+                    ? Visibility.Collapsed : Visibility.Visible;
                 use.Click += (_, _) => _headers[0].Text = suggestion;
                 use.ToolTip = suggestion;
-                Children.Add(use);
+                group.Children.Add(use);
             }
             if (i == 1)
             {
-                var presets = new ComboBox { Margin = new Thickness(0, 4, 0, 4), MinHeight = 30,
+                var presets = new ComboBox { Margin = new Thickness(0, 8, 0, 0),
                     ItemsSource = new[] { texts["Metadata_Preset"], "no-store", "no-cache",
                         "private, max-age=3600", "public, max-age=3600", "public, max-age=86400",
                         "public, max-age=31536000, immutable" }, SelectedIndex = 0 };
@@ -79,20 +88,27 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
                     _headers[1].Text = (string)presets.SelectedItem;
                     presets.SelectedIndex = 0;
                 };
-                Children.Add(presets);
+                group.Children.Add(presets);
             }
             if (i == 2)
             {
-                var shortcuts = new WrapPanel();
+                var shortcuts = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
                 foreach (var disposition in new[] { "inline", "attachment" })
                 {
                     var preset = Button(disposition, "GhostButton");
+                    preset.Margin = new Thickness(0, 0, 8, 0);
                     preset.Click += (_, _) => _headers[2].Text = disposition;
                     shortcuts.Children.Add(preset);
                 }
-                Children.Add(shortcuts);
+                group.Children.Add(shortcuts);
             }
-            if (i == 5) panel.Children.Add(Label(texts["Metadata_ExpiresHint"]));
+            if (i == 5)
+            {
+                var hint = new TextBlock { Text = texts["Metadata_ExpiresHint"], TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 4, 0, 0) };
+                hint.SetResourceReference(StyleProperty, "TextCaption");
+                group.Children.Add(hint);
+            }
         }
         advanced.IsExpanded = fields.Skip(3).Any(pair => !string.IsNullOrEmpty(pair.Value));
         Children.Add(advanced);
@@ -105,28 +121,31 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         Children.Add(add);
         _validation.SetResourceReference(TextBlock.ForegroundProperty, "DangerTextBrush");
         _error.SetResourceReference(TextBlock.ForegroundProperty, "DangerTextBrush");
-        _error.Margin = _validation.Margin = new Thickness(0, 8, 0, 0);
+        _error.Margin = _validation.Margin = new Thickness(0, 12, 0, 0);
         Children.Add(_validation); Children.Add(_error);
         _initializing = false;
         Changed();
     }
 
-    private TextBox Input(string name, string? value)
+    private TextBox Input(string name, string? value, bool showUnset = true)
     {
-        var box = new TextBox { Text = value ?? "", MinHeight = 30, Margin = new Thickness(0, 2, 0, 4) };
+        var box = new TextBox { Text = value ?? "" };
+        InputAssist.SetPlaceholder(box, showUnset ? _texts["Metadata_NotSet"] : name);
         AutomationProperties.SetName(box, name);
         box.TextChanged += (_, _) => Changed();
         return box;
     }
 
-    private static TextBlock Heading(string text) => new()
-        { Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 4) };
-    private static TextBlock Label(string text)
+    private static TextBlock Heading(string text)
     {
-        var label = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
-        label.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
-        return label;
+        var title = new TextBlock { Text = text, Margin = new Thickness(0, 12, 0, 12) };
+        title.SetResourceReference(StyleProperty, "TextTitle");
+        return title;
     }
+
+    private static FormField Field(string label, TextBox input) =>
+        new() { Label = label, Content = input };
+
     private static Button Button(string text, string style)
     {
         var button = new Button { Content = text, HorizontalAlignment = HorizontalAlignment.Left,
@@ -141,15 +160,17 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var k = Input(_texts["Metadata_Key"], key);
-        var v = Input(_texts["Metadata_Value"], value);
+        var k = Input(_texts["Metadata_Key"], key, showUnset: false);
+        var v = Input(_texts["Metadata_Value"], value, showUnset: false);
         var remove = Button(_texts["Metadata_Remove"], "GhostButton");
-        var keyGroup = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
-        keyGroup.Children.Add(Label(_texts["Metadata_Key"])); keyGroup.Children.Add(k);
-        var valueGroup = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
-        valueGroup.Children.Add(Label(_texts["Metadata_Value"])); valueGroup.Children.Add(v);
+        var keyGroup = Field(_texts["Metadata_Key"], k);
+        keyGroup.Margin = new Thickness(0, 0, 8, 0);
+        var valueGroup = Field(_texts["Metadata_Value"], v);
+        valueGroup.Margin = new Thickness(0, 0, 8, 0);
         Grid.SetColumn(valueGroup, 1); Grid.SetColumn(remove, 2);
         remove.VerticalAlignment = VerticalAlignment.Bottom;
+        remove.Margin = new Thickness(0);
+        remove.SetResourceReference(MinHeightProperty, "ControlHeight");
         row.Children.Add(keyGroup); row.Children.Add(valueGroup); row.Children.Add(remove);
         _rows.Add((k, v, row)); _custom.Children.Add(row);
         remove.Click += (_, _) =>
@@ -176,8 +197,22 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
     {
         if (_initializing) return;
         var issue = Build(out _);
-        _validation.Text = issue == MetadataValidation.None ? "" : _texts["Metadata_Validation_" + issue];
-        _validation.Visibility = issue == MetadataValidation.None ? Visibility.Collapsed : Visibility.Visible;
+        // Reuse FormField's focus/error chrome and the same domain validation
+        // for individual HTTP fields; leave cross-field/custom errors in the summary.
+        var hasFieldError = false;
+        for (var i = 0; i < _headers.Length; i++)
+        {
+            var value = _headers[i].Text.Length == 0 ? null : _headers[i].Text;
+            var http = new ObjectHttpMetadata(i == 0 ? value : null, i == 1 ? value : null,
+                i == 2 ? value : null, i == 3 ? value : null, i == 4 ? value : null, i == 5 ? value : null);
+            var fieldIssue = ObjectMetadataRules.Validate(new ObjectMetadataValues(http, new Dictionary<string, string>()));
+            _headerFields[i].Error = fieldIssue == MetadataValidation.None ? "" : _texts["Metadata_Validation_" + fieldIssue];
+            hasFieldError |= fieldIssue != MetadataValidation.None;
+        }
+        var showSummary = issue != MetadataValidation.None &&
+            (!hasFieldError || issue is MetadataValidation.DuplicateKey or MetadataValidation.InvalidKey or MetadataValidation.TooLarge);
+        _validation.Text = showSummary ? _texts["Metadata_Validation_" + issue] : "";
+        _validation.Visibility = showSummary ? Visibility.Visible : Visibility.Collapsed;
         CanSubmitChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -189,12 +224,17 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
             if (child != _error && child != _validation) child.IsEnabled = !saving;
         if (saving) _error.Text = _texts["Metadata_Saving"];
         else if (_error.Text == _texts["Metadata_Saving"]) _error.Text = "";
+        _error.SetResourceReference(TextBlock.ForegroundProperty, saving ? "MutedTextBrush" : "DangerTextBrush");
+        _error.Visibility = string.IsNullOrEmpty(_error.Text) ? Visibility.Collapsed : Visibility.Visible;
         CanSubmitChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void ShowError(string error, bool block)
     {
         _error.Text = error; _blocked = block;
+        _error.SetResourceReference(TextBlock.ForegroundProperty, "DangerTextBrush");
+        _error.Visibility = Visibility.Visible;
+        _error.BringIntoView();
         CanSubmitChanged?.Invoke(this, EventArgs.Empty);
     }
 }

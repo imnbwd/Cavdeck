@@ -40,7 +40,7 @@
       </DockPanel>
     </Border>
     <StackPanel Grid.Row="2">
-      <ProgressBar x:Name="LoadingBar" IsIndeterminate="True" Height="3" Margin="0,4,0,0" Visibility="Collapsed"
+      <ProgressBar x:Name="LoadingBar" Style="{StaticResource ThemedLoadingProgressBar}" IsIndeterminate="True" Height="4" Margin="0,4,0,0" Visibility="Collapsed"
                    AutomationProperties.Name="{Binding Texts[Explorer_Loading]}"/>
       <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="0,8,0,4" Visibility="Collapsed"
                  Foreground="{DynamicResource MutedTextBrush}" AutomationProperties.LiveSetting="Polite"/>
@@ -49,8 +49,8 @@
                   HorizontalScrollBarVisibility="Disabled" Focusable="False">
       <StackPanel x:Name="Facts"/>
     </ScrollViewer>
-    <Border Grid.Row="4" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
-      <WrapPanel x:Name="Actions" Visibility="Collapsed">
+    <Border x:Name="ActionsBar" Grid.Row="4" Visibility="Collapsed" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <WrapPanel x:Name="Actions">
         <Button x:Name="CopyButton" Content="{Binding Texts[Metadata_Copy]}" Style="{StaticResource GhostButton}"
                 Click="Copy_Click" Margin="0,0,8,4"/>
         <Button x:Name="EditButton" Content="{Binding Texts[Metadata_Edit]}" Style="{StaticResource SecondaryButton}"
