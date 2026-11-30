@@ -60,22 +60,24 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         for (var i = 0; i < fields.Length; i++)
         {
             var panel = i < 3 ? (Panel)this : advancedFields;
-            panel.Children.Add(_headerFields[i]);
+            var group = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
+            group.Children.Add(_headerFields[i]);
+            panel.Children.Add(group);
             if (i == 0 && MetadataFields.SuggestedType(original.Head.Key) is { } suggestion)
             {
                 var use = Button(string.Format(texts["Metadata_UseType"], suggestion), "GhostButton");
-                use.Margin = new Thickness(0, -4, 0, 12);
+                use.Margin = new Thickness(0, 4, 0, 0);
                 use.Visibility = string.Equals(_headers[0].Text, suggestion, StringComparison.OrdinalIgnoreCase)
                     ? Visibility.Collapsed : Visibility.Visible;
                 _headers[0].TextChanged += (_, _) => use.Visibility = string.Equals(_headers[0].Text, suggestion, StringComparison.OrdinalIgnoreCase)
                     ? Visibility.Collapsed : Visibility.Visible;
                 use.Click += (_, _) => _headers[0].Text = suggestion;
                 use.ToolTip = suggestion;
-                Children.Add(use);
+                group.Children.Add(use);
             }
             if (i == 1)
             {
-                var presets = new ComboBox { Margin = new Thickness(0, -4, 0, 16),
+                var presets = new ComboBox { Margin = new Thickness(0, 8, 0, 0),
                     ItemsSource = new[] { texts["Metadata_Preset"], "no-store", "no-cache",
                         "private, max-age=3600", "public, max-age=3600", "public, max-age=86400",
                         "public, max-age=31536000, immutable" }, SelectedIndex = 0 };
@@ -86,11 +88,11 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
                     _headers[1].Text = (string)presets.SelectedItem;
                     presets.SelectedIndex = 0;
                 };
-                Children.Add(presets);
+                group.Children.Add(presets);
             }
             if (i == 2)
             {
-                var shortcuts = new WrapPanel { Margin = new Thickness(0, -4, 0, 12) };
+                var shortcuts = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
                 foreach (var disposition in new[] { "inline", "attachment" })
                 {
                     var preset = Button(disposition, "GhostButton");
@@ -98,14 +100,14 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
                     preset.Click += (_, _) => _headers[2].Text = disposition;
                     shortcuts.Children.Add(preset);
                 }
-                Children.Add(shortcuts);
+                group.Children.Add(shortcuts);
             }
             if (i == 5)
             {
                 var hint = new TextBlock { Text = texts["Metadata_ExpiresHint"], TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, -8, 0, 12) };
+                    Margin = new Thickness(0, 4, 0, 0) };
                 hint.SetResourceReference(StyleProperty, "TextCaption");
-                panel.Children.Add(hint);
+                group.Children.Add(hint);
             }
         }
         advanced.IsExpanded = fields.Skip(3).Any(pair => !string.IsNullOrEmpty(pair.Value));
@@ -125,10 +127,10 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         Changed();
     }
 
-    private TextBox Input(string name, string? value)
+    private TextBox Input(string name, string? value, bool showUnset = true)
     {
         var box = new TextBox { Text = value ?? "" };
-        InputAssist.SetPlaceholder(box, _texts["Metadata_NotSet"]);
+        InputAssist.SetPlaceholder(box, showUnset ? _texts["Metadata_NotSet"] : name);
         AutomationProperties.SetName(box, name);
         box.TextChanged += (_, _) => Changed();
         return box;
@@ -142,7 +144,7 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
     }
 
     private static FormField Field(string label, TextBox input) =>
-        new() { Label = label, Content = input, Margin = new Thickness(0, 0, 0, 12) };
+        new() { Label = label, Content = input };
 
     private static Button Button(string text, string style)
     {
@@ -158,8 +160,8 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var k = Input(_texts["Metadata_Key"], key);
-        var v = Input(_texts["Metadata_Value"], value);
+        var k = Input(_texts["Metadata_Key"], key, showUnset: false);
+        var v = Input(_texts["Metadata_Value"], value, showUnset: false);
         var remove = Button(_texts["Metadata_Remove"], "GhostButton");
         var keyGroup = Field(_texts["Metadata_Key"], k);
         keyGroup.Margin = new Thickness(0, 0, 8, 0);
@@ -168,6 +170,7 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         Grid.SetColumn(valueGroup, 1); Grid.SetColumn(remove, 2);
         remove.VerticalAlignment = VerticalAlignment.Bottom;
         remove.Margin = new Thickness(0);
+        remove.SetResourceReference(MinHeightProperty, "ControlHeight");
         row.Children.Add(keyGroup); row.Children.Add(valueGroup); row.Children.Add(remove);
         _rows.Add((k, v, row)); _custom.Children.Add(row);
         remove.Click += (_, _) =>
@@ -231,6 +234,7 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         _error.Text = error; _blocked = block;
         _error.SetResourceReference(TextBlock.ForegroundProperty, "DangerTextBrush");
         _error.Visibility = Visibility.Visible;
+        _error.BringIntoView();
         CanSubmitChanged?.Invoke(this, EventArgs.Empty);
     }
 }

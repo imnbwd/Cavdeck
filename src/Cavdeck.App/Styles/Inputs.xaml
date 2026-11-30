@@ -579,14 +579,22 @@
     <Setter Property="CaretBrush" Value="{DynamicResource PrimaryTextBrush}"/>
     <Setter Property="SelectionBrush" Value="{DynamicResource SelectedBrush}"/>
     <Setter Property="SelectionTextBrush" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
-          <Border Background="{TemplateBinding Background}">
+          <Grid Background="{TemplateBinding Background}">
             <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
                           HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
                           VerticalAlignment="Top"/>
-          </Border>
+            <Border x:Name="FocusRing" BorderThickness="1" BorderBrush="{DynamicResource FocusBorderBrush}"
+                    CornerRadius="{DynamicResource RadiusFocus}" Margin="-2" Opacity="0" IsHitTestVisible="False"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="FocusRing" Property="Opacity" Value="1"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
