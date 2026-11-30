@@ -11,14 +11,8 @@ public sealed class ObjectMetadataCopyTests
     [Fact]
     public void Bucket_lock_conflict_is_reported_as_a_non_retryable_metadata_block()
     {
-        var exception = new AmazonS3Exception("Object is protected by a bucket lock.")
-        {
-            StatusCode = System.Net.HttpStatusCode.Conflict,
-            ErrorCode = "ObjectLockedByBucketPolicy"
-        };
-
-        Assert.True(AwsS3Gateway.IsMetadataCopyConflict(exception));
-        var mapped = AwsS3Gateway.MapMetadataCopyConflict(exception);
+        Assert.True(AwsS3Gateway.IsMetadataCopyConflict("ObjectLockedByBucketPolicy", 409));
+        var mapped = AwsS3Gateway.MapMetadataCopyConflict("ObjectLockedByBucketPolicy");
         Assert.Equal(StorageFailureKind.Unsupported, mapped.Failure.Kind);
         Assert.Equal("MetadataBucketLocked", mapped.Failure.ErrorCode);
     }
@@ -26,15 +20,11 @@ public sealed class ObjectMetadataCopyTests
     [Fact]
     public void Conditional_copy_conflicts_remain_revision_conflicts()
     {
-        var exception = new AmazonS3Exception("The copy condition failed.")
-        {
-            StatusCode = System.Net.HttpStatusCode.Conflict,
-            ErrorCode = "ConditionalRequestConflict"
-        };
-
-        var mapped = AwsS3Gateway.MapMetadataCopyConflict(exception);
+        Assert.True(AwsS3Gateway.IsMetadataCopyConflict("ConditionalRequestConflict", 409));
+        var mapped = AwsS3Gateway.MapMetadataCopyConflict("ConditionalRequestConflict");
         Assert.Equal(StorageFailureKind.PreconditionFailed, mapped.Failure.Kind);
         Assert.Equal("MetadataChanged", mapped.Failure.ErrorCode);
+        Assert.False(AwsS3Gateway.IsMetadataCopyConflict("AccessDenied", 403));
     }
 
     [Theory]

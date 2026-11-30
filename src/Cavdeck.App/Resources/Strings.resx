@@ -946,13 +946,13 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Metadata_Advanced" xml:space="preserve"><value>Other HTTP metadata</value></data>
   <data name="Metadata_EmptyValue" xml:space="preserve"><value>Empty string</value></data>
   <data name="Metadata_WhitespaceValue" xml:space="preserve"><value>Whitespace only ({0} characters)</value></data>
-  <data name="Metadata_CustomUsage" xml:space="preserve"><value>Custom metadata size: {0:N0} / 2,048 bytes</value></data>
+  <data name="Metadata_CustomUsage" xml:space="preserve"><value>Custom metadata key/value bytes: {0:N0} / 2,048 bytes</value></data>
   <data name="Metadata_BucketPolicyBlocked" xml:space="preserve"><value>A bucket lock rule protects this object. Metadata cannot be changed until the retention period expires.</value></data>
   <data name="Metadata_Validation_InvalidCacheControl" xml:space="preserve"><value>Enter valid Cache-Control directives, such as public, max-age=3600.</value></data>
   <data name="Metadata_Validation_InvalidContentDisposition" xml:space="preserve"><value>Enter a valid Content-Disposition value, such as inline or attachment.</value></data>
   <data name="Metadata_Validation_InvalidContentEncoding" xml:space="preserve"><value>Enter a comma-separated list of valid content-coding tokens, such as gzip, br.</value></data>
   <data name="Metadata_Validation_InvalidContentLanguage" xml:space="preserve"><value>Enter a comma-separated list of valid language tags, such as en-US.</value></data>
   <data name="FolderProperties_Calculate" xml:space="preserve"><value>Calculate</value></data>
-  <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>Scanning a bucket root traverses all current objects and may generate many storage requests and charges. Select Calculate to continue.</value></data>
+  <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>Scanning this root scope traverses all current objects and may generate many storage requests and charges. Select Calculate to continue.</value></data>
   <data name="FolderProperties_Requests" xml:space="preserve"><value>Requests: {0:N0} LIST, {1:N0} HEAD</value></data>
 </root>

@@ -942,13 +942,13 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Metadata_Advanced" xml:space="preserve"><value>Weitere HTTP-Metadaten</value></data>
   <data name="Metadata_EmptyValue" xml:space="preserve"><value>Leere Zeichenfolge</value></data>
   <data name="Metadata_WhitespaceValue" xml:space="preserve"><value>Nur Leerzeichen ({0} Zeichen)</value></data>
-  <data name="Metadata_CustomUsage" xml:space="preserve"><value>Größe benutzerdefinierter Metadaten: {0:N0} / 2.048 Bytes</value></data>
+  <data name="Metadata_CustomUsage" xml:space="preserve"><value>Schlüssel-/Wertbytes benutzerdefinierter Metadaten: {0:N0} / 2.048 Bytes</value></data>
   <data name="Metadata_BucketPolicyBlocked" xml:space="preserve"><value>Eine Bucket-Sperrregel schützt dieses Objekt. Metadaten können erst nach Ablauf der Aufbewahrungsfrist geändert werden.</value></data>
   <data name="Metadata_Validation_InvalidCacheControl" xml:space="preserve"><value>Geben Sie gültige Cache-Control-Anweisungen ein, z. B. public, max-age=3600.</value></data>
   <data name="Metadata_Validation_InvalidContentDisposition" xml:space="preserve"><value>Geben Sie einen gültigen Content-Disposition-Wert ein, z. B. inline oder attachment.</value></data>
   <data name="Metadata_Validation_InvalidContentEncoding" xml:space="preserve"><value>Geben Sie eine durch Kommas getrennte Liste gültiger Content-Coding-Tokens ein, z. B. gzip, br.</value></data>
   <data name="Metadata_Validation_InvalidContentLanguage" xml:space="preserve"><value>Geben Sie eine durch Kommas getrennte Liste gültiger Sprach-Tags ein, z. B. en-US.</value></data>
   <data name="FolderProperties_Calculate" xml:space="preserve"><value>Berechnen</value></data>
-  <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>Beim Scannen eines Bucket-Stammverzeichnisses werden alle aktuellen Objekte durchlaufen. Dadurch können viele Speicheranfragen und Kosten entstehen. Wählen Sie „Berechnen“, um fortzufahren.</value></data>
+  <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>Beim Scannen dieses Stammverzeichnisses werden alle aktuellen Objekte durchlaufen. Dadurch können viele Speicheranfragen und Kosten entstehen. Wählen Sie „Berechnen“, um fortzufahren.</value></data>
   <data name="FolderProperties_Requests" xml:space="preserve"><value>Anfragen: {0:N0} LIST, {1:N0} HEAD</value></data>
 </root>

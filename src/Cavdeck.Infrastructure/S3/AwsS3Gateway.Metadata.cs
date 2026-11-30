@@ -28,8 +28,8 @@ internal sealed partial class AwsS3Gateway
             var request = CreateMetadataCopy(connection.Provider, current, desired);
             token.ThrowIfCancellationRequested();
             try { await client.CopyObjectAsync(request, token); }
-            catch (AmazonS3Exception ex) when (IsMetadataCopyConflict(ex))
-            { throw MapMetadataCopyConflict(ex); }
+            catch (AmazonS3Exception ex) when (IsMetadataCopyConflict(ex.ErrorCode, (int)ex.StatusCode))
+            { throw MapMetadataCopyConflict(ex.ErrorCode); }
 
             // Never repeat a potentially committed copy automatically at application level.
             var updated = await ReadMetadataCoreAsync(client, connection, bucket, key, token);
@@ -171,13 +171,12 @@ internal sealed partial class AwsS3Gateway
         return request;
     }
 
-    internal static bool IsMetadataCopyConflict(AmazonS3Exception exception) =>
-        string.Equals(exception.ErrorCode, "ObjectLockedByBucketPolicy", StringComparison.OrdinalIgnoreCase) ||
-        ((int)exception.StatusCode == 409 &&
-         exception.ErrorCode is "ConditionalRequestConflict" or "OperationAborted");
+    internal static bool IsMetadataCopyConflict(string? errorCode, int statusCode) =>
+        string.Equals(errorCode, "ObjectLockedByBucketPolicy", StringComparison.OrdinalIgnoreCase) ||
+        (statusCode == 409 && errorCode is "ConditionalRequestConflict" or "OperationAborted");
 
-    internal static StorageException MapMetadataCopyConflict(AmazonS3Exception exception) =>
-        string.Equals(exception.ErrorCode, "ObjectLockedByBucketPolicy", StringComparison.OrdinalIgnoreCase)
+    internal static StorageException MapMetadataCopyConflict(string? errorCode) =>
+        string.Equals(errorCode, "ObjectLockedByBucketPolicy", StringComparison.OrdinalIgnoreCase)
             ? MetadataFailure(StorageFailureKind.Unsupported, "MetadataBucketLocked")
             : MetadataFailure(StorageFailureKind.PreconditionFailed, "MetadataChanged");
 

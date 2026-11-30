@@ -60,7 +60,7 @@ public sealed class ObjectMetadataTests
         Assert.Equal(MetadataValidation.InvalidCacheControl, ObjectMetadataRules.Validate(
             valid with { Http = valid.Http with { CacheControl = "max-age=not-a-number" } }));
         Assert.Equal(MetadataValidation.InvalidContentDisposition, ObjectMetadataRules.Validate(
-            valid with { Http = valid.Http with { ContentDisposition = "attachment; filename=\\\"unterminated" } }));
+            valid with { Http = valid.Http with { ContentDisposition = "attachment; filename=\"unterminated" } }));
         Assert.Equal(MetadataValidation.InvalidContentEncoding, ObjectMetadataRules.Validate(
             valid with { Http = valid.Http with { ContentEncoding = "gzip,,br" } }));
         Assert.Equal(MetadataValidation.InvalidContentLanguage, ObjectMetadataRules.Validate(
@@ -72,7 +72,7 @@ public sealed class ObjectMetadataTests
     {
         var values = Values(custom: new Dictionary<string, string> { ["empty"] = "", ["spaces"] = "  " });
         Assert.Equal(MetadataValidation.None, ObjectMetadataRules.Validate(values));
-        Assert.Equal(13, ObjectMetadataRules.CustomMetadataSizeBytes(values.Custom));
+        Assert.Equal(13L, ObjectMetadataRules.CustomMetadataSizeBytes(values.Custom));
     }
 
     [Fact]
