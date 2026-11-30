@@ -27,16 +27,17 @@ internal sealed partial class AwsS3Gateway
 
             var request = CreateMetadataCopy(connection.Provider, current, desired);
             token.ThrowIfCancellationRequested();
-            try { await client.CopyObjectAsync(request, token); }
-            catch (AmazonS3Exception ex) when ((int)ex.StatusCode == 409 &&
-                ex.ErrorCode is "ConditionalRequestConflict" or "OperationAborted")
-            { throw MetadataFailure(StorageFailureKind.PreconditionFailed, "MetadataChanged"); }
+            CopyObjectResponse copy;
+            try { copy = await client.CopyObjectAsync(request, token); }
+            catch (AmazonS3Exception ex) when (IsMetadataCopyConflict(ex.ErrorCode, (int)ex.StatusCode))
+            {
+                throw MapMetadataCopyConflict(ex.ErrorCode, (int)ex.StatusCode, ex.RequestId,
+                    ex.Message, [session.AccessKeyId, session.SecretAccessKey]);
+            }
 
             // Never repeat a potentially committed copy automatically at application level.
             var updated = await ReadMetadataCoreAsync(client, connection, bucket, key, token);
-            if (!updated.Values.SameAs(desired) || updated.Head.SizeBytes != current.Head.SizeBytes ||
-                updated.StorageClass != current.StorageClass || updated.Encryption != current.Encryption ||
-                updated.WebsiteRedirect != current.WebsiteRedirect)
+            if (!MetadataCopyResultMatches(current, updated, desired, copy.ETag))
                 throw MetadataFailure(StorageFailureKind.Unknown, "MetadataVerificationFailed");
             return updated;
         });
@@ -170,6 +171,32 @@ internal sealed partial class AwsS3Gateway
             request.Metadata.Add(pair.Key, pair.Value);
         return request;
     }
+
+    internal static bool IsMetadataCopyConflict(string? errorCode, int statusCode) =>
+        string.Equals(errorCode, "ObjectLockedByBucketPolicy", StringComparison.OrdinalIgnoreCase) ||
+        (statusCode == 409 && errorCode is "ConditionalRequestConflict" or "OperationAborted");
+
+    internal static StorageException MapMetadataCopyConflict(string? errorCode, int statusCode,
+        string? requestId, string? message, IEnumerable<string?>? secrets = null)
+    {
+        var diagnostic = StorageFailureClassifier.FromS3(errorCode, statusCode, requestId, message, secrets);
+        var kind = string.Equals(errorCode, "ObjectLockedByBucketPolicy", StringComparison.OrdinalIgnoreCase)
+            ? StorageFailureKind.Unsupported
+            : StorageFailureKind.PreconditionFailed;
+        return new StorageException(diagnostic with { Kind = kind });
+    }
+
+    internal static bool MetadataCopyResultMatches(ObjectMetadataSnapshot current,
+        ObjectMetadataSnapshot updated, ObjectMetadataValues desired, string? copyETag) =>
+        updated.Head.Bucket == current.Head.Bucket &&
+        updated.Head.Key == current.Head.Key &&
+        updated.Head.SizeBytes == current.Head.SizeBytes &&
+        (string.IsNullOrWhiteSpace(copyETag) ||
+            string.Equals(updated.Head.ETag, copyETag, StringComparison.Ordinal)) &&
+        updated.Values.SameAs(desired) &&
+        updated.StorageClass == current.StorageClass &&
+        updated.Encryption == current.Encryption &&
+        updated.WebsiteRedirect == current.WebsiteRedirect;
 
     private static StorageException MetadataFailure(StorageFailureKind kind, string code) =>
         new(new StorageFailure(kind, code, null, null, null));

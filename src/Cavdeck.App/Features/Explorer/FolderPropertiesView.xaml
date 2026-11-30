@@ -35,7 +35,7 @@
                Foreground="{DynamicResource MutedTextBrush}"/>
     <WrapPanel Margin="0,12,0,0">
       <Button x:Name="ScanButton" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"
-              Content="{Binding Texts[FolderProperties_Recalculate]}" Click="Scan_Click"/>
+              Content="{Binding Texts[FolderProperties_Calculate]}" Click="Scan_Click"/>
       <Button x:Name="CancelButton" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"
               Content="{Binding Texts[Explorer_CancelScan]}" Click="Cancel_Click" Visibility="Collapsed"/>
       <Button x:Name="CopyButton" Style="{StaticResource GhostButton}" Margin="0,0,0,4"

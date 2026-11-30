@@ -141,13 +141,14 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
     }
 
     private void AddFact(string key, string? value) =>
-        Facts.Children.Add(new PropertyFactRow(key, value, Texts["Metadata_NotSet"], Texts["Explorer_Copy"], _copy));
+        Facts.Children.Add(new PropertyFactRow(key, value, Texts["Metadata_NotSet"],
+            Texts["Metadata_EmptyValue"], Texts["Metadata_WhitespaceValue"], Texts["Explorer_Copy"], _copy));
 
     private void Copy_Click(object sender, RoutedEventArgs e)
     {
         if (_snapshot is not { } value) return;
         IEnumerable<KeyValuePair<string, string?>> pairs = _metadata
-            ? MetadataFields.Headers(value.Values.Http).Where(p => !string.IsNullOrWhiteSpace(p.Value)).Concat(value.Values.Custom.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p =>
+            ? MetadataFields.Headers(value.Values.Http).Where(p => p.Value is not null).Concat(value.Values.Custom.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p =>
                 new KeyValuePair<string, string?>(p.Key, p.Value)))
             : GeneralFacts(value);
         _copy(string.Join(Environment.NewLine, pairs.Where(p => p.Value is not null).Select(p => p.Key + ": " + p.Value)));
@@ -182,7 +183,8 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
             {
                 DiagnosticLog.Current.Queue("object-metadata", ex);
                 editor.ShowError(Error(ex), ex is StorageException storage &&
-                    storage.Failure.Kind is StorageFailureKind.PreconditionFailed or StorageFailureKind.Unknown or StorageFailureKind.Network);
+                    (storage.Failure.Kind is StorageFailureKind.PreconditionFailed or StorageFailureKind.Unknown or StorageFailureKind.Network ||
+                     storage.Failure.ErrorCode == "ObjectLockedByBucketPolicy"));
                 return false;
             }
             finally { editor.SetSaving(false); }
@@ -201,6 +203,7 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
     private string Error(Exception ex) => ex is StorageException storage
         ? storage.Failure.Kind == StorageFailureKind.PreconditionFailed ? Texts["Metadata_Conflict"]
             : storage.Failure.ErrorCode == "MetadataVerificationFailed" ? Texts["Metadata_VerifyFailed"]
+            : storage.Failure.ErrorCode == "ObjectLockedByBucketPolicy" ? Texts["Metadata_BucketPolicyBlocked"]
             : ExplorerText.FailureTitle(Texts, storage.Failure)
         : Texts["Metadata_Failed"];
 

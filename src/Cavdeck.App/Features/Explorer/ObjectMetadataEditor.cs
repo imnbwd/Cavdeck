@@ -39,7 +39,8 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
     private readonly StackPanel _custom = new();
     private readonly TextBlock _validation = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
-    private readonly List<(TextBox Key, TextBox Value, UIElement Row)> _rows = [];
+    private readonly List<(TextBox Key, TextBox Value, FormField KeyField, FormField ValueField, UIElement Row)> _rows = [];
+    private readonly TextBlock _usage = new() { TextWrapping = TextWrapping.Wrap };
     private bool _initializing = true, _blocked;
     public bool IsSaving { get; private set; }
     public bool IsDirty => !TryBuild(out var value) || !_original.Values.SameAs(value!);
@@ -114,6 +115,10 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         Children.Add(advanced);
         Children.Add(Heading(texts["Metadata_Custom"]));
         Children.Add(_custom);
+        _usage.SetResourceReference(StyleProperty, "TextCaption");
+        _usage.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+        _usage.Margin = new Thickness(0, 2, 0, 8);
+        Children.Add(_usage);
         foreach (var pair in original.Values.Custom.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
             AddRow(pair.Key, pair.Value);
         var add = Button(texts["Metadata_Add"], "SecondaryButton");
@@ -172,7 +177,7 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         remove.Margin = new Thickness(0);
         remove.SetResourceReference(MinHeightProperty, "ControlHeight");
         row.Children.Add(keyGroup); row.Children.Add(valueGroup); row.Children.Add(remove);
-        _rows.Add((k, v, row)); _custom.Children.Add(row);
+        _rows.Add((k, v, keyGroup, valueGroup, row)); _custom.Children.Add(row);
         remove.Click += (_, _) =>
         {
             _rows.RemoveAll(x => ReferenceEquals(x.Row, row)); _custom.Children.Remove(row); Changed();
@@ -186,7 +191,13 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
         result = null;
         var custom = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var row in _rows)
+        {
+            var keyIssue = ObjectMetadataRules.ValidateCustomKey(row.Key.Text);
+            if (keyIssue != MetadataValidation.None) return keyIssue;
+            var valueIssue = ObjectMetadataRules.ValidateCustomValue(row.Value.Text);
+            if (valueIssue != MetadataValidation.None) return valueIssue;
             if (!custom.TryAdd(row.Key.Text, row.Value.Text)) return MetadataValidation.DuplicateKey;
+        }
         string? Field(int i) => _headers[i].Text.Length == 0 ? null : _headers[i].Text;
         result = new(new ObjectHttpMetadata(Field(0), Field(1), Field(2), Field(3), Field(4), Field(5)), custom);
         return ObjectMetadataRules.Validate(result);
@@ -197,8 +208,33 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
     {
         if (_initializing) return;
         var issue = Build(out _);
+        var customEntries = _rows.Select(row =>
+            new KeyValuePair<string, string>(row.Key.Text, row.Value.Text)).ToArray();
+        var customBytes = ObjectMetadataRules.CustomMetadataSizeBytes(customEntries);
+        _usage.Text = string.Format(_texts["Metadata_CustomUsage"], customBytes);
+        _usage.SetResourceReference(TextBlock.ForegroundProperty,
+            customBytes > ObjectMetadataRules.MaxCustomMetadataBytes ? "DangerTextBrush" : "MutedTextBrush");
+
+        var duplicateKeys = _rows
+            .Where(row => ObjectMetadataRules.ValidateCustomKey(row.Key.Text) == MetadataValidation.None)
+            .GroupBy(row => row.Key.Text, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var hasCustomFieldError = false;
+        foreach (var row in _rows)
+        {
+            var keyIssue = ObjectMetadataRules.ValidateCustomKey(row.Key.Text);
+            if (keyIssue == MetadataValidation.None && duplicateKeys.Contains(row.Key.Text))
+                keyIssue = MetadataValidation.DuplicateKey;
+            var valueIssue = ObjectMetadataRules.ValidateCustomValue(row.Value.Text);
+            row.KeyField.Error = keyIssue == MetadataValidation.None ? "" : _texts["Metadata_Validation_" + keyIssue];
+            row.ValueField.Error = valueIssue == MetadataValidation.None ? "" : _texts["Metadata_Validation_" + valueIssue];
+            hasCustomFieldError |= keyIssue != MetadataValidation.None || valueIssue != MetadataValidation.None;
+        }
+
         // Reuse FormField's focus/error chrome and the same domain validation
-        // for individual HTTP fields; leave cross-field/custom errors in the summary.
+        // for individual HTTP fields; keep aggregate errors in the summary.
         var hasFieldError = false;
         for (var i = 0; i < _headers.Length; i++)
         {
@@ -209,8 +245,8 @@ internal sealed class ObjectMetadataEditor : StackPanel, IDialogSubmitState
             _headerFields[i].Error = fieldIssue == MetadataValidation.None ? "" : _texts["Metadata_Validation_" + fieldIssue];
             hasFieldError |= fieldIssue != MetadataValidation.None;
         }
-        var showSummary = issue != MetadataValidation.None &&
-            (!hasFieldError || issue is MetadataValidation.DuplicateKey or MetadataValidation.InvalidKey or MetadataValidation.TooLarge);
+        var showSummary = issue == MetadataValidation.TooLarge ||
+            issue != MetadataValidation.None && !hasFieldError && !hasCustomFieldError;
         _validation.Text = showSummary ? _texts["Metadata_Validation_" + issue] : "";
         _validation.Visibility = showSummary ? Visibility.Visible : Visibility.Collapsed;
         CanSubmitChanged?.Invoke(this, EventArgs.Empty);

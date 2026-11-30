@@ -889,8 +889,8 @@
   <data name="FolderProperties_Files" xml:space="preserve"><value>文件数</value></data>
   <data name="FolderProperties_Subfolders" xml:space="preserve"><value>子文件夹数</value></data>
   <data name="FolderProperties_Scanning" xml:space="preserve"><value>正在计算…</value></data>
-  <data name="FolderProperties_Progress" xml:space="preserve"><value>正在计算… 已发出 {0:N0} 次列表请求</value></data>
-  <data name="FolderProperties_Complete" xml:space="preserve"><value>计算完成 · {0:N0} 次列表请求</value></data>
+  <data name="FolderProperties_Progress" xml:space="preserve"><value>正在计算… LIST {0:N0} 次 · HEAD {1:N0} 次请求</value></data>
+  <data name="FolderProperties_Complete" xml:space="preserve"><value>计算完成 · LIST {0:N0} 次 · HEAD {1:N0} 次请求</value></data>
   <data name="FolderProperties_Cancelled" xml:space="preserve"><value>已取消，统计结果不完整。</value></data>
   <data name="FolderProperties_Failed" xml:space="preserve"><value>计算未完成，统计结果不完整。</value></data>
   <data name="FolderProperties_Hint" xml:space="preserve"><value>仅统计当前对象，不含历史版本和未完成的分片上传。扫描期间数据可能变化，存储请求可能产生费用。</value></data>
@@ -926,7 +926,7 @@
   <data name="Metadata_Remove" xml:space="preserve"><value>移除</value></data>
   <data name="Metadata_Block_ReadOnly" xml:space="preserve"><value>此连接为只读。</value></data>
   <data name="Metadata_Block_Provider" xml:space="preserve"><value>此存储服务暂不支持编辑。</value></data>
-  <data name="Metadata_Block_LargeObject" xml:space="preserve"><value>超过 5 GiB 的对象在此编辑器中为只读。</value></data>
+  <data name="Metadata_Block_LargeObject" xml:space="preserve"><value>此对象超过当前存储服务支持的安全单次复制大小。</value></data>
   <data name="Metadata_Block_Incomplete" xml:space="preserve"><value>无法安全读取完整元数据。</value></data>
   <data name="Metadata_Block_ProtectedObject" xml:space="preserve"><value>无法安全保留对象的加密、存储类型、ACL 或保留策略。</value></data>
   <data name="Metadata_Block_UnverifiedPolicy" xml:space="preserve"><value>无法验证 Bucket 策略或所需权限，已禁用编辑。</value></data>
@@ -944,4 +944,15 @@
   <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>无法安全保留此存储类型，已禁用编辑。</value></data>
   <data name="Metadata_Stale" xml:space="preserve"><value>当前显示上次加载的值，请刷新后再编辑。</value></data>
   <data name="Metadata_Advanced" xml:space="preserve"><value>其他 HTTP 元数据</value></data>
+  <data name="Metadata_EmptyValue" xml:space="preserve"><value>空字符串</value></data>
+  <data name="Metadata_WhitespaceValue" xml:space="preserve"><value>仅包含空白字符（{0} 个）</value></data>
+  <data name="Metadata_CustomUsage" xml:space="preserve"><value>自定义元数据键值字节数：{0:N0} / 2,048 字节</value></data>
+  <data name="Metadata_BucketPolicyBlocked" xml:space="preserve"><value>此对象受到 Bucket Lock 保留规则保护，无法覆盖。保留期结束前不能编辑元数据。</value></data>
+  <data name="Metadata_Validation_InvalidCacheControl" xml:space="preserve"><value>请输入有效的 Cache-Control 指令，例如 public, max-age=3600。</value></data>
+  <data name="Metadata_Validation_InvalidContentDisposition" xml:space="preserve"><value>请输入有效的 Content-Disposition 值，例如 inline 或 attachment。</value></data>
+  <data name="Metadata_Validation_InvalidContentEncoding" xml:space="preserve"><value>请输入有效的内容编码列表，例如 gzip, br。</value></data>
+  <data name="Metadata_Validation_InvalidContentLanguage" xml:space="preserve"><value>请输入有效的语言标签列表，例如 en-US。</value></data>
+  <data name="FolderProperties_Calculate" xml:space="preserve"><value>开始统计</value></data>
+  <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>统计当前根目录需要遍历其中的所有当前对象，可能产生大量存储请求及相关费用。确认后点击“开始统计”继续。</value></data>
+  <data name="FolderProperties_Requests" xml:space="preserve"><value>请求次数：LIST {0:N0} 次，HEAD {1:N0} 次</value></data>
 </root>

@@ -49,6 +49,53 @@ public sealed class ObjectMetadataTests
     }
 
     [Fact]
+    public void Http_metadata_uses_standard_parsers_and_rejects_malformed_values()
+    {
+        var valid = new ObjectMetadataValues(
+            new("text/plain; charset=utf-8", "public, max-age=3600",
+                "attachment; filename=report.pdf", "gzip, br", "en-US, zh-CN", null),
+            new Dictionary<string, string>());
+        Assert.Equal(MetadataValidation.None, ObjectMetadataRules.Validate(valid));
+
+        Assert.Equal(MetadataValidation.InvalidCacheControl, ObjectMetadataRules.Validate(
+            valid with { Http = valid.Http with { CacheControl = "max-age=not-a-number" } }));
+        Assert.Equal(MetadataValidation.InvalidContentDisposition, ObjectMetadataRules.Validate(
+            valid with { Http = valid.Http with { ContentDisposition = "attachment; filename=\"unterminated" } }));
+        Assert.Equal(MetadataValidation.InvalidContentEncoding, ObjectMetadataRules.Validate(
+            valid with { Http = valid.Http with { ContentEncoding = "gzip,,br" } }));
+        Assert.Equal(MetadataValidation.InvalidContentLanguage, ObjectMetadataRules.Validate(
+            valid with { Http = valid.Http with { ContentLanguage = "en--US" } }));
+    }
+
+    [Fact]
+    public void Empty_custom_values_are_valid_and_count_toward_the_metadata_limit()
+    {
+        var values = Values(custom: new Dictionary<string, string> { ["empty"] = "", ["spaces"] = "  " });
+        Assert.Equal(MetadataValidation.None, ObjectMetadataRules.Validate(values));
+        Assert.Equal(13L, ObjectMetadataRules.CustomMetadataSizeBytes(values.Custom));
+    }
+
+    [Fact]
+    public void Provider_capabilities_define_the_safe_single_copy_boundary()
+    {
+        Assert.Equal(5_000_000_000L,
+            ConnectionPlanner.Capabilities(StorageProviderKind.AwsS3).MaxSingleCopySizeBytes);
+        Assert.Equal(5_000_000_000L,
+            ConnectionPlanner.Capabilities(StorageProviderKind.CloudflareR2).MaxSingleCopySizeBytes);
+        Assert.Equal(5L * 1024 * 1024 * 1024,
+            ConnectionPlanner.Capabilities(StorageProviderKind.Minio).MaxSingleCopySizeBytes);
+        Assert.Null(ConnectionPlanner.Capabilities(StorageProviderKind.S3Compatible).MaxSingleCopySizeBytes);
+
+        var connection = new StorageConnection(Guid.NewGuid(), "AWS", StorageProviderKind.AwsS3,
+            "", "us-east-1", "test");
+        var snapshot = new ObjectMetadataSnapshot(new("assets", "large.bin", 5_000_000_001L, "etag", null),
+            DateTimeOffset.UtcNow, "STANDARD", "AES256", null, null, Values(), MetadataEditBlock.None);
+        Assert.Equal(MetadataEditBlock.LargeObject, ObjectMetadataRules.BasicBlock(connection, snapshot));
+        Assert.Equal(MetadataEditBlock.None, ObjectMetadataRules.BasicBlock(connection,
+            snapshot with { Head = snapshot.Head with { SizeBytes = 5_000_000_000L } }));
+    }
+
+    [Fact]
     public void R2_is_edit_capable_but_unknown_compatible_providers_are_read_only()
     {
         Assert.True(ConnectionPlanner.Capabilities(StorageProviderKind.CloudflareR2).CanEditObjectMetadata);

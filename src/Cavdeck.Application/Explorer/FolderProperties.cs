@@ -3,7 +3,10 @@ using Cavdeck.Domain.Storage;
 
 namespace Cavdeck.Application.Explorer;
 
-public sealed record FolderProperties(long SizeBytes, long Files, long Subfolders, long ListRequests);
+public sealed record FolderProperties(long SizeBytes, long Files, long Subfolders, long ListRequests)
+{
+    public long HeadRequests { get; init; }
+}
 
 /// <summary>Read-only statistics for current objects, not historical versions or billed storage.</summary>
 internal static class FolderPropertiesScanner
@@ -36,8 +39,9 @@ internal static class FolderPropertiesScanner
                 roots.Add(prefix);
         }
         var folders = new HashSet<string>(StringComparer.Ordinal);
-        long bytes = 0, files = 0, requests = 0;
-        FolderProperties Snapshot() => new(bytes, files, folders.Count, requests);
+        long bytes = 0, files = 0, listRequests = 0, headRequests = 0;
+        FolderProperties Snapshot() => new(bytes, files, folders.Count, listRequests)
+            { HeadRequests = headRequests };
 
         foreach (var prefix in roots)
         {
@@ -51,7 +55,7 @@ internal static class FolderPropertiesScanner
                 token.ThrowIfCancellationRequested();
                 if (page.Objects.Count > 1000 || page.CommonPrefixes.Count != 0)
                     throw new InvalidOperationException("Invalid recursive listing response.");
-                requests++;
+                listRequests++;
                 foreach (var item in page.Objects)
                 {
                     token.ThrowIfCancellationRequested();
@@ -84,6 +88,7 @@ internal static class FolderPropertiesScanner
             token.ThrowIfCancellationRequested();
             if (head.SizeBytes < 0 || head.Key != key)
                 throw new InvalidOperationException("Invalid object metadata.");
+            headRequests++;
             checked { bytes += head.SizeBytes; files++; }
             progress?.Invoke(Snapshot());
         }
