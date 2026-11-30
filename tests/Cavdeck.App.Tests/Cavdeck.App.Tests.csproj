@@ -30,6 +30,7 @@
     <Content Include="..\..\src\Cavdeck.App\Features\Preview\MediaPreviewWindow.Playback.cs" Link="CavdeckMediaPreviewWindow.Playback.cs" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Cavdeck.App\Features\Preview\PreviewProgressView.xaml" Link="CavdeckPreviewProgressView.xaml" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Cavdeck.App\Controls\ToastHost.xaml" Link="CavdeckToastHost.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\Cavdeck.App\Features\Explorer\ObjectPropertiesView.xaml" Link="CavdeckObjectPropertiesView.xaml" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Cavdeck.App\Controls\AppDialog.xaml" Link="CavdeckAppDialog.xaml" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Cavdeck.App\Controls\LoadingView.xaml" Link="CavdeckLoadingView.xaml" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Cavdeck.App\Features\Connections\ConnectionsView.xaml" Link="CavdeckConnectionsView.xaml" CopyToOutputDirectory="PreserveNewest" />
