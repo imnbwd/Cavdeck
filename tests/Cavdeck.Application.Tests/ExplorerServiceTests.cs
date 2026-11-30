@@ -56,6 +56,76 @@ public sealed class ExplorerServiceTests
     }
 
     [Fact]
+    public async Task Folder_properties_count_deduplicated_head_requests_for_selected_files()
+    {
+        var store = new MemoryStorage
+        {
+            HeadObjects = new Dictionary<string, ObjectHead>(StringComparer.Ordinal)
+            {
+                ["images/a.txt"] = new("assets", "images/a.txt", 12, "a", "text/plain"),
+                ["images/b.txt"] = new("assets", "images/b.txt", 30, "b", "text/plain")
+            }
+        };
+        var service = new ExplorerService(new SingleFactory(store));
+        var file = new ObjectEntry(ObjectEntryKind.File, "a.txt", "images/a.txt", 0, null, null);
+
+        var result = await service.GetFolderPropertiesAsync(Connection(), "assets",
+            [file, file, new(ObjectEntryKind.File, "b.txt", "images/b.txt", 0, null, null)], null, default);
+
+        Assert.Equal(42, result.SizeBytes);
+        Assert.Equal(2, result.Files);
+        Assert.Equal(2, result.HeadRequests);
+        Assert.Equal(2, store.HeadKeys.Count);
+    }
+
+    [Fact]
+    public async Task Folder_properties_empty_folder_reports_one_list_request_and_zero_totals()
+    {
+        var store = new MemoryStorage { Pages = [[]] };
+        var service = new ExplorerService(new SingleFactory(store));
+
+        var result = await service.GetFolderPropertiesAsync(Connection(), "assets",
+            [new(ObjectEntryKind.Folder, "empty", "images/empty/", 0, null, null)], null, default);
+
+        Assert.Equal(0, result.SizeBytes);
+        Assert.Equal(0, result.Files);
+        Assert.Equal(0, result.Subfolders);
+        Assert.Equal(1, result.ListRequests);
+        Assert.Equal(0, result.HeadRequests);
+    }
+
+    [Fact]
+    public async Task Folder_properties_reject_repeated_continuation_tokens()
+    {
+        var store = new MemoryStorage { RepeatExactContinuationToken = true };
+        var service = new ExplorerService(new SingleFactory(store));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetFolderPropertiesAsync(Connection(),
+            "assets", [new(ObjectEntryKind.Folder, "images", "images/", 0, null, null)], null, default));
+
+        Assert.Equal(2, store.ExactPageRequests);
+    }
+
+    [Fact]
+    public async Task Folder_properties_detect_size_overflow()
+    {
+        var store = new MemoryStorage
+        {
+            Pages =
+            [
+                [
+                    new StorageObject("assets", "images/a.bin", long.MaxValue, DateTimeOffset.UnixEpoch, null, null),
+                    new StorageObject("assets", "images/b.bin", 1, DateTimeOffset.UnixEpoch, null, null)
+                ]
+            ]
+        };
+        var service = new ExplorerService(new SingleFactory(store));
+
+        await Assert.ThrowsAsync<OverflowException>(() => service.GetFolderPropertiesAsync(Connection(), "assets",
+            [new(ObjectEntryKind.Folder, "images", "images/", 0, null, null)], null, default));
+    }
+
+    [Fact]
     public async Task Uri_does_not_browse_a_normalized_alias_of_a_literal_prefix()
     {
         var store = new MemoryStorage();
@@ -1012,6 +1082,9 @@ public sealed class ExplorerServiceTests
         public List<string> BrowsedPrefixes { get; } = [];
         public List<string> BrowsedBuckets { get; } = [];
         public List<string> HeadKeys { get; } = [];
+        public Dictionary<string, ObjectHead> HeadObjects { get; set; } = new(StringComparer.Ordinal);
+        public bool RepeatExactContinuationToken { get; set; }
+        public int ExactPageRequests { get; private set; }
         public System.Collections.Concurrent.ConcurrentQueue<string> ExistenceKeys { get; } = new();
         public StorageFailure? HeadFailure { get; init; }
         public Action? AfterBrowse { get; init; }
@@ -1051,6 +1124,9 @@ public sealed class ExplorerServiceTests
         public async Task<PrefixPage> ListExactPageAsync(StorageConnection connection, string bucket,
             string prefix, bool recursive, string? continuationToken, int pageSize, CancellationToken cancellationToken)
         {
+            ExactPageRequests++;
+            if (RepeatExactContinuationToken)
+                return new PrefixPage([], [], "same-token");
             var page = await ListObjectsAsync(connection, bucket, prefix, continuationToken, pageSize, cancellationToken);
             return new PrefixPage([], page.Items, page.ContinuationToken);
         }
@@ -1135,8 +1211,8 @@ public sealed class ExplorerServiceTests
             HeadKeys.Add(key);
             return HeadFailure is { } failure
                 ? Task.FromException<ObjectHead>(new StorageException(failure))
-                : Task.FromResult(new ObjectHead(bucket, key,
-                    ExistingObjects.Contains((bucket, key)) ? 1 : 0, "mock-etag", null));
+                : Task.FromResult(HeadObjects.TryGetValue(key, out var head) ? head :
+                    new ObjectHead(bucket, key, ExistingObjects.Contains((bucket, key)) ? 1 : 0, "mock-etag", null));
         }
 
         public Task<ObjectBody> ReadObjectAsync(

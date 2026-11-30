@@ -3,14 +3,21 @@ namespace Cavdeck.Domain.Storage;
 public static class ConnectionPlanner
 {
     public const string R2Region = "auto";
+    // Use conservative single-request CopyObject ceilings per provider.
+    public const long AwsSingleCopyLimitBytes = 5_000_000_000L;
+    public const long R2SingleCopyLimitBytes = 5_000_000_000L;
+    public const long MinioSingleCopyLimitBytes = 5L * 1024 * 1024 * 1024;
 
     public static ProviderCapabilities Capabilities(StorageProviderKind kind) => kind switch
     {
-        StorageProviderKind.AwsS3 => new(true, true, true, true, true, true),
+        StorageProviderKind.AwsS3 => new(true, true, true, true, true, true)
+            { MaxSingleCopySizeBytes = AwsSingleCopyLimitBytes },
         // R2 can presign and copy on its S3 API host. Versioning and the AWS bucket
         // settings surface are not the same product, so those stay off.
-        StorageProviderKind.CloudflareR2 => new(true, true, false, true, true, false),
-        StorageProviderKind.Minio => new(true, true, true, true, true, false),
+        StorageProviderKind.CloudflareR2 => new(true, true, false, true, true, false)
+            { MaxSingleCopySizeBytes = R2SingleCopyLimitBytes },
+        StorageProviderKind.Minio => new(true, true, true, true, true, false)
+            { MaxSingleCopySizeBytes = MinioSingleCopyLimitBytes },
         _ => new(true, true, false, false, true, false)
     };
 

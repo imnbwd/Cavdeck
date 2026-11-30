@@ -48,4 +48,8 @@ public sealed record ProviderCapabilities(
     bool CanReadObjectVersions,
     bool CanEditObjectMetadata,
     bool CanUseServerSideCopy,
-    bool CanManageBucketSettings);
+    bool CanManageBucketSettings)
+{
+    /// <summary>Maximum source size supported by a safe single-request metadata copy.</summary>
+    public long? MaxSingleCopySizeBytes { get; init; }
+}

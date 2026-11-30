@@ -28,13 +28,13 @@ internal sealed partial class AwsS3Gateway
             var request = CreateMetadataCopy(connection.Provider, current, desired);
             token.ThrowIfCancellationRequested();
             try { await client.CopyObjectAsync(request, token); }
-            catch (AmazonS3Exception ex) when ((int)ex.StatusCode == 409 &&
-                ex.ErrorCode is "ConditionalRequestConflict" or "OperationAborted")
-            { throw MetadataFailure(StorageFailureKind.PreconditionFailed, "MetadataChanged"); }
+            catch (AmazonS3Exception ex) when (IsMetadataCopyConflict(ex))
+            { throw MapMetadataCopyConflict(ex); }
 
             // Never repeat a potentially committed copy automatically at application level.
             var updated = await ReadMetadataCoreAsync(client, connection, bucket, key, token);
             if (!updated.Values.SameAs(desired) || updated.Head.SizeBytes != current.Head.SizeBytes ||
+                !string.Equals(updated.Head.ETag, current.Head.ETag, StringComparison.Ordinal) ||
                 updated.StorageClass != current.StorageClass || updated.Encryption != current.Encryption ||
                 updated.WebsiteRedirect != current.WebsiteRedirect)
                 throw MetadataFailure(StorageFailureKind.Unknown, "MetadataVerificationFailed");
@@ -170,6 +170,16 @@ internal sealed partial class AwsS3Gateway
             request.Metadata.Add(pair.Key, pair.Value);
         return request;
     }
+
+    internal static bool IsMetadataCopyConflict(AmazonS3Exception exception) =>
+        string.Equals(exception.ErrorCode, "ObjectLockedByBucketPolicy", StringComparison.OrdinalIgnoreCase) ||
+        ((int)exception.StatusCode == 409 &&
+         exception.ErrorCode is "ConditionalRequestConflict" or "OperationAborted");
+
+    internal static StorageException MapMetadataCopyConflict(AmazonS3Exception exception) =>
+        string.Equals(exception.ErrorCode, "ObjectLockedByBucketPolicy", StringComparison.OrdinalIgnoreCase)
+            ? MetadataFailure(StorageFailureKind.Unsupported, "MetadataBucketLocked")
+            : MetadataFailure(StorageFailureKind.PreconditionFailed, "MetadataChanged");
 
     private static StorageException MetadataFailure(StorageFailureKind kind, string code) =>
         new(new StorageFailure(kind, code, null, null, null));

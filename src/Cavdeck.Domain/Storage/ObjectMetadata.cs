@@ -1,5 +1,5 @@
-using System.Text;
 using System.Net.Http.Headers;
+using System.Text;
 
 namespace Cavdeck.Domain.Storage;
 
@@ -14,7 +14,11 @@ public sealed record ObjectMetadataValues(ObjectHttpMetadata Http, IReadOnlyDict
 }
 
 public enum MetadataEditBlock { None, ReadOnly, Provider, LargeObject, Incomplete, ProtectedObject, UnverifiedPolicy, Encryption, Retention, StorageClass }
-public enum MetadataValidation { None, InvalidHeader, InvalidKey, DuplicateKey, TooLarge, InvalidContentType, InvalidExpires }
+public enum MetadataValidation
+{
+    None, InvalidHeader, InvalidKey, DuplicateKey, TooLarge, InvalidContentType, InvalidExpires,
+    InvalidCacheControl, InvalidContentDisposition, InvalidContentEncoding, InvalidContentLanguage
+}
 
 public sealed record ObjectMetadataSnapshot(ObjectHead Head, DateTimeOffset? LastModified,
     string? StorageClass, string? Encryption, string? VersionId, string? WebsiteRedirect,
@@ -28,50 +32,97 @@ public sealed record ObjectMetadataSnapshot(ObjectHead Head, DateTimeOffset? Las
 
 public static class ObjectMetadataRules
 {
-    public const long SingleCopyLimit = 5L * 1024 * 1024 * 1024;
-    // SDK ConstantClass values can be present but empty when a provider omits a header.
+    public const long MaxCustomMetadataBytes = 2048;
+
     public static string? NormalizeOptional(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
     public static bool IsSupportedEncryption(string? value) =>
         NormalizeOptional(value) is null or "AES256" or "None";
 
+    public static MetadataValidation ValidateCustomKey(string? key) =>
+        string.IsNullOrEmpty(key) ||
+        key.StartsWith("x-amz-meta-", StringComparison.OrdinalIgnoreCase) ||
+        !key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')
+            ? MetadataValidation.InvalidKey
+            : MetadataValidation.None;
+
+    public static MetadataValidation ValidateCustomValue(string? value) =>
+        ValidHeader(value) ? MetadataValidation.None : MetadataValidation.InvalidHeader;
+
+    public static long CustomMetadataSizeBytes(IEnumerable<KeyValuePair<string, string>> custom)
+    {
+        ArgumentNullException.ThrowIfNull(custom);
+        long bytes = 0;
+        foreach (var pair in custom)
+            bytes = checked(bytes + Encoding.UTF8.GetByteCount(pair.Key) + Encoding.UTF8.GetByteCount(pair.Value));
+        return bytes;
+    }
+
     public static MetadataValidation Validate(ObjectMetadataValues values)
     {
+        ArgumentNullException.ThrowIfNull(values);
+        ArgumentNullException.ThrowIfNull(values.Http);
+        ArgumentNullException.ThrowIfNull(values.Custom);
+
         var h = values.Http;
         if (new[] { h.ContentType, h.CacheControl, h.ContentDisposition, h.ContentEncoding,
             h.ContentLanguage, h.Expires }.Any(value => !ValidHeader(value)))
             return MetadataValidation.InvalidHeader;
         if (h.ContentType is not null && !MediaTypeHeaderValue.TryParse(h.ContentType, out _))
             return MetadataValidation.InvalidContentType;
+        if (h.CacheControl is not null && !CacheControlHeaderValue.TryParse(h.CacheControl, out _))
+            return MetadataValidation.InvalidCacheControl;
+        if (h.ContentDisposition is not null && !ContentDispositionHeaderValue.TryParse(h.ContentDisposition, out _))
+            return MetadataValidation.InvalidContentDisposition;
+        if (h.ContentEncoding is not null && !ValidTokenList(h.ContentEncoding))
+            return MetadataValidation.InvalidContentEncoding;
+        if (h.ContentLanguage is not null && !ValidLanguageList(h.ContentLanguage))
+            return MetadataValidation.InvalidContentLanguage;
         if (h.Expires is not null && !DateTimeOffset.TryParseExact(h.Expires, "r",
             System.Globalization.CultureInfo.InvariantCulture,
             System.Globalization.DateTimeStyles.AssumeUniversal, out _))
             return MetadataValidation.InvalidExpires;
+
         var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        long bytes = 0;
         foreach (var pair in values.Custom)
         {
-            if (pair.Key.Length == 0 || pair.Key.StartsWith("x-amz-meta-", StringComparison.OrdinalIgnoreCase)
-                || !pair.Key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
-                return MetadataValidation.InvalidKey;
+            var keyIssue = ValidateCustomKey(pair.Key);
+            if (keyIssue != MetadataValidation.None) return keyIssue;
             if (!keys.Add(pair.Key)) return MetadataValidation.DuplicateKey;
-            if (!ValidHeader(pair.Value)) return MetadataValidation.InvalidHeader;
-            bytes += Encoding.UTF8.GetByteCount(pair.Key) + Encoding.UTF8.GetByteCount(pair.Value);
+            var valueIssue = ValidateCustomValue(pair.Value);
+            if (valueIssue != MetadataValidation.None) return valueIssue;
         }
-        return bytes > 2048 ? MetadataValidation.TooLarge : MetadataValidation.None;
+        return CustomMetadataSizeBytes(values.Custom) > MaxCustomMetadataBytes
+            ? MetadataValidation.TooLarge
+            : MetadataValidation.None;
     }
 
-    // Restrict edits to printable ASCII to avoid SDK/provider-specific header encoding.
+    // Restrict values to printable ASCII to avoid SDK/provider-specific header encoding.
     private static bool ValidHeader(string? value) => value is null || value.All(c => c >= 32 && c <= 126);
+
+    private static bool ValidTokenList(string value) =>
+        value.Split(',').All(item => IsToken(item.Trim()));
+
+    private static bool IsToken(string value) => value.Length > 0 &&
+        value.All(c => char.IsAsciiLetterOrDigit(c) || "!#$%&'*+-.^_`|~".Contains(c));
+
+    private static bool ValidLanguageList(string value) => value.Split(',').All(item =>
+    {
+        var subtags = item.Trim().Split('-');
+        return subtags.Length > 0 &&
+            subtags[0].Length is >= 1 and <= 8 && subtags[0].All(char.IsAsciiLetter) &&
+            subtags.Skip(1).All(part => part.Length is >= 1 and <= 8 && part.All(char.IsAsciiLetterOrDigit));
+    });
 
     public static MetadataEditBlock BasicBlock(StorageConnection connection, ObjectMetadataSnapshot snapshot)
     {
         if (connection.IsReadOnly) return MetadataEditBlock.ReadOnly;
-        if (!ConnectionPlanner.Capabilities(connection.Provider).CanEditObjectMetadata)
+        var capabilities = ConnectionPlanner.Capabilities(connection.Provider);
+        if (!capabilities.CanEditObjectMetadata || capabilities.MaxSingleCopySizeBytes is not { } limit || limit <= 0)
             return MetadataEditBlock.Provider;
-        if (snapshot.Head.SizeBytes > SingleCopyLimit) return MetadataEditBlock.LargeObject;
-        if (string.IsNullOrEmpty(snapshot.Head.ETag) || snapshot.LastModified is null)
+        if (snapshot.Head.SizeBytes < 0 || string.IsNullOrEmpty(snapshot.Head.ETag) || snapshot.LastModified is null)
             return MetadataEditBlock.Incomplete;
+        if (snapshot.Head.SizeBytes > limit) return MetadataEditBlock.LargeObject;
         return snapshot.EditBlock;
     }
 }

@@ -8,9 +8,15 @@ namespace Cavdeck.App.Features.Explorer;
 /// <summary>Compact, theme-aware, selectable property row shared by detail views.</summary>
 internal sealed class PropertyFactRow : Grid
 {
-    public PropertyFactRow(string label, string? value, string notSet, string copyText, Action<string> copy)
+    public PropertyFactRow(string label, string? value, string notSet, string emptyValue,
+        string whitespaceValue, string copyText, Action<string> copy)
     {
-        var hasValue = !string.IsNullOrWhiteSpace(value);
+        var hasValue = value is not null;
+        var displayValue = value is null ? notSet
+            : value.Length == 0 ? emptyValue
+            : value.All(char.IsWhiteSpace) ? string.Format(whitespaceValue, value.Length)
+            : value;
+
         Margin = new Thickness(0, 0, 0, 4);
         SetResourceReference(MinHeightProperty, "ControlHeightCompact");
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(132) });
@@ -22,7 +28,7 @@ internal sealed class PropertyFactRow : Grid
         name.Margin = new Thickness(0, 6, 8, 6);
         Children.Add(name);
 
-        var text = PropertyText(hasValue ? value! : notSet, muted: !hasValue, selectable: hasValue);
+        var text = PropertyText(displayValue, muted: !hasValue, selectable: hasValue);
         text.Margin = new Thickness(0, 6, 0, 6);
         AutomationProperties.SetName(text, label);
         SetColumn(text, 1);

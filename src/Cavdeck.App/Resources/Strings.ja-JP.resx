@@ -885,8 +885,8 @@
   <data name="FolderProperties_Files" xml:space="preserve"><value>ファイル数</value></data>
   <data name="FolderProperties_Subfolders" xml:space="preserve"><value>サブフォルダー数</value></data>
   <data name="FolderProperties_Scanning" xml:space="preserve"><value>計算中…</value></data>
-  <data name="FolderProperties_Progress" xml:space="preserve"><value>計算中… 一覧リクエスト {0:N0} 回</value></data>
-  <data name="FolderProperties_Complete" xml:space="preserve"><value>完了 · 一覧リクエスト {0:N0} 回</value></data>
+  <data name="FolderProperties_Progress" xml:space="preserve"><value>計算中… LIST {0:N0} 件 · HEAD {1:N0} 件のリクエスト</value></data>
+  <data name="FolderProperties_Complete" xml:space="preserve"><value>完了 · LIST {0:N0} 件 · HEAD {1:N0} 件のリクエスト</value></data>
   <data name="FolderProperties_Cancelled" xml:space="preserve"><value>キャンセルしました。集計は不完全です。</value></data>
   <data name="FolderProperties_Failed" xml:space="preserve"><value>計算を完了できませんでした。集計は不完全です。</value></data>
   <data name="FolderProperties_Hint" xml:space="preserve"><value>現在のオブジェクトのみを集計します。過去のバージョンと未完了のマルチパートアップロードは含みません。スキャン中にデータが変化する場合があり、リクエストには料金が発生する場合があります。</value></data>
@@ -922,7 +922,7 @@
   <data name="Metadata_Remove" xml:space="preserve"><value>削除</value></data>
   <data name="Metadata_Block_ReadOnly" xml:space="preserve"><value>この接続は読み取り専用です。</value></data>
   <data name="Metadata_Block_Provider" xml:space="preserve"><value>このストレージでは編集できません。</value></data>
-  <data name="Metadata_Block_LargeObject" xml:space="preserve"><value>5 GiB を超えるオブジェクトは読み取り専用です。</value></data>
+  <data name="Metadata_Block_LargeObject" xml:space="preserve"><value>このオブジェクトは、プロバイダーの安全な単一コピー上限を超えています。</value></data>
   <data name="Metadata_Block_Incomplete" xml:space="preserve"><value>完全なメタデータを安全に取得できません。</value></data>
   <data name="Metadata_Block_ProtectedObject" xml:space="preserve"><value>暗号化、ストレージクラス、ACL または保持設定を安全に維持できません。</value></data>
   <data name="Metadata_Block_UnverifiedPolicy" xml:space="preserve"><value>バケット設定または必要な権限を確認できないため編集できません。</value></data>
@@ -940,4 +940,15 @@
   <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>このストレージクラスを安全に維持できません。</value></data>
   <data name="Metadata_Stale" xml:space="preserve"><value>前回取得した値を表示しています。編集前に更新してください。</value></data>
   <data name="Metadata_Advanced" xml:space="preserve"><value>その他の HTTP メタデータ</value></data>
+  <data name="Metadata_EmptyValue" xml:space="preserve"><value>空の文字列</value></data>
+  <data name="Metadata_WhitespaceValue" xml:space="preserve"><value>空白文字のみ（{0} 文字）</value></data>
+  <data name="Metadata_CustomUsage" xml:space="preserve"><value>カスタムメタデータのサイズ：{0:N0} / 2,048 バイト</value></data>
+  <data name="Metadata_BucketPolicyBlocked" xml:space="preserve"><value>このオブジェクトはバケットロックルールで保護されています。保持期間が終了するまでメタデータを変更できません。</value></data>
+  <data name="Metadata_Validation_InvalidCacheControl" xml:space="preserve"><value>public, max-age=3600 など、有効な Cache-Control ディレクティブを入力してください。</value></data>
+  <data name="Metadata_Validation_InvalidContentDisposition" xml:space="preserve"><value>inline または attachment など、有効な Content-Disposition 値を入力してください。</value></data>
+  <data name="Metadata_Validation_InvalidContentEncoding" xml:space="preserve"><value>gzip, br など、有効なコンテンツエンコーディングのリストを入力してください。</value></data>
+  <data name="Metadata_Validation_InvalidContentLanguage" xml:space="preserve"><value>en-US など、有効な言語タグのリストを入力してください。</value></data>
+  <data name="FolderProperties_Calculate" xml:space="preserve"><value>計算</value></data>
+  <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>バケットのルートをスキャンすると、すべての現存オブジェクトを走査するため、多数のストレージリクエストや料金が発生する可能性があります。「計算」を選択して続行してください。</value></data>
+  <data name="FolderProperties_Requests" xml:space="preserve"><value>リクエスト数：LIST {0:N0} 件、HEAD {1:N0} 件</value></data>
 </root>

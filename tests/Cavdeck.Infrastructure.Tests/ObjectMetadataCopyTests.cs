@@ -8,6 +8,35 @@ namespace Cavdeck.Infrastructure.Tests;
 
 public sealed class ObjectMetadataCopyTests
 {
+    [Fact]
+    public void Bucket_lock_conflict_is_reported_as_a_non_retryable_metadata_block()
+    {
+        var exception = new AmazonS3Exception("Object is protected by a bucket lock.")
+        {
+            StatusCode = System.Net.HttpStatusCode.Conflict,
+            ErrorCode = "ObjectLockedByBucketPolicy"
+        };
+
+        Assert.True(AwsS3Gateway.IsMetadataCopyConflict(exception));
+        var mapped = AwsS3Gateway.MapMetadataCopyConflict(exception);
+        Assert.Equal(StorageFailureKind.Unsupported, mapped.Failure.Kind);
+        Assert.Equal("MetadataBucketLocked", mapped.Failure.ErrorCode);
+    }
+
+    [Fact]
+    public void Conditional_copy_conflicts_remain_revision_conflicts()
+    {
+        var exception = new AmazonS3Exception("The copy condition failed.")
+        {
+            StatusCode = System.Net.HttpStatusCode.Conflict,
+            ErrorCode = "ConditionalRequestConflict"
+        };
+
+        var mapped = AwsS3Gateway.MapMetadataCopyConflict(exception);
+        Assert.Equal(StorageFailureKind.PreconditionFailed, mapped.Failure.Kind);
+        Assert.Equal("MetadataChanged", mapped.Failure.ErrorCode);
+    }
+
     [Theory]
     [InlineData(StorageProviderKind.AwsS3)]
     [InlineData(StorageProviderKind.Minio)]

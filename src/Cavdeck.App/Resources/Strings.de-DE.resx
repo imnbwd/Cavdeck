@@ -885,8 +885,8 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="FolderProperties_Files" xml:space="preserve"><value>Dateien</value></data>
   <data name="FolderProperties_Subfolders" xml:space="preserve"><value>Unterordner</value></data>
   <data name="FolderProperties_Scanning" xml:space="preserve"><value>Berechnung läuft…</value></data>
-  <data name="FolderProperties_Progress" xml:space="preserve"><value>Berechnung läuft… {0:N0} Listenanfragen</value></data>
-  <data name="FolderProperties_Complete" xml:space="preserve"><value>Abgeschlossen · {0:N0} Listenanfragen</value></data>
+  <data name="FolderProperties_Progress" xml:space="preserve"><value>Berechnung… {0:N0} LIST- und {1:N0} HEAD-Anfragen</value></data>
+  <data name="FolderProperties_Complete" xml:space="preserve"><value>Abgeschlossen · {0:N0} LIST- und {1:N0} HEAD-Anfragen</value></data>
   <data name="FolderProperties_Cancelled" xml:space="preserve"><value>Abgebrochen. Die Summen sind unvollständig.</value></data>
   <data name="FolderProperties_Failed" xml:space="preserve"><value>Berechnung fehlgeschlagen. Die Summen sind unvollständig.</value></data>
   <data name="FolderProperties_Hint" xml:space="preserve"><value>Nur aktuelle Objekte, ohne frühere Versionen und unvollständige mehrteilige Uploads. Daten können sich während der Abfrage ändern. Speicheranfragen können Kosten verursachen.</value></data>
@@ -922,7 +922,7 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Metadata_Remove" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Metadata_Block_ReadOnly" xml:space="preserve"><value>Diese Verbindung ist schreibgeschützt.</value></data>
   <data name="Metadata_Block_Provider" xml:space="preserve"><value>Dieser Speicheranbieter unterstützt die Bearbeitung nicht.</value></data>
-  <data name="Metadata_Block_LargeObject" xml:space="preserve"><value>Objekte über 5 GiB sind hier schreibgeschützt.</value></data>
+  <data name="Metadata_Block_LargeObject" xml:space="preserve"><value>Dieses Objekt überschreitet die sichere Einzelkopiergrenze des Anbieters.</value></data>
   <data name="Metadata_Block_Incomplete" xml:space="preserve"><value>Die vollständigen Metadaten konnten nicht sicher gelesen werden.</value></data>
   <data name="Metadata_Block_ProtectedObject" xml:space="preserve"><value>Verschlüsselung, Speicherklasse, ACL oder Aufbewahrung können nicht sicher erhalten werden.</value></data>
   <data name="Metadata_Block_UnverifiedPolicy" xml:space="preserve"><value>Bucket-Einstellungen oder erforderliche Rechte konnten nicht geprüft werden. Bearbeitung deaktiviert.</value></data>
@@ -940,4 +940,15 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Metadata_Block_StorageClass" xml:space="preserve"><value>Diese Speicherklasse kann nicht sicher beibehalten werden.</value></data>
   <data name="Metadata_Stale" xml:space="preserve"><value>Zuletzt geladene Werte; vor der Bearbeitung aktualisieren.</value></data>
   <data name="Metadata_Advanced" xml:space="preserve"><value>Weitere HTTP-Metadaten</value></data>
+  <data name="Metadata_EmptyValue" xml:space="preserve"><value>Leere Zeichenfolge</value></data>
+  <data name="Metadata_WhitespaceValue" xml:space="preserve"><value>Nur Leerzeichen ({0} Zeichen)</value></data>
+  <data name="Metadata_CustomUsage" xml:space="preserve"><value>Größe benutzerdefinierter Metadaten: {0:N0} / 2.048 Bytes</value></data>
+  <data name="Metadata_BucketPolicyBlocked" xml:space="preserve"><value>Eine Bucket-Sperrregel schützt dieses Objekt. Metadaten können erst nach Ablauf der Aufbewahrungsfrist geändert werden.</value></data>
+  <data name="Metadata_Validation_InvalidCacheControl" xml:space="preserve"><value>Geben Sie gültige Cache-Control-Anweisungen ein, z. B. public, max-age=3600.</value></data>
+  <data name="Metadata_Validation_InvalidContentDisposition" xml:space="preserve"><value>Geben Sie einen gültigen Content-Disposition-Wert ein, z. B. inline oder attachment.</value></data>
+  <data name="Metadata_Validation_InvalidContentEncoding" xml:space="preserve"><value>Geben Sie eine durch Kommas getrennte Liste gültiger Content-Coding-Tokens ein, z. B. gzip, br.</value></data>
+  <data name="Metadata_Validation_InvalidContentLanguage" xml:space="preserve"><value>Geben Sie eine durch Kommas getrennte Liste gültiger Sprach-Tags ein, z. B. en-US.</value></data>
+  <data name="FolderProperties_Calculate" xml:space="preserve"><value>Berechnen</value></data>
+  <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>Beim Scannen eines Bucket-Stammverzeichnisses werden alle aktuellen Objekte durchlaufen. Dadurch können viele Speicheranfragen und Kosten entstehen. Wählen Sie „Berechnen“, um fortzufahren.</value></data>
+  <data name="FolderProperties_Requests" xml:space="preserve"><value>Anfragen: {0:N0} LIST, {1:N0} HEAD</value></data>
 </root>

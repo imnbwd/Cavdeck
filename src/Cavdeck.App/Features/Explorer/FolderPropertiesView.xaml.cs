@@ -16,6 +16,7 @@ public partial class FolderPropertiesView : UserControl, IDisposable
     private FolderProperties? _result;
     private bool _disposed;
     private bool _started;
+    private readonly bool _confirmBeforeScan;
 
     public LocalizationService Texts { get; }
     public string ScopeName { get; }
@@ -23,7 +24,8 @@ public partial class FolderPropertiesView : UserControl, IDisposable
     public string Location { get; }
 
     public FolderPropertiesView(LocalizationService texts, string name, string connection, string location,
-        Func<Action<FolderProperties>, CancellationToken, Task<FolderProperties>> scan, Action<string> copy)
+        Func<Action<FolderProperties>, CancellationToken, Task<FolderProperties>> scan, Action<string> copy,
+        bool confirmBeforeScan = false)
     {
         Texts = texts;
         ScopeName = name;
@@ -31,12 +33,19 @@ public partial class FolderPropertiesView : UserControl, IDisposable
         Location = location;
         _scan = scan;
         _copy = copy;
+        _confirmBeforeScan = confirmBeforeScan;
         InitializeComponent();
         DataContext = this;
         Loaded += async (_, _) =>
         {
             if (_started || _disposed) return;
             _started = true;
+            if (_confirmBeforeScan)
+            {
+                StatusText.Text = Texts["FolderProperties_ConfirmLargeScan"];
+                ScanButton.Content = Texts["FolderProperties_Calculate"];
+                return;
+            }
             await ScanAsync();
         };
     }
@@ -55,6 +64,7 @@ public partial class FolderPropertiesView : UserControl, IDisposable
         _operation = operation;
         _result = null;
         CopyButton.IsEnabled = false;
+        ScanButton.Content = Texts["FolderProperties_Recalculate"];
         ScanButton.Visibility = Visibility.Collapsed;
         CancelButton.IsEnabled = true;
         CancelButton.Visibility = Visibility.Visible;
@@ -70,7 +80,7 @@ public partial class FolderPropertiesView : UserControl, IDisposable
             if (_disposed || operation.IsCancellationRequested) return;
             var snapshot = Volatile.Read(ref latest);
             ShowStats(snapshot);
-            StatusText.Text = string.Format(Texts["FolderProperties_Progress"], snapshot.ListRequests);
+            StatusText.Text = string.Format(Texts["FolderProperties_Progress"], snapshot.ListRequests, snapshot.HeadRequests);
         };
         timer.Start();
         try
@@ -81,7 +91,7 @@ public partial class FolderPropertiesView : UserControl, IDisposable
             operation.Token.ThrowIfCancellationRequested();
             _result = result;
             ShowStats(result);
-            StatusText.Text = string.Format(Texts["FolderProperties_Complete"], result.ListRequests);
+            StatusText.Text = string.Format(Texts["FolderProperties_Complete"], result.ListRequests, result.HeadRequests);
             CopyButton.IsEnabled = true;
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
@@ -131,6 +141,7 @@ public partial class FolderPropertiesView : UserControl, IDisposable
                 + " (" + string.Format(Texts["FolderProperties_Bytes"], value.SizeBytes) + ")",
             Texts["FolderProperties_Files"] + ": " + FilesText.Text,
             Texts["FolderProperties_Subfolders"] + ": " + FoldersText.Text,
+            string.Format(Texts["FolderProperties_Requests"], value.ListRequests, value.HeadRequests),
             Texts["FolderProperties_Hint"]));
     }
 
