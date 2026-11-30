@@ -184,7 +184,7 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
                 DiagnosticLog.Current.Queue("object-metadata", ex);
                 editor.ShowError(Error(ex), ex is StorageException storage &&
                     (storage.Failure.Kind is StorageFailureKind.PreconditionFailed or StorageFailureKind.Unknown or StorageFailureKind.Network ||
-                     storage.Failure.ErrorCode == "MetadataBucketLocked"));
+                     storage.Failure.ErrorCode == "ObjectLockedByBucketPolicy"));
                 return false;
             }
             finally { editor.SetSaving(false); }
@@ -203,7 +203,7 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
     private string Error(Exception ex) => ex is StorageException storage
         ? storage.Failure.Kind == StorageFailureKind.PreconditionFailed ? Texts["Metadata_Conflict"]
             : storage.Failure.ErrorCode == "MetadataVerificationFailed" ? Texts["Metadata_VerifyFailed"]
-            : storage.Failure.ErrorCode == "MetadataBucketLocked" ? Texts["Metadata_BucketPolicyBlocked"]
+            : storage.Failure.ErrorCode == "ObjectLockedByBucketPolicy" ? Texts["Metadata_BucketPolicyBlocked"]
             : ExplorerText.FailureTitle(Texts, storage.Failure)
         : Texts["Metadata_Failed"];
 

@@ -48,7 +48,7 @@ public sealed partial class ExplorerViewModel
         }
 
         var confirmBeforeScan = parameter is BucketRow ||
-            parameter is string scope && scope == "Current" &&
+            parameter is string currentScope && currentScope == "Current" &&
             string.Equals(prefix, ObjectLayout.RootPrefix(connection), StringComparison.Ordinal);
         using var content = new FolderPropertiesView(_texts, title, connection.Name, location,
             (progress, token) => _explorer.GetFolderPropertiesAsync(connection, bucket, entries, progress, token),
