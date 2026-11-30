@@ -563,12 +563,145 @@
   </Style>
 
 
-  <!-- Retain native determinate/indeterminate behavior but use palette colors. -->
+  <!-- Read-only property text is deliberately not an input: no inherited input
+       height, inset or hover chrome. Labels, values and empty states use one baseline. -->
+  <Style x:Key="PropertyText" TargetType="TextBox">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="VerticalAlignment" Value="Top"/>
+    <Setter Property="VerticalContentAlignment" Value="Top"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="IsReadOnly" Value="True"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource SelectedBrush}"/>
+    <Setter Property="SelectionTextBrush" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border Background="{TemplateBinding Background}">
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
+                          VerticalAlignment="Top"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Opt-in, downward disclosure used by forms. ToggleButton retains native
+       keyboard/accessibility behavior; the chevron and states follow our theme. -->
+  <Style x:Key="DisclosureHeader" TargetType="ToggleButton">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeightCompact}"/>
+    <Setter Property="Padding" Value="8,4"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="Transparent"
+                  BorderThickness="1" Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource RadiusSmall}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Path x:Name="Chevron" Style="{StaticResource IconGlyph}" Data="{StaticResource IconChevronRight}"
+                    Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <ContentPresenter Grid.Column="1" ContentSource="Content" RecognizesAccessKey="True"
+                                VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Chevron" Property="Data" Value="{StaticResource IconChevronDown}"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource HoverBrush}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource FocusBorderBrush}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="ThemedExpander" TargetType="Expander">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Expander">
+          <StackPanel>
+            <ToggleButton x:Name="HeaderSite" Style="{StaticResource DisclosureHeader}"
+                          Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                          ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
+                          IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
+            <ContentPresenter x:Name="ExpandedContent" ContentSource="Content"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              Margin="0,8,0,0" Visibility="Collapsed"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsExpanded" Value="True">
+              <Setter TargetName="ExpandedContent" Property="Visibility" Value="Visible"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Use native progress range semantics, with a fully themed track and a
+       gentle indeterminate pulse. No OS-provided green indicator or track. -->
   <Style x:Key="ThemedProgressBar" TargetType="ProgressBar">
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
     <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
     <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Height" Value="6"/>
     <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid x:Name="PART_Track" ClipToBounds="True" SnapsToDevicePixels="True">
+            <Border Background="{TemplateBinding Background}" CornerRadius="2"/>
+            <Border x:Name="PART_Indicator" HorizontalAlignment="Left"
+                    Background="{TemplateBinding Foreground}" CornerRadius="2"/>
+            <Border x:Name="BusyIndicator" Background="{TemplateBinding Foreground}"
+                    CornerRadius="2" Opacity="0.55" Visibility="Collapsed"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsIndeterminate" Value="True">
+              <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="BusyIndicator" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsIndeterminate" Value="True"/>
+                <Condition Property="IsVisible" Value="True"/>
+              </MultiTrigger.Conditions>
+              <MultiTrigger.EnterActions>
+                <BeginStoryboard Name="BusyPulse">
+                  <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                    <DoubleAnimation Storyboard.TargetName="BusyIndicator" Storyboard.TargetProperty="Opacity"
+                                     From="0.35" To="0.9" Duration="0:0:0.75"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiTrigger.EnterActions>
+              <MultiTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="BusyPulse"/></MultiTrigger.ExitActions>
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 </ResourceDictionary>

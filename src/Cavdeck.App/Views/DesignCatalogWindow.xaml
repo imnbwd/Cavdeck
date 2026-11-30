@@ -61,6 +61,8 @@
             <TextBlock Text="Skeleton, inline, overlay" Style="{StaticResource TextCaption}" Margin="0,4,0,12"/>
             <controls:LoadingView Message="Loading objects…" Rows="3"/>
             <controls:LoadingView Mode="Inline" Message="Saving…" Margin="0,12,0,0"/>
+            <ProgressBar Style="{StaticResource ThemedProgressBar}" Value="65" Margin="0,12,0,0"/>
+            <ProgressBar Style="{StaticResource ThemedProgressBar}" IsIndeterminate="True" Margin="0,8,0,0"/>
             <Border Height="88" Margin="0,12,0,0" CornerRadius="8" ClipToBounds="True"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
               <Grid>
@@ -126,6 +128,9 @@
               <CheckBox Content="Read only" IsChecked="True" Margin="0,0,16,0"/>
               <CheckBox Content="Remember endpoint"/>
             </StackPanel>
+            <Expander Style="{StaticResource ThemedExpander}" Header="Advanced options" Margin="0,8,0,0">
+              <controls:FormField Label="Endpoint"><TextBox/></controls:FormField>
+            </Expander>
           </StackPanel>
         </Border>
         <Border Grid.Row="2" Style="{StaticResource SurfaceCard}">

@@ -50,7 +50,7 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
     {
         if (_busy || _disposed) return;
         _busy = true; ReloadButton.IsEnabled = false;
-        LoadingBar.Visibility = Visibility.Visible; Actions.Visibility = Visibility.Collapsed;
+        LoadingBar.Visibility = Visibility.Visible; ActionsBar.Visibility = Visibility.Collapsed;
         _loadError = null;
         _stale = true;
         EditButton.IsEnabled = false;
@@ -101,7 +101,7 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
             : _metadata && value.EditBlock != MetadataEditBlock.None
                 ? Texts["Metadata_Block_" + value.EditBlock] : "");
         CopyButton.Content = Texts[_metadata ? "Metadata_CopyValues" : "Metadata_Copy"];
-        Actions.Visibility = Visibility.Visible;
+        ActionsBar.Visibility = Visibility.Visible;
         EditButton.Visibility = _metadata ? Visibility.Visible : Visibility.Collapsed;
         EditButton.IsEnabled = !_busy && !_stale && value.EditBlock == MetadataEditBlock.None;
         EditButton.ToolTip = value.EditBlock != MetadataEditBlock.None ? Texts["Metadata_Block_" + value.EditBlock] : null;
@@ -132,7 +132,7 @@ public partial class ObjectPropertiesView : UserControl, IDisposable
     }
 
     private void AddHeading(string title) => Facts.Children.Add(new TextBlock
-        { Text = title, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 6) });
+        { Text = title, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 8) });
 
     private void SetStatus(string? message)
     {

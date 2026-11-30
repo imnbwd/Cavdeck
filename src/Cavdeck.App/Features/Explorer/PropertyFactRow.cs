@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Media;
 using System.Windows.Shapes;
 
 namespace Cavdeck.App.Features.Explorer;
@@ -13,40 +12,43 @@ internal sealed class PropertyFactRow : Grid
     {
         var hasValue = !string.IsNullOrWhiteSpace(value);
         Margin = new Thickness(0, 0, 0, 4);
-        MinHeight = 30;
+        SetResourceReference(MinHeightProperty, "ControlHeightCompact");
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(132) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var name = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 5, 10, 5), VerticalAlignment = VerticalAlignment.Top };
-        name.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
-        Children.Add(name);
-        if (!hasValue)
-        {
-            var empty = new TextBlock { Text = notSet, VerticalAlignment = VerticalAlignment.Center };
-            empty.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
-            SetColumn(empty, 1);
-            Children.Add(empty);
-            return;
-        }
+        // Reserve the same action column even for unset values.
+        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
 
-        var text = new TextBox { Text = value, IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
-            BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0, 4, 0, 4),
-            VerticalContentAlignment = VerticalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        text.SetResourceReference(Control.ForegroundProperty, "PrimaryTextBrush");
+        var name = PropertyText(label, muted: true, selectable: false);
+        name.Margin = new Thickness(0, 6, 8, 6);
+        Children.Add(name);
+
+        var text = PropertyText(hasValue ? value! : notSet, muted: !hasValue, selectable: hasValue);
+        text.Margin = new Thickness(0, 6, 0, 6);
         AutomationProperties.SetName(text, label);
         SetColumn(text, 1);
         Children.Add(text);
+        if (!hasValue) return;
 
         var glyph = new Path();
         glyph.SetResourceReference(StyleProperty, "IconGlyph");
         glyph.SetResourceReference(Path.DataProperty, "IconCopy");
         var button = new Button { Content = glyph, ToolTip = copyText + " " + label,
-            VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(6, 0, 0, 0) };
+            VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Right };
         button.SetResourceReference(StyleProperty, "IconButton");
         AutomationProperties.SetName(button, copyText + " " + label);
         button.Click += (_, _) => copy(value!);
         SetColumn(button, 2);
         Children.Add(button);
+    }
+
+    // Use the same text host for each column so WPF's internal text inset and
+    // line metrics cannot introduce a baseline offset, even with CJK fonts.
+    private static TextBox PropertyText(string value, bool muted, bool selectable)
+    {
+        var text = new TextBox { Text = value, Focusable = selectable, IsTabStop = selectable,
+            IsHitTestVisible = selectable };
+        text.SetResourceReference(StyleProperty, "PropertyText");
+        if (muted) text.SetResourceReference(Control.ForegroundProperty, "MutedTextBrush");
+        return text;
     }
 }
