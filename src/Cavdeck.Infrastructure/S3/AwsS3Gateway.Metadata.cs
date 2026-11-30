@@ -33,8 +33,9 @@ internal sealed partial class AwsS3Gateway
 
             // Never repeat a potentially committed copy automatically at application level.
             var updated = await ReadMetadataCoreAsync(client, connection, bucket, key, token);
+            // Do not compare ETags: CopyObject can change an ETag for a multipart-uploaded
+            // source even when the object bytes are unchanged.
             if (!updated.Values.SameAs(desired) || updated.Head.SizeBytes != current.Head.SizeBytes ||
-                !string.Equals(updated.Head.ETag, current.Head.ETag, StringComparison.Ordinal) ||
                 updated.StorageClass != current.StorageClass || updated.Encryption != current.Encryption ||
                 updated.WebsiteRedirect != current.WebsiteRedirect)
                 throw MetadataFailure(StorageFailureKind.Unknown, "MetadataVerificationFailed");
