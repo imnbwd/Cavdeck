@@ -25,6 +25,12 @@
   <data name="Limit" xml:space="preserve"><value>Page size (1–1000).</value></data>
   <data name="Cursor" xml:space="preserve"><value>Continuation token from the preceding page.</value></data>
   <data name="ObjectStat" xml:space="preserve"><value>Read object metadata.</value></data>
+  <data name="ObjectMetadata" xml:space="preserve"><value>Show object properties and HTTP and custom metadata.</value></data>
+  <data name="ObjectUsage" xml:space="preserve"><value>Count current objects and their bytes in a bucket or prefix.</value></data>
+  <data name="UsageProgress" xml:space="preserve"><value>Counted {0} objects in {1} LIST requests.</value></data>
+  <data name="ObjectPropertiesHeading" xml:space="preserve"><value>Object properties</value></data>
+  <data name="HttpMetadataHeading" xml:space="preserve"><value>HTTP metadata</value></data>
+  <data name="CustomMetadataHeading" xml:space="preserve"><value>Custom metadata</value></data>
   <data name="UriArgument" xml:space="preserve"><value>An s3://bucket/key address.</value></data>
   <data name="TransferDescription" xml:space="preserve"><value>Upload and download files.</value></data>
   <data name="UploadDescription" xml:space="preserve"><value>Upload a file or directory.</value></data>

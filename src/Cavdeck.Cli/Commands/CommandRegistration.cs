@@ -13,9 +13,12 @@ internal static partial class CliRuntime
         var objects = new Command("object", CliText.Get("ObjectDescription"));
         objects.Subcommands.Add(ObjectList("list", token));
         objects.Subcommands.Add(ObjectStat("stat", token));
+        objects.Subcommands.Add(ObjectMetadata(token));
+        objects.Subcommands.Add(ObjectUsage(quiet, token));
         root.Subcommands.Add(objects);
         root.Subcommands.Add(ObjectList("ls", token));
         root.Subcommands.Add(ObjectStat("stat", token));
+        root.Subcommands.Add(ObjectUsage(quiet, token));
         RegisterObjectManagement(root, objects, quiet, token);
         RegisterTransfers(root, quiet, token);
     }
