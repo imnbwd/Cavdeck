@@ -17,12 +17,20 @@ internal static partial class CliRuntime
         }
 
         var document = JsonSerializer.SerializeToElement(data, Json);
+        var wide = parsed.GetValue<bool>("--wide");
+        if (operation == "object.metadata")
+        {
+            CliTableWriter.WriteObjectMetadata(document, wide, Console.Out);
+            return;
+        }
+        if (operation == "object.du" && CliTableWriter.TryWrite(operation, document, wide, Console.Out))
+            return;
         if (document.TryGetProperty("items", out var items))
         {
             if (operation == "transfer.show")
                 foreach (var field in document.GetProperty("run").EnumerateObject())
                     Console.WriteLine($"{field.Name,-16} {Display(field.Value)}");
-            if (!CliTableWriter.TryWrite(operation, document, parsed.GetValue<bool>("--wide"), Console.Out))
+            if (!CliTableWriter.TryWrite(operation, document, wide, Console.Out))
             {
                 var rows = items.EnumerateArray().Select(item => item.EnumerateObject()
                     .Where(field => operation != "connection.list" || field.Name != "endpoint").ToArray()).ToArray();

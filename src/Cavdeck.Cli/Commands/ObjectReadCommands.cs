@@ -58,4 +58,53 @@ internal static partial class CliRuntime
         });
         return command;
     }
+
+    private static Command ObjectMetadata(CancellationToken token)
+    {
+        var command = new Command("metadata", CliText.Get("ObjectMetadata"));
+        var path = AddObjectUri(command);
+        Bind(command, "object.metadata", async (p, services) =>
+        {
+            var uri = StorageUri.Parse(p.GetValue(path)!);
+            uri.RequireObject();
+            var connection = await ResolveAsync(services, p, token);
+            var metadata = await services.GetRequiredService<ExplorerService>()
+                .ReadObjectMetadataAsync(connection, uri.Bucket, uri.Key, token);
+            return new
+            {
+                metadata.Head.Bucket,
+                metadata.Head.Key,
+                metadata.Head.SizeBytes,
+                etag = metadata.Head.ETag,
+                lastModified = metadata.LastModified?.ToUniversalTime(),
+                metadata.StorageClass,
+                metadata.Encryption,
+                metadata.VersionId,
+                metadata.WebsiteRedirect,
+                httpMetadata = metadata.Values.Http,
+                customMetadata = metadata.Values.Custom
+            };
+        });
+        return command;
+    }
+
+    private static Command ObjectUsage(Option<bool> quiet, CancellationToken token)
+    {
+        var command = new Command("du", CliText.Get("ObjectUsage"));
+        var path = new Argument<string>("uri") { Description = CliText.Get("PrefixArgument") };
+        command.Arguments.Add(path);
+        command.Options.Add(Connection);
+        Bind(command, "object.du", async (p, services) =>
+        {
+            var uri = StorageUri.Parse(p.GetValue(path)!);
+            var connection = await ResolveAsync(services, p, token);
+            Action<FolderProperties>? progress = ShowProgress(p, quiet)
+                ? value => Console.Error.WriteLine(CliText.Format("UsageProgress", value.Files, value.ListRequests))
+                : null;
+            var (prefix, properties) = await services.GetRequiredService<ExplorerService>()
+                .GetPrefixPropertiesAsync(connection, uri.Bucket, uri.Key, progress, token);
+            return new { uri.Bucket, prefix, properties.SizeBytes, properties.Files, properties.Subfolders, properties.ListRequests };
+        });
+        return command;
+    }
 }

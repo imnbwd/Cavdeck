@@ -44,6 +44,51 @@ public sealed class ExplorerServiceTests
         Assert.Null(store.LastListedPrefix);
     }
 
+    [Theory]
+    [InlineData("", null, "", 145, 4, 2)]
+    [InlineData("", "images", "images", 45, 3, 2)]
+    [InlineData("images/", "images", "images/", 40, 2, 1)]
+    [InlineData("images/a", "images", "images/a", 12, 1, 0)]
+    public async Task Prefix_properties_scan_exact_scope_across_pages(string requested, string? restricted,
+        string expectedPrefix, long bytes, long files, long subfolders)
+    {
+        var store = new MemoryStorage
+        {
+            Pages =
+            [
+                [new("assets", "images/a.txt", 12, DateTimeOffset.UnixEpoch, null, null),
+                 new("assets", "images-old.txt", 5, DateTimeOffset.UnixEpoch, null, null)],
+                [new("assets", "images/sub/b.txt", 28, DateTimeOffset.UnixEpoch, null, null),
+                 new("assets", "images/sub/", 0, DateTimeOffset.UnixEpoch, null, null),
+                 new("assets", "other.txt", 100, DateTimeOffset.UnixEpoch, null, null)]
+            ]
+        };
+        var service = new ExplorerService(new SingleFactory(store));
+        var connection = Connection(readOnly: true) with { KeyPrefix = restricted };
+        var (prefix, properties) = await service.GetPrefixPropertiesAsync(
+            connection, "assets", requested, null, default);
+
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(expectedPrefix, store.LastListedPrefix);
+        Assert.Equal(new FolderProperties(bytes, files, subfolders, 2), properties);
+        Assert.Empty(store.HeadKeys);
+    }
+
+    [Theory]
+    [InlineData("other-bucket", "images/")]
+    [InlineData("assets", "outside/")]
+    public async Task Prefix_properties_reject_out_of_scope_requests_before_listing(string bucket, string prefix)
+    {
+        var store = new MemoryStorage();
+        var service = new ExplorerService(new SingleFactory(store));
+        var connection = Connection(readOnly: true) with { RestrictedBucket = "assets" };
+
+        var exception = await Assert.ThrowsAsync<StorageException>(() =>
+            service.GetPrefixPropertiesAsync(connection, bucket, prefix, null, default));
+        Assert.Equal(StorageFailureKind.AccessDenied, exception.Failure.Kind);
+        Assert.Equal(0, store.ExactPageRequests);
+    }
+
     [Fact]
     public async Task Folder_properties_cancel_between_pages()
     {

@@ -11,7 +11,7 @@ public sealed record FolderProperties(long SizeBytes, long Files, long Subfolder
 /// <summary>Read-only statistics for current objects, not historical versions or billed storage.</summary>
 internal static class FolderPropertiesScanner
 {
-    public static async Task<FolderProperties> ScanAsync(IObjectStorageProvider provider,
+    public static Task<FolderProperties> ScanAsync(IObjectStorageProvider provider,
         StorageConnection connection, string bucket, IReadOnlyList<ObjectEntry> selection,
         Action<FolderProperties>? progress, CancellationToken token)
     {
@@ -38,6 +38,24 @@ internal static class FolderPropertiesScanner
             if (roots.Count == 0 || !prefix.StartsWith(roots[^1], StringComparison.Ordinal))
                 roots.Add(prefix);
         }
+        var files = selection.Where(item => item.Kind == ObjectEntryKind.File)
+            .Select(item => item.Key).Distinct(StringComparer.Ordinal);
+        return ScanCoreAsync(provider, connection, bucket, roots, files, progress, token);
+    }
+
+    public static Task<FolderProperties> ScanPrefixAsync(IObjectStorageProvider provider,
+        StorageConnection connection, string bucket, string prefix, Action<FolderProperties>? progress,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ObjectAccess.Ensure(connection, bucket, prefix, write: false);
+        return ScanCoreAsync(provider, connection, bucket, [prefix], [], progress, token);
+    }
+
+    private static async Task<FolderProperties> ScanCoreAsync(IObjectStorageProvider provider,
+        StorageConnection connection, string bucket, IReadOnlyList<string> roots, IEnumerable<string> fileKeys,
+        Action<FolderProperties>? progress, CancellationToken token)
+    {
         var folders = new HashSet<string>(StringComparer.Ordinal);
         long bytes = 0, files = 0, listRequests = 0, headRequests = 0;
         FolderProperties Snapshot() => new(bytes, files, folders.Count, listRequests)
@@ -78,8 +96,7 @@ internal static class FolderPropertiesScanner
 
         // Explicitly selected files outside the selected folders are refreshed individually.
         // Folder scans never perform a HEAD per object.
-        foreach (var key in selection.Where(item => item.Kind == ObjectEntryKind.File)
-                     .Select(item => item.Key).Distinct(StringComparer.Ordinal))
+        foreach (var key in fileKeys)
         {
             token.ThrowIfCancellationRequested();
             if (roots.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal)))

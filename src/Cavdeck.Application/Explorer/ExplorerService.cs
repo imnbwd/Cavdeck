@@ -227,6 +227,17 @@ public sealed class ExplorerService(IObjectStorageProviderFactory providers, ICo
             selection, progress, cancellationToken);
     }
 
+    public async Task<(string Prefix, FolderProperties Properties)> GetPrefixPropertiesAsync(
+        StorageConnection connection, string bucket, string prefix, Action<FolderProperties>? progress,
+        CancellationToken cancellationToken)
+    {
+        connection = await Connections.ConnectionAccess.ResolveAsync(catalog, connection, cancellationToken);
+        var effectivePrefix = prefix.Length == 0 ? connection.KeyPrefix ?? "" : prefix;
+        var properties = await FolderPropertiesScanner.ScanPrefixAsync(Provider(connection), connection,
+            bucket, effectivePrefix, progress, cancellationToken);
+        return (effectivePrefix, properties);
+    }
+
     public async Task<ObjectHead> HeadAsync(StorageConnection connection, string bucket, string key,
         CancellationToken cancellationToken)
     {

@@ -236,7 +236,9 @@ Use `cavdeck object <command>` for the grouped form, or its top-level alias wher
 | Grouped command / alias | Main arguments and options | Purpose |
 | --- | --- | --- |
 | `object list` / `ls` | `<s3-uri> -c <connection> [--recursive] [--limit 1..1000] [--page-token <token>]` | List one page of objects/prefixes |
-| `object stat` / `stat` | `<s3-uri> -c <connection>` | Get object metadata |
+| `object stat` / `stat` | `<s3-uri> -c <connection>` | Show basic object properties |
+| `object metadata` | `<object-uri> -c <connection>` | Show detailed object properties and HTTP and custom metadata |
+| `object du` / `du` | `<bucket-or-prefix-uri> -c <connection>` | Count current objects and their bytes across all pages |
 | `object search` / `search` | `<query> --in <s3-uri> -c <connection> [--match name\|key-prefix] [--page-token <token>]` | Search keys under a prefix |
 | `object mkdir` / `mkdir` | `<s3-prefix/> -c <connection>` | Create a directory marker |
 | `object copy` / `cp` | `<source-uri> <dest-uri>` + connection selection, `[--recursive] [--on-conflict <policy>] [--yes]` | Copy objects |
@@ -247,6 +249,10 @@ Use `cavdeck object <command>` for the grouped form, or its top-level alias wher
 **Copy/move connection selection:** either pass `-c <connection>` to use the **same connection for both ends**, or pass **both** `--source-connection <name-or-id>` and `--destination-connection <name-or-id>`. Do not combine these forms.
 
 **Listing:** Default `--limit` is `200`; `--recursive` still returns **one page**, not the entire bucket. The response can contain `file`, `prefix`, or `directoryMarker` entries. Pass `nextPageToken` to `--page-token` with unchanged connection, bucket, prefix, and recursion settings. A zero-byte key ending in `/` is a directory marker; recursive listing can reveal markers hidden behind common prefixes in non-recursive listings.
+
+**Object properties and metadata.** `stat --json` returns the existing `bucket`, `key`, `sizeBytes`, `etag`, and `contentType` fields. For detailed inspection, `object metadata --json` returns operation `object.metadata` with `bucket`, `key`, `sizeBytes`, `etag`, `lastModified` (UTC), `storageClass`, `encryption`, `versionId`, `websiteRedirect`, `httpMetadata`, and `customMetadata`. The HTTP fields are `contentType`, `cacheControl`, `contentDisposition`, `contentEncoding`, `contentLanguage`, and `expires`. Unavailable fields are `null`. The custom metadata map uses names without the `x-amz-meta-` header prefix and preserves returned values. Both commands are read-only. Use `--wide` to show untruncated metadata in the terminal, or `--json` for scripts.
+
+**Capacity.** `du` scans all pages of the exact S3 key prefix. Use `s3://bucket/` for the bucket root or `s3://bucket/images/` for the logical folder. A prefix without a trailing slash matches any key beginning with those characters. On a prefix-restricted connection, the bucket-root URI scans the connection's configured prefix. `du --json` reports operation `object.du` with `bucket`, the effective `prefix` (empty for a bucket-wide scan), `sizeBytes`, `files`, `subfolders`, and `listRequests`. Zero-byte folder markers contribute to folder counts where applicable. File and byte totals cover current objects; older versions, incomplete multipart uploads, and billed storage are outside these totals. Scans can incur LIST charges. Press Ctrl+C to cancel. Interactive progress goes to stderr and is suppressed with `--quiet`, JSON output, or redirection.
 
 **Search:** Default `--match name` is a case-insensitive filename substring match. `--match key-prefix` matches a **case-sensitive full key prefix** within the requested scope. Search returns bounded segments (up to 20 list requests, 20,000 scanned objects, 2,000 matches, or a 20-second budget per segment). If `complete` is `false`, continue with `nextPageToken` and identical search inputs. Large search tokens can be local checkpoints under `%LOCALAPPDATA%\CavdeckData\cli\search`; keep those files until the search is complete.
 
@@ -281,6 +287,9 @@ cavdeck bucket list -c prod-r2
 cavdeck ls 's3://assets/images/' -c prod-r2 --limit 50
 cavdeck ls 's3://assets/images/' -c prod-r2 --recursive --wide
 cavdeck stat 's3://assets/images/logo.png' -c prod-r2
+cavdeck object metadata 's3://assets/images/logo.png' -c prod-r2 --json
+cavdeck du 's3://assets/' -c prod-r2
+cavdeck du 's3://assets/images/' -c prod-r2 --json
 cavdeck search logo --in 's3://assets/images/' -c prod-r2
 cavdeck search 'images/2026/' --in 's3://assets/images/' -c prod-r2 --match key-prefix
 ```

@@ -41,6 +41,15 @@ internal static class CliTableWriter
             new("MODIFIED (UTC)", "lastModified", 20),
             new("ETAG", "etag", 56, WideOnly: true)
         ],
+        ["object.du"] =
+        [
+            new("BUCKET", "bucket", 32),
+            new("PREFIX", "prefix", 36),
+            new("SIZE", "sizeBytes", 14, RightAlign: true),
+            new("FILES", "files", 12, RightAlign: true),
+            new("SUBFOLDERS", "subfolders", 12, RightAlign: true),
+            new("LIST REQUESTS", "listRequests", 14, RightAlign: true)
+        ],
         ["transfer.list"] =
         [
             new("RUN ID", "runId", 36),
@@ -66,12 +75,16 @@ internal static class CliTableWriter
 
     internal static bool TryWrite(string operation, JsonElement document, bool wide, TextWriter output)
     {
-        if (!Layouts.TryGetValue(operation, out var layout) ||
-            !document.TryGetProperty("items", out var items) ||
-            items.ValueKind != JsonValueKind.Array)
+        if (!Layouts.TryGetValue(operation, out var layout))
             return false;
 
-        var rows = items.EnumerateArray().ToArray();
+        JsonElement[] rows;
+        if (operation == "object.du")
+            rows = [document];
+        else if (document.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array)
+            rows = items.EnumerateArray().ToArray();
+        else
+            return false;
         var columns = layout.Where(column => wide || !column.WideOnly).ToArray();
         if (rows.Length == 0)
         {
@@ -95,6 +108,52 @@ internal static class CliTableWriter
         return true;
     }
 
+    internal static void WriteObjectMetadata(JsonElement document, bool wide, TextWriter output)
+    {
+        WriteSection("ObjectPropertiesHeading",
+            document.EnumerateObject().Where(field => field.Value.ValueKind != JsonValueKind.Object));
+        output.WriteLine();
+        WriteSection("HttpMetadataHeading", document.GetProperty("httpMetadata").EnumerateObject());
+        output.WriteLine();
+        WriteSection("CustomMetadataHeading", document.GetProperty("customMetadata")
+            .EnumerateObject().OrderBy(field => field.Name, StringComparer.OrdinalIgnoreCase));
+
+        void WriteSection(string heading, IEnumerable<JsonProperty> fields)
+        {
+            output.WriteLine(CliText.Get(heading));
+            var rows = fields.Select(field =>
+            {
+                var name = Sanitize(field.Name);
+                var value = field.Value.ValueKind switch
+                {
+                    JsonValueKind.Null => "-",
+                    JsonValueKind.String => FormatMetadataValue(field.Value.GetString()!),
+                    _ => field.Value.ToString()
+                };
+                return (Name: wide ? name : Clip(name, 28), Value: wide ? value : Clip(value, 64));
+            }).ToArray();
+            if (rows.Length == 0)
+            {
+                output.WriteLine(CliText.Get("NoResults"));
+                return;
+            }
+            var width = rows.Max(row => DisplayWidth(row.Name));
+            foreach (var row in rows)
+            {
+                var padding = new string(' ', width - DisplayWidth(row.Name));
+                output.WriteLine($"{row.Name}{padding}  {row.Value}");
+            }
+        }
+    }
+
+    private static string FormatMetadataValue(string value)
+    {
+        var sanitized = Sanitize(value);
+        return value.Length == 0 || value.Length != value.Trim().Length
+            ? $"\"{sanitized}\""
+            : sanitized;
+    }
+
     private static string Row(string[] cells, int[] widths, bool[] alignRight) =>
         string.Join("  ", cells.Select((cell, i) =>
         {
@@ -107,6 +166,9 @@ internal static class CliTableWriter
         if (!row.TryGetProperty(column.Property, out var value) ||
             value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
             return "-";
+
+        if (column.Property == "prefix" && value.GetString() == "")
+            return "/";
 
         if ((column.Property is "sizeBytes" or "bytesTransferred") &&
             value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var bytes))

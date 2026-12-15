@@ -86,4 +86,42 @@ public sealed class CliTableWriterTests
         Assert.False(output.ToString().Contains((char)0x1b), "Terminal output must not contain a raw ESC character.");
         Assert.Contains("\\u001b", output.ToString());
     }
+
+    [Fact]
+    public void MetadataTableShowsUnicodeAndEscapesRemoteControlCharacters()
+    {
+        var value = new string('界', 40) + "\u001b";
+        var data = JsonSerializer.SerializeToElement(new
+        {
+            key = "季度 报告.txt",
+            httpMetadata = new { contentType = "text/plain", contentEncoding = (string?)null },
+            customMetadata = new Dictionary<string, string> { ["label"] = value, ["empty"] = "" }
+        }, Json);
+        using var compact = new StringWriter();
+        using var wide = new StringWriter();
+        CliTableWriter.WriteObjectMetadata(data, false, compact);
+        CliTableWriter.WriteObjectMetadata(data, true, wide);
+
+        Assert.Contains("…", compact.ToString());
+        Assert.Contains("季度 报告.txt", wide.ToString());
+        Assert.Contains("HTTP metadata", wide.ToString());
+        Assert.Contains("\"\"", wide.ToString());
+        Assert.Contains(value.Replace("\u001b", "\\u001b"), wide.ToString());
+        Assert.DoesNotContain("\u001b", wide.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UsageTableShowsOneSummaryForABucket()
+    {
+        var data = JsonSerializer.SerializeToElement(new
+        {
+            bucket = "assets", prefix = "", sizeBytes = 2048L, files = 2L, subfolders = 1L, listRequests = 2L
+        }, Json);
+        using var output = new StringWriter();
+        Assert.True(CliTableWriter.TryWrite("object.du", data, false, output));
+        Assert.Contains("LIST REQUESTS", output.ToString());
+        Assert.Contains("assets", output.ToString());
+        Assert.Contains("/", output.ToString());
+        Assert.Contains("2 KiB", output.ToString());
+    }
 }
