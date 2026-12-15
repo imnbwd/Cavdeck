@@ -123,7 +123,7 @@ Use least-privilege credentials and read-only mode when you do not need to modif
 
 ## Windows CLI
 
-Use the standalone `cavdeck.exe` to manage saved connections, search and manage objects, sign download links, and inspect or resume transfers. The CLI shares connections with the desktop app and keeps its transfer history separate. Download the versioned `Cavdeck-Cli-<version>-win-x64.zip` from [GitHub Releases](https://github.com/imnbwd/Cavdeck/releases); the Windows CI also tests the standalone ZIP. See the [CLI guide](docs/cli.md) for installation, PowerShell examples, and provider limits.
+Use the standalone `cavdeck.exe` to manage saved connections, search and manage objects, sign download links, and inspect or resume transfers. Use `cavdeck object metadata` to inspect detailed object properties and HTTP and custom metadata, or `cavdeck du` to calculate current-object storage usage by bucket or prefix. Both commands are read-only and support JSON output. The CLI shares connections with the desktop app and keeps its transfer history separate. Download the versioned `Cavdeck-Cli-<version>-win-x64.zip` from [GitHub Releases](https://github.com/imnbwd/Cavdeck/releases); the Windows CI also tests the standalone ZIP. See the [CLI guide](docs/cli.md) for installation, PowerShell examples, and provider limits.
 
 ## Building from source
 
