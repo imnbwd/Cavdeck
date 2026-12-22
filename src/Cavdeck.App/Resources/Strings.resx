@@ -960,7 +960,7 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_Start" xml:space="preserve"><value>Start scan</value></data>
   <data name="Analysis_Rescan" xml:space="preserve"><value>Rescan</value></data>
   <data name="Analysis_Continue" xml:space="preserve"><value>Continue scan</value></data>
-  <data name="Analysis_Export" xml:space="preserve"><value>Export JSON</value></data>
+  <data name="Analysis_Export" xml:space="preserve"><value>Export report</value></data>
   <data name="Analysis_JsonFilter" xml:space="preserve"><value>JSON report (*.json)|*.json</value></data>
   <data name="Analysis_Exported" xml:space="preserve"><value>Report exported</value></data>
   <data name="Analysis_ExportFailed" xml:space="preserve"><value>Could not export the report</value></data>
@@ -975,7 +975,7 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_Share" xml:space="preserve"><value>Share</value></data>
   <data name="Analysis_ObjectKey" xml:space="preserve"><value>Object key</value></data>
   <data name="Analysis_Modified" xml:space="preserve"><value>Last modified</value></data>
-  <data name="Analysis_FolderLimit" xml:space="preserve"><value>Showing {0:N0} of {1:N0} groups; export JSON for the full result.</value></data>
+  <data name="Analysis_FolderLimit" xml:space="preserve"><value>Showing {0:N0} of {1:N0} groups; export the report for all retained groups.</value></data>
   <data name="Analysis_RootObjects" xml:space="preserve"><value>Direct files</value></data>
   <data name="Analysis_ShowInExplorer" xml:space="preserve"><value>Show in Explorer</value></data>
   <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>Analyze folder</value></data>
@@ -997,4 +997,33 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_Type_Archive" xml:space="preserve"><value>Archives</value></data>
   <data name="Analysis_Type_CodeAndData" xml:space="preserve"><value>Code and data</value></data>
   <data name="Analysis_Type_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Analysis_Map" xml:space="preserve"><value>Treemap</value></data>
+  <data name="Analysis_Breakdown" xml:space="preserve"><value>Breakdown</value></data>
+  <data name="Analysis_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Analysis_CsvFilter" xml:space="preserve"><value>CSV report (*.csv)|*.csv</value></data>
+  <data name="Analysis_Range" xml:space="preserve"><value>Range</value></data>
+  <data name="Analysis_SizeDistribution" xml:space="preserve"><value>File size distribution</value></data>
+  <data name="Analysis_AgeDistribution" xml:space="preserve"><value>Last modified distribution</value></data>
+  <data name="Analysis_AgeHint" xml:space="preserve"><value>Age at scan start; unknown or future timestamps are grouped separately.</value></data>
+  <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>Under 1 KiB</value></data>
+  <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KiB – &lt;1 MiB</value></data>
+  <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MiB – &lt;10 MiB</value></data>
+  <data name="Analysis_Size_Under100MiB" xml:space="preserve"><value>10 MiB – &lt;100 MiB</value></data>
+  <data name="Analysis_Size_Under1GiB" xml:space="preserve"><value>100 MiB – &lt;1 GiB</value></data>
+  <data name="Analysis_Size_AtLeast1GiB" xml:space="preserve"><value>1 GiB or more</value></data>
+  <data name="Analysis_Age_Under7Days" xml:space="preserve"><value>Under 7 days</value></data>
+  <data name="Analysis_Age_Under30Days" xml:space="preserve"><value>7 – &lt;30 days</value></data>
+  <data name="Analysis_Age_Under90Days" xml:space="preserve"><value>30 – &lt;90 days</value></data>
+  <data name="Analysis_Age_Under365Days" xml:space="preserve"><value>90 – &lt;365 days</value></data>
+  <data name="Analysis_Age_AtLeast365Days" xml:space="preserve"><value>365 days or more</value></data>
+  <data name="Analysis_Age_Unknown" xml:space="preserve"><value>Unknown / future</value></data>
+  <data name="Analysis_MapHint" xml:space="preserve"><value>Tile area represents size or file count. Up to 24 leading groups; remaining positive groups are combined. Zero values stay in Overview.</value></data>
+  <data name="Analysis_MapEmpty" xml:space="preserve"><value>No non-zero values to display.</value></data>
+  <data name="Analysis_MapOther" xml:space="preserve"><value>Other groups ({0:N0})</value></data>
+  <data name="Analysis_MapSelect" xml:space="preserve"><value>Select a tile to locate or analyze its folder.</value></data>
+  <data name="Analysis_Filter" xml:space="preserve"><value>Filter results by path</value></data>
+  <data name="Analysis_FilterHint" xml:space="preserve"><value>Filter scanned folder groups or the stored top 100 files only. Totals and shares still refer to the full observed scope; no new requests.</value></data>
+  <data name="Analysis_FilterFolders" xml:space="preserve"><value>Showing {0:N0} of {1:N0} matching groups ({2:N0} total). Shares refer to the scan.</value></data>
+  <data name="Analysis_FilterLargest" xml:space="preserve"><value>Showing {0:N0} of {1:N0} retained largest files; not a full search.</value></data>
+  <data name="Analysis_Cached" xml:space="preserve"><value>Cached result; rescan to refresh.</value></data>
 </root>

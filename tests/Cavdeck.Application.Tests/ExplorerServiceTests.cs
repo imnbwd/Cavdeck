@@ -38,6 +38,12 @@ public sealed class ExplorerServiceTests
         Assert.Equal(result.Files, result.Folders.Sum(f => f.Files));
         Assert.Equal(result.SizeBytes, result.FileTypes.Sum(f => f.SizeBytes));
         Assert.Equal(result.Files, result.FileTypes.Sum(f => f.Files));
+        Assert.Equal(result.SizeBytes, result.SizeRanges.Sum(f => f.SizeBytes));
+        Assert.Equal(result.Files, result.SizeRanges.Sum(f => f.Files));
+        Assert.Equal(result.SizeBytes, result.AgeRanges.Sum(f => f.SizeBytes));
+        Assert.Equal(result.Files, result.AgeRanges.Sum(f => f.Files));
+        Assert.Equal(6, result.SizeRanges.Single(f => f.Range == AnalysisSizeRange.Under1KiB).Files);
+        Assert.Equal(6, result.AgeRanges.Single(f => f.Range == AnalysisAgeRange.AtLeast365Days).Files);
         Assert.Equal(12, Assert.Single(result.Folders.Where(f => f.IsRootObjects)).SizeBytes);
         Assert.Equal(31, Assert.Single(result.Folders.Where(f => f.Prefix == "images/sub/")).SizeBytes);
         Assert.Equal(0, Assert.Single(result.Folders.Where(f => f.Prefix == "images/empty-folder/")).Files);
@@ -68,6 +74,9 @@ public sealed class ExplorerServiceTests
         Assert.Equal(30, completed.SizeBytes);
         Assert.Equal(2, completed.Files);
         Assert.Equal(2, completed.ListRequests);
+        Assert.Equal(partial.StartedAt, completed.StartedAt);
+        Assert.Equal(30, completed.SizeRanges.Sum(f => f.SizeBytes));
+        Assert.Equal(2, completed.AgeRanges.Sum(f => f.Files));
     }
 
     [Fact]

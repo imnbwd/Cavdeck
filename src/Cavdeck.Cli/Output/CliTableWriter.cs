@@ -133,6 +133,13 @@ internal static class CliTableWriter
             [new("TYPE", "type", 20), new("SIZE", "sizeBytes", 14, RightAlign: true),
              new("FILES", "files", 12, RightAlign: true)], wide, output);
         output.WriteLine();
+        foreach (var (property, heading) in new[] { ("sizeRanges", "AnalyzeSizeRanges"), ("ageRanges", "AnalyzeAgeRanges") })
+        {
+            output.WriteLine(CliText.Get(heading));
+            WriteRows(document.GetProperty(property).EnumerateArray().ToArray(),
+                [new("RANGE", "range", 22), new("SIZE", "sizeBytes", 14, RightAlign: true),
+                 new("FILES", "files", 12, RightAlign: true)], wide, output);
+        }
         output.WriteLine(CliText.Get("AnalyzeLargest"));
         WriteRows(document.GetProperty("largestFiles").EnumerateArray().ToArray(),
             [new("KEY", "key", 52), new("SIZE", "sizeBytes", 14, RightAlign: true),

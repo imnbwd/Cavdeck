@@ -59,6 +59,8 @@ public sealed class CloudStorageTests
             Assert.Equal(8, analysis.SizeBytes);
             Assert.Equal(1, analysis.Files);
             Assert.Equal(key, Assert.Single(analysis.LargestFiles).Key);
+            Assert.Equal(8, analysis.SizeRanges.Sum(r => r.SizeBytes));
+            Assert.Equal(1, analysis.AgeRanges.Sum(r => r.Files));
             await using var body = await lease.OpenDownloadAsync(bucket, key, null, token);
             using var reader = new StreamReader(body.Content);
             Assert.Equal("original", await reader.ReadToEndAsync(token));

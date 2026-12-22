@@ -24,6 +24,20 @@ public sealed class StorageAnalyzerLayoutTests
     }
 
     [Fact]
+    public void P1_views_use_native_theme_resources_and_expose_filter_and_history_navigation()
+    {
+        var view = Window();
+        var names = view.Descendants().Select(e => (string?)e.Attribute(Xaml + "Name")).ToArray();
+        foreach (var name in new[] { "MapTab", "MapCanvas", "BreakdownTab", "SizeRangeGrid", "AgeRangeGrid", "FilterInput", "ClearFilterButton", "BackButton" })
+            Assert.Contains(name, names);
+        var map = Assert.Single(view.Descendants(Wpf + "Canvas"));
+        Assert.Equal("True", (string?)map.Attribute("ClipToBounds"));
+        Assert.Equal("{DynamicResource SurfaceMutedBrush}", (string?)map.Attribute("Background"));
+        Assert.All(view.Descendants(Wpf + "DataGrid"), grid =>
+            Assert.Equal("{StaticResource AnalysisGrid}", (string?)grid.Attribute("Style")));
+    }
+
+    [Fact]
     public void Analysis_is_read_only_and_has_explicit_navigation_and_export_actions()
     {
         var view = Window();

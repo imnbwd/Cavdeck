@@ -162,4 +162,6 @@
   <data name="AnalyzeTypes" xml:space="preserve"><value>File types (inferred from names)</value></data>
   <data name="AnalyzeLargest" xml:space="preserve"><value>Largest files (up to 100)</value></data>
   <data name="AnalyzeHint" xml:space="preserve"><value>Current objects only. Excludes historical versions and incomplete multipart uploads. LIST requests may incur charges. Status other than Completed is partial.</value></data>
+  <data name="AnalyzeSizeRanges" xml:space="preserve"><value>File size ranges (lower bound from previous range, binary units)</value></data>
+  <data name="AnalyzeAgeRanges" xml:space="preserve"><value>Last modified ranges (age at scan start; unknown or future timestamps grouped separately)</value></data>
 </root>

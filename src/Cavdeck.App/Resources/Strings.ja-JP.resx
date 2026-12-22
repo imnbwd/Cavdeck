@@ -956,7 +956,7 @@
   <data name="Analysis_Start" xml:space="preserve"><value>スキャン開始</value></data>
   <data name="Analysis_Rescan" xml:space="preserve"><value>再スキャン</value></data>
   <data name="Analysis_Continue" xml:space="preserve"><value>スキャンを続行</value></data>
-  <data name="Analysis_Export" xml:space="preserve"><value>JSON をエクスポート</value></data>
+  <data name="Analysis_Export" xml:space="preserve"><value>レポートを出力</value></data>
   <data name="Analysis_JsonFilter" xml:space="preserve"><value>JSON レポート (*.json)|*.json</value></data>
   <data name="Analysis_Exported" xml:space="preserve"><value>レポートをエクスポートしました</value></data>
   <data name="Analysis_ExportFailed" xml:space="preserve"><value>レポートをエクスポートできませんでした</value></data>
@@ -971,7 +971,7 @@
   <data name="Analysis_Share" xml:space="preserve"><value>割合</value></data>
   <data name="Analysis_ObjectKey" xml:space="preserve"><value>オブジェクトキー</value></data>
   <data name="Analysis_Modified" xml:space="preserve"><value>最終更新日時</value></data>
-  <data name="Analysis_FolderLimit" xml:space="preserve"><value>{1:N0} グループ中 {0:N0} 件を表示。全結果は JSON に出力できます。</value></data>
+  <data name="Analysis_FolderLimit" xml:space="preserve"><value>{1:N0} グループ中 {0:N0} 件を表示。全グループはレポートで確認できます。</value></data>
   <data name="Analysis_RootObjects" xml:space="preserve"><value>直下のファイル</value></data>
   <data name="Analysis_ShowInExplorer" xml:space="preserve"><value>エクスプローラーで表示</value></data>
   <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>フォルダーを分析</value></data>
@@ -993,4 +993,33 @@
   <data name="Analysis_Type_Archive" xml:space="preserve"><value>アーカイブ</value></data>
   <data name="Analysis_Type_CodeAndData" xml:space="preserve"><value>コードとデータ</value></data>
   <data name="Analysis_Type_Other" xml:space="preserve"><value>その他</value></data>
+  <data name="Analysis_Map" xml:space="preserve"><value>ツリーマップ</value></data>
+  <data name="Analysis_Breakdown" xml:space="preserve"><value>詳細分布</value></data>
+  <data name="Analysis_Back" xml:space="preserve"><value>戻る</value></data>
+  <data name="Analysis_CsvFilter" xml:space="preserve"><value>CSV レポート (*.csv)|*.csv</value></data>
+  <data name="Analysis_Range" xml:space="preserve"><value>範囲</value></data>
+  <data name="Analysis_SizeDistribution" xml:space="preserve"><value>ファイルサイズの分布</value></data>
+  <data name="Analysis_AgeDistribution" xml:space="preserve"><value>最終更新からの期間</value></data>
+  <data name="Analysis_AgeHint" xml:space="preserve"><value>スキャン開始時点の経過期間。不明または未来の日時は別に集計します。</value></data>
+  <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>1 KiB 未満</value></data>
+  <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KiB – 1 MiB 未満</value></data>
+  <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MiB – 10 MiB 未満</value></data>
+  <data name="Analysis_Size_Under100MiB" xml:space="preserve"><value>10 MiB – 100 MiB 未満</value></data>
+  <data name="Analysis_Size_Under1GiB" xml:space="preserve"><value>100 MiB – 1 GiB 未満</value></data>
+  <data name="Analysis_Size_AtLeast1GiB" xml:space="preserve"><value>1 GiB 以上</value></data>
+  <data name="Analysis_Age_Under7Days" xml:space="preserve"><value>7 日未満</value></data>
+  <data name="Analysis_Age_Under30Days" xml:space="preserve"><value>7 日 – 30 日未満</value></data>
+  <data name="Analysis_Age_Under90Days" xml:space="preserve"><value>30 日 – 90 日未満</value></data>
+  <data name="Analysis_Age_Under365Days" xml:space="preserve"><value>90 日 – 365 日未満</value></data>
+  <data name="Analysis_Age_AtLeast365Days" xml:space="preserve"><value>365 日以上</value></data>
+  <data name="Analysis_Age_Unknown" xml:space="preserve"><value>不明 / 未来</value></data>
+  <data name="Analysis_MapHint" xml:space="preserve"><value>面積はサイズまたはファイル数を表します。上位24グループを個別表示し、残りの正の値をまとめます。ゼロは概要で確認できます。</value></data>
+  <data name="Analysis_MapEmpty" xml:space="preserve"><value>表示できる正の値がありません。</value></data>
+  <data name="Analysis_MapOther" xml:space="preserve"><value>その他（{0:N0} グループ）</value></data>
+  <data name="Analysis_MapSelect" xml:space="preserve"><value>タイルを選択してフォルダーを開くか分析します。</value></data>
+  <data name="Analysis_Filter" xml:space="preserve"><value>パスで結果を絞り込む</value></data>
+  <data name="Analysis_FilterHint" xml:space="preserve"><value>スキャン済みのフォルダーグループまたは保持された上位100ファイルのみ。合計と割合はスキャン範囲全体を示し、新しいリクエストは行いません。</value></data>
+  <data name="Analysis_FilterFolders" xml:space="preserve"><value>一致した {1:N0} グループ中 {0:N0} 件（全 {2:N0} 件）。割合はスキャン結果全体に対する値です。</value></data>
+  <data name="Analysis_FilterLargest" xml:space="preserve"><value>保持された最大ファイル {1:N0} 件中 {0:N0} 件。全体検索ではありません。</value></data>
+  <data name="Analysis_Cached" xml:space="preserve"><value>キャッシュ結果。再スキャンで更新できます。</value></data>
 </root>
