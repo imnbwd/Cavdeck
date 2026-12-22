@@ -4,7 +4,7 @@
                     xmlns:controls="clr-namespace:Cavdeck.App.Controls"
                     Title="{Binding Texts[Analysis_Title]}"
                     Style="{StaticResource AppWindowStyle}"
-                    Width="1100" Height="760" MinWidth="760" MinHeight="510"
+                    Width="1100" Height="760" MinWidth="760" MinHeight="560"
                     WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
                     UseLayoutRounding="True" SnapsToDevicePixels="True">
   <controls:AppWindow.Resources>
@@ -48,13 +48,15 @@
       <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
     <Grid Margin="0,0,0,14">
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <StackPanel VerticalAlignment="Center" Margin="0,0,0,8">
         <TextBlock Text="{Binding ConnectionName}" FontSize="18" FontWeight="SemiBold"
                    Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis"/>
         <TextBlock x:Name="ScopeText" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="42" Style="{StaticResource AnalysisLabel}" Margin="0,3,0,0"/>
       </StackPanel>
-      <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+      <WrapPanel Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Button x:Name="BackButton" Click="Back_Click" Content="{Binding Texts[Analysis_Back]}"
+                Visibility="Collapsed" Style="{StaticResource GhostButton}" Margin="0,0,6,4"/>
         <Button x:Name="ScanButton" Click="Scan_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
         <Button x:Name="ContinueButton" Content="{Binding Texts[Analysis_Continue]}" Click="Continue_Click"
                 Visibility="Collapsed" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
@@ -84,16 +86,27 @@
         </StackPanel>
       </Grid>
     </Border>
-    <DockPanel Grid.Row="2" LastChildFill="True" Margin="0,0,0,8">
+    <StackPanel Grid.Row="2" Margin="0,0,0,8">
+      <WrapPanel Margin="0,0,0,6">
+        <Button x:Name="OverviewTab" Content="{Binding Texts[Analysis_Overview]}" Click="Overview_Click" Margin="0,0,4,0"/>
+        <Button x:Name="MapTab" Content="{Binding Texts[Analysis_Map]}" Click="Map_Click" Margin="0,0,4,0"/>
+        <Button x:Name="BreakdownTab" Content="{Binding Texts[Analysis_Breakdown]}" Click="Breakdown_Click" Margin="0,0,4,0"/>
+        <Button x:Name="LargestTab" Content="{Binding Texts[Analysis_LargestFiles]}" Click="Largest_Click"/>
+      </WrapPanel>
+      <DockPanel LastChildFill="True">
       <WrapPanel DockPanel.Dock="Right" x:Name="MetricButtons">
         <Button x:Name="SizeMetric" Content="{Binding Texts[Analysis_BySize]}" Click="SizeMetric_Click" Margin="0,0,4,0"/>
         <Button x:Name="CountMetric" Content="{Binding Texts[Analysis_ByCount]}" Click="CountMetric_Click"/>
       </WrapPanel>
-      <WrapPanel>
-        <Button x:Name="OverviewTab" Content="{Binding Texts[Analysis_Overview]}" Click="Overview_Click" Margin="0,0,4,0"/>
-        <Button x:Name="LargestTab" Content="{Binding Texts[Analysis_LargestFiles]}" Click="Largest_Click"/>
-      </WrapPanel>
-    </DockPanel>
+        <StackPanel x:Name="FilterPanel" Orientation="Horizontal">
+          <TextBox x:Name="FilterInput" Width="230" TextChanged="Filter_Changed"
+                   controls:InputAssist.Placeholder="{Binding Texts[Analysis_Filter]}"
+                   AutomationProperties.Name="{Binding Texts[Analysis_Filter]}" ToolTip="{Binding Texts[Analysis_FilterHint]}"/>
+          <Button x:Name="ClearFilterButton" Click="ClearFilter_Click" Style="{StaticResource GhostButton}" Margin="4,0,0,0"
+                  Content="{Binding Texts[Explorer_ClearSearch]}" IsEnabled="False"/>
+        </StackPanel>
+      </DockPanel>
+    </StackPanel>
     <Grid Grid.Row="3">
       <Grid x:Name="OverviewPanel">
         <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
@@ -127,8 +140,56 @@
           </Grid>
         </Border>
       </Grid>
+      <Border x:Name="MapPanel" Visibility="Collapsed" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+              CornerRadius="6" Background="{DynamicResource SurfaceBrush}" Padding="12">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="{Binding Texts[Analysis_MapHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,0,0,8"/>
+          <Grid Grid.Row="1">
+            <Canvas x:Name="MapCanvas" ClipToBounds="True" SizeChanged="Map_SizeChanged"
+                    Background="{DynamicResource SurfaceMutedBrush}" AutomationProperties.Name="{Binding Texts[Analysis_Map]}"/>
+            <TextBlock x:Name="MapEmptyText" Text="{Binding Texts[Analysis_MapEmpty]}" Visibility="Collapsed"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{DynamicResource MutedTextBrush}" IsHitTestVisible="False"/>
+          </Grid>
+          <TextBlock x:Name="MapSelectionText" Grid.Row="2" Style="{StaticResource AnalysisLabel}"
+                     Margin="0,8,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+        </Grid>
+      </Border>
+      <Grid x:Name="BreakdownPanel" Visibility="Collapsed">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <TextBlock Text="{Binding Texts[Analysis_SizeDistribution]}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <DataGrid x:Name="SizeRangeGrid" Grid.Row="1" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_SizeDistribution]}">
+              <DataGrid.Columns>
+                <DataGridTextColumn x:Name="SizeRangeNameColumn" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="90"/>
+                <DataGridTemplateColumn x:Name="SizeRangeShareColumn" CellTemplate="{StaticResource DistributionCell}" Width="*" MinWidth="95" SortMemberPath="Share"/>
+                <DataGridTextColumn x:Name="SizeRangeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue"/>
+              </DataGrid.Columns>
+            </DataGrid>
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <TextBlock Text="{Binding Texts[Analysis_AgeDistribution]}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <DataGrid x:Name="AgeRangeGrid" Grid.Row="1" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_AgeDistribution]}">
+              <DataGrid.Columns>
+                <DataGridTextColumn x:Name="AgeRangeNameColumn" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="90"/>
+                <DataGridTemplateColumn x:Name="AgeRangeShareColumn" CellTemplate="{StaticResource DistributionCell}" Width="*" MinWidth="95" SortMemberPath="Share"/>
+                <DataGridTextColumn x:Name="AgeRangeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Grid.Row="2" Text="{Binding Texts[Analysis_AgeHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,8,0,0"/>
+          </Grid>
+        </Border>
+      </Grid>
       <Border x:Name="LargestPanel" Visibility="Collapsed" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
               CornerRadius="6" Background="{DynamicResource SurfaceBrush}" Padding="12">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <DataGrid x:Name="LargestGrid" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_LargestFiles]}"
                   SelectionChanged="SelectionChanged" MouseDoubleClick="File_DoubleClick">
           <DataGrid.Columns>
@@ -137,9 +198,11 @@
             <DataGridTextColumn x:Name="ModifiedColumn" Binding="{Binding Modified, Mode=OneWay}" Width="190" SortMemberPath="LastModified"/>
           </DataGrid.Columns>
         </DataGrid>
+          <TextBlock x:Name="LargestCountText" Grid.Row="1" Style="{StaticResource AnalysisLabel}" Margin="0,8,0,0"/>
+        </Grid>
       </Border>
     </Grid>
-    <WrapPanel Grid.Row="4" HorizontalAlignment="Right" Margin="0,10,0,8">
+    <WrapPanel x:Name="SelectionActions" Grid.Row="4" HorizontalAlignment="Right" Margin="0,10,0,8">
       <Button x:Name="CopyPathButton" Content="{Binding Texts[Explorer_CopyUri]}" Style="{StaticResource GhostButton}"
               Click="CopyPath_Click" IsEnabled="False" Margin="0,0,6,0"/>
       <Button x:Name="AnalyzeFolderButton" Content="{Binding Texts[Analysis_AnalyzeFolder]}" Style="{StaticResource GhostButton}"

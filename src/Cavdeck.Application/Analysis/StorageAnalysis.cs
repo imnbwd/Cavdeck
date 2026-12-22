@@ -15,7 +15,11 @@ public sealed record StorageAnalysisProgress(long SizeBytes, long Files, int Top
 public sealed record StorageAnalysisResult(string Bucket, string Prefix, long SizeBytes, long Files,
     int TopLevelFolders, IReadOnlyList<FolderUsage> Folders, IReadOnlyList<FileTypeUsage> FileTypes,
     IReadOnlyList<LargeObject> LargestFiles, long ListRequests, DateTimeOffset StartedAt,
-    DateTimeOffset FinishedAt, AnalysisStatus Status, bool CanContinue);
+    DateTimeOffset FinishedAt, AnalysisStatus Status, bool CanContinue)
+{
+    public IReadOnlyList<SizeRangeUsage> SizeRanges { get; init; } = [];
+    public IReadOnlyList<AgeRangeUsage> AgeRanges { get; init; } = [];
+}
 
 /// <summary>
 /// A read-only, in-memory analysis of one exact S3 prefix. No object bodies or per-object HEAD
@@ -35,6 +39,7 @@ public sealed class StorageAnalysisSession
     private readonly PriorityQueue<LargeObject, (long Bytes, string Key)> _largest =
         new(Comparer<(long Bytes, string Key)>.Create((a, b) =>
             a.Bytes != b.Bytes ? a.Bytes.CompareTo(b.Bytes) : StringComparer.Ordinal.Compare(b.Key, a.Key)));
+    private readonly StorageAnalysisBreakdown _breakdown = new();
     private readonly HashSet<string> _seenTokens = new(StringComparer.Ordinal);
     private (long Bytes, long Files) _direct;
     private long _bytes, _files, _requests;
@@ -74,7 +79,8 @@ public sealed class StorageAnalysisSession
         var largest = _largest.UnorderedItems.Select(p => p.Element)
             .OrderByDescending(o => o.SizeBytes).ThenBy(o => o.Key, StringComparer.Ordinal).ToArray();
         return new(Bucket, Prefix, _bytes, _files, _folders.Count, folders, types, largest,
-            _requests, StartedAt, FinishedAt, Status, CanContinue);
+            _requests, StartedAt, FinishedAt, Status, CanContinue)
+        { SizeRanges = _breakdown.Sizes(), AgeRanges = _breakdown.Ages() };
     }
 
     internal async Task<StorageAnalysisResult> ScanAsync(
@@ -194,6 +200,7 @@ public sealed class StorageAnalysisSession
             var old = _folders[folder];
             _folders[folder] = (old.Bytes + item.SizeBytes, old.Files + 1);
         }
+        _breakdown.Add(item.SizeBytes, item.LastModified, StartedAt);
         var type = Classify(item.Key);
         var previous = _types.GetValueOrDefault(type);
         _types[type] = (previous.Bytes + item.SizeBytes, previous.Files + 1);
