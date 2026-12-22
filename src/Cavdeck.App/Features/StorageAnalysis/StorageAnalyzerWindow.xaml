@@ -18,7 +18,7 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Margin" Value="0,4,0,0"/>
     </Style>
-    <Style x:Key="AnalysisGrid" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Style x:Key="AnalysisGrid" TargetType="DataGrid" BasedOn="{StaticResource ViewportFitDataGrid}">
       <Setter Property="AutoGenerateColumns" Value="False"/>
       <Setter Property="IsReadOnly" Value="True"/>
       <Setter Property="CanUserAddRows" Value="False"/>
@@ -26,17 +26,33 @@
       <Setter Property="EnableRowVirtualization" Value="True"/>
       <Setter Property="EnableColumnVirtualization" Value="True"/>
       <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
-      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
       <Setter Property="ColumnHeaderStyle" Value="{StaticResource SortableListColumnHeader}"/>
       <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
       <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    </Style>
+    <Style x:Key="AnalysisNumericText" TargetType="TextBlock">
+      <Setter Property="TextAlignment" Value="Right"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="AnalysisNumericHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource SortableListColumnHeader}">
+      <Setter Property="ContentTemplate">
+        <Setter.Value>
+          <DataTemplate>
+            <TextBlock Text="{Binding}" TextAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </DataTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="AnalysisNumericCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+      <!-- Align with the header text before its reserved sort indicator. -->
+      <Setter Property="Padding" Value="12,0,26,0"/>
     </Style>
     <DataTemplate x:Key="DistributionCell">
       <Grid Margin="4,0">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <ProgressBar Minimum="0" Maximum="100" Value="{Binding Share, Mode=OneWay}" Height="7"
                      VerticalAlignment="Center" Style="{StaticResource ThemedProgressBar}"/>
-        <TextBlock Grid.Column="1" Text="{Binding ShareText}" Margin="8,0,0,0" MinWidth="48"
+        <TextBlock Grid.Column="1" Text="{Binding ShareText}" Margin="8,0,0,0" MinWidth="58"
                    TextAlignment="Right" VerticalAlignment="Center"
                    Foreground="{DynamicResource MutedTextBrush}"/>
       </Grid>
@@ -47,25 +63,26 @@
       <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
-    <Grid Margin="0,0,0,14">
+    <Grid x:Name="HeaderLayout" Margin="0,0,0,12" SizeChanged="HeaderLayout_SizeChanged">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <StackPanel VerticalAlignment="Center" Margin="0,0,0,8">
+      <StackPanel x:Name="ScopePanel" VerticalAlignment="Center" Margin="0,0,16,0">
         <TextBlock Text="{Binding ConnectionName}" FontSize="18" FontWeight="SemiBold"
                    Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis"/>
         <TextBlock x:Name="ScopeText" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="42" Style="{StaticResource AnalysisLabel}" Margin="0,3,0,0"/>
       </StackPanel>
-      <WrapPanel Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+      <WrapPanel x:Name="HeaderActions" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
         <Button x:Name="BackButton" Click="Back_Click" Content="{Binding Texts[Analysis_Back]}"
-                Visibility="Collapsed" Style="{StaticResource GhostButton}" Margin="0,0,6,4"/>
-        <Button x:Name="ScanButton" Click="Scan_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                Visibility="Collapsed" Style="{StaticResource GhostButton}" Margin="0,0,6,0"/>
+        <Button x:Name="ScanButton" Click="Scan_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
         <Button x:Name="ContinueButton" Content="{Binding Texts[Analysis_Continue]}" Click="Continue_Click"
-                Visibility="Collapsed" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                Visibility="Collapsed" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
         <Button x:Name="StopButton" Content="{Binding Texts[Explorer_CancelScan]}" Click="Stop_Click"
-                Visibility="Collapsed" Style="{StaticResource SecondaryButton}" Margin="0,0,6,4"/>
+                Visibility="Collapsed" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
         <Button x:Name="CopyButton" Content="{Binding Texts[FolderProperties_Copy]}" Click="Copy_Click"
-                IsEnabled="False" Style="{StaticResource GhostButton}" Margin="0,0,6,4"/>
+                IsEnabled="False" Style="{StaticResource GhostButton}" Margin="0,0,6,0"/>
         <Button x:Name="ExportButton" Content="{Binding Texts[Analysis_Export]}" Click="Export_Click"
-                IsEnabled="False" Style="{StaticResource GhostButton}" Margin="0,0,0,4"/>
+                IsEnabled="False" Style="{StaticResource GhostButton}" Margin="0"/>
       </WrapPanel>
     </Grid>
     <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
@@ -87,25 +104,30 @@
       </Grid>
     </Border>
     <StackPanel Grid.Row="2" Margin="0,0,0,8">
-      <WrapPanel Margin="0,0,0,6">
-        <Button x:Name="OverviewTab" Content="{Binding Texts[Analysis_Overview]}" Click="Overview_Click" Margin="0,0,4,0"/>
-        <Button x:Name="MapTab" Content="{Binding Texts[Analysis_Map]}" Click="Map_Click" Margin="0,0,4,0"/>
-        <Button x:Name="BreakdownTab" Content="{Binding Texts[Analysis_Breakdown]}" Click="Breakdown_Click" Margin="0,0,4,0"/>
-        <Button x:Name="LargestTab" Content="{Binding Texts[Analysis_LargestFiles]}" Click="Largest_Click"/>
-      </WrapPanel>
       <DockPanel LastChildFill="True">
-      <WrapPanel DockPanel.Dock="Right" x:Name="MetricButtons">
-        <Button x:Name="SizeMetric" Content="{Binding Texts[Analysis_BySize]}" Click="SizeMetric_Click" Margin="0,0,4,0"/>
-        <Button x:Name="CountMetric" Content="{Binding Texts[Analysis_ByCount]}" Click="CountMetric_Click"/>
-      </WrapPanel>
-        <StackPanel x:Name="FilterPanel" Orientation="Horizontal">
-          <TextBox x:Name="FilterInput" Width="230" TextChanged="Filter_Changed"
-                   controls:InputAssist.Placeholder="{Binding Texts[Analysis_Filter]}"
-                   AutomationProperties.Name="{Binding Texts[Analysis_Filter]}" ToolTip="{Binding Texts[Analysis_FilterHint]}"/>
-          <Button x:Name="ClearFilterButton" Click="ClearFilter_Click" Style="{StaticResource GhostButton}" Margin="4,0,0,0"
-                  Content="{Binding Texts[Explorer_ClearSearch]}" IsEnabled="False"/>
-        </StackPanel>
+        <WrapPanel DockPanel.Dock="Right" x:Name="MetricButtons" VerticalAlignment="Top" Margin="8,0,0,0">
+          <Button x:Name="SizeMetric" Content="{Binding Texts[Analysis_BySize]}" Click="SizeMetric_Click" Margin="0,0,4,0"/>
+          <Button x:Name="CountMetric" Content="{Binding Texts[Analysis_ByCount]}" Click="CountMetric_Click"/>
+        </WrapPanel>
+        <WrapPanel>
+          <Button x:Name="OverviewTab" Content="{Binding Texts[Analysis_Overview]}" Click="Overview_Click" Margin="0,0,4,0"/>
+          <Button x:Name="MapTab" Content="{Binding Texts[Analysis_Map]}" Click="Map_Click" Margin="0,0,4,0"/>
+          <Button x:Name="BreakdownTab" Content="{Binding Texts[Analysis_Breakdown]}" Click="Breakdown_Click" Margin="0,0,4,0"/>
+          <Button x:Name="LargestTab" Content="{Binding Texts[Analysis_LargestFiles]}" Click="Largest_Click"/>
+        </WrapPanel>
       </DockPanel>
+      <Grid x:Name="FilterPanel" Width="250" HorizontalAlignment="Left" Margin="0,6,0,0">
+        <TextBox x:Name="FilterInput" TextChanged="Filter_Changed" PreviewKeyDown="Filter_KeyDown" Padding="30,0,34,0"
+                 ToolTip="{Binding Texts[Analysis_FilterHint]}"/>
+        <Path Style="{StaticResource IconGlyph}" Data="{StaticResource IconSearch}" Width="14" Height="14"
+              HorizontalAlignment="Left" VerticalAlignment="Center" Margin="9,0,0,0" IsHitTestVisible="False"/>
+        <Button x:Name="ClearFilterButton" Click="ClearFilter_Click" Style="{StaticResource IconButton}"
+                Width="28" Height="28" MinWidth="0" MinHeight="0" Padding="0" Margin="0,0,2,0"
+                HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
+                ToolTip="{Binding Texts[Explorer_ClearSearch]}" AutomationProperties.Name="{Binding Texts[Explorer_ClearSearch]}">
+          <Path Style="{StaticResource IconGlyph}" Data="{StaticResource IconClose}" Width="12" Height="12"/>
+        </Button>
+      </Grid>
     </StackPanel>
     <Grid Grid.Row="3">
       <Grid x:Name="OverviewPanel">
@@ -119,7 +141,7 @@
               <DataGrid.Columns>
                 <DataGridTextColumn x:Name="FolderNameColumn" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="95" SortMemberPath="Name"/>
                 <DataGridTemplateColumn x:Name="FolderShareColumn" CellTemplate="{StaticResource DistributionCell}" Width="*" MinWidth="95" SortMemberPath="Share"/>
-                <DataGridTextColumn x:Name="FolderValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue"/>
+                <DataGridTextColumn x:Name="FolderValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
             <TextBlock x:Name="FolderLimitText" Grid.Row="2" Style="{StaticResource AnalysisLabel}" Margin="0,7,0,0" Visibility="Collapsed"/>
@@ -133,7 +155,7 @@
               <DataGrid.Columns>
                 <DataGridTextColumn x:Name="TypeNameColumn" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="85" SortMemberPath="Name"/>
                 <DataGridTemplateColumn x:Name="TypeShareColumn" CellTemplate="{StaticResource DistributionCell}" Width="*" MinWidth="92" SortMemberPath="Share"/>
-                <DataGridTextColumn x:Name="TypeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="90" SortMemberPath="SortValue"/>
+                <DataGridTextColumn x:Name="TypeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="90" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
             <TextBlock Grid.Row="2" Text="{Binding Texts[Analysis_TypeHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,8,0,0"/>
@@ -144,7 +166,7 @@
               CornerRadius="6" Background="{DynamicResource SurfaceBrush}" Padding="12">
         <Grid>
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-          <TextBlock Text="{Binding Texts[Analysis_MapHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,0,0,8"/>
+          <TextBlock x:Name="MapHintText" ToolTip="{Binding Texts[Analysis_MapHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,0,0,8"/>
           <Grid Grid.Row="1">
             <Canvas x:Name="MapCanvas" ClipToBounds="True" SizeChanged="Map_SizeChanged"
                     Background="{DynamicResource SurfaceMutedBrush}" AutomationProperties.Name="{Binding Texts[Analysis_Map]}"/>
@@ -160,15 +182,16 @@
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
           <Grid>
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <TextBlock Text="{Binding Texts[Analysis_SizeDistribution]}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
             <DataGrid x:Name="SizeRangeGrid" Grid.Row="1" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_SizeDistribution]}">
               <DataGrid.Columns>
                 <DataGridTextColumn x:Name="SizeRangeNameColumn" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="90"/>
                 <DataGridTemplateColumn x:Name="SizeRangeShareColumn" CellTemplate="{StaticResource DistributionCell}" Width="*" MinWidth="95" SortMemberPath="Share"/>
-                <DataGridTextColumn x:Name="SizeRangeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue"/>
+                <DataGridTextColumn x:Name="SizeRangeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
+            <TextBlock Grid.Row="2" Text="{Binding Texts[Analysis_SizeUnitHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,8,0,0"/>
           </Grid>
         </Border>
         <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
@@ -179,7 +202,7 @@
               <DataGrid.Columns>
                 <DataGridTextColumn x:Name="AgeRangeNameColumn" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="90"/>
                 <DataGridTemplateColumn x:Name="AgeRangeShareColumn" CellTemplate="{StaticResource DistributionCell}" Width="*" MinWidth="95" SortMemberPath="Share"/>
-                <DataGridTextColumn x:Name="AgeRangeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue"/>
+                <DataGridTextColumn x:Name="AgeRangeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
             <TextBlock Grid.Row="2" Text="{Binding Texts[Analysis_AgeHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,8,0,0"/>
@@ -194,7 +217,7 @@
                   SelectionChanged="SelectionChanged" MouseDoubleClick="File_DoubleClick">
           <DataGrid.Columns>
             <DataGridTextColumn x:Name="KeyColumn" Binding="{Binding Key, Mode=OneWay}" Width="*" MinWidth="200" SortMemberPath="Key"/>
-            <DataGridTextColumn x:Name="FileSizeColumn" Binding="{Binding Size, Mode=OneWay}" Width="130" SortMemberPath="SizeBytes"/>
+            <DataGridTextColumn x:Name="FileSizeColumn" Binding="{Binding Size, Mode=OneWay}" Width="130" SortMemberPath="SizeBytes" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
             <DataGridTextColumn x:Name="ModifiedColumn" Binding="{Binding Modified, Mode=OneWay}" Width="190" SortMemberPath="LastModified"/>
           </DataGrid.Columns>
         </DataGrid>

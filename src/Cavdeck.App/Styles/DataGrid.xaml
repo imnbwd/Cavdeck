@@ -200,4 +200,16 @@
     <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
     <Setter Property="SnapsToDevicePixels" Value="True"/>
   </Style>
+  <!-- Opt in for lists whose star columns already fill the viewport.
+       The default selection stripe consumes three extra DIPs of row width;
+       use the existing selection fill/focus cue instead for these lists. -->
+  <Style x:Key="ViewportFitDataGridRow" TargetType="DataGridRow"
+         BasedOn="{StaticResource {x:Type DataGridRow}}">
+    <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+  <Style x:Key="ViewportFitDataGrid" TargetType="DataGrid"
+         BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Setter Property="RowStyle" Value="{StaticResource ViewportFitDataGridRow}"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+  </Style>
 </ResourceDictionary>

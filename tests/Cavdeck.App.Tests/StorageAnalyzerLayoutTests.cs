@@ -38,6 +38,25 @@ public sealed class StorageAnalyzerLayoutTests
     }
 
     [Fact]
+    public void Polish_uses_opt_in_grid_and_contextual_inline_filter()
+    {
+        var view = Window();
+        XElement Named(string name) => Assert.Single(view.Descendants().Where(e => (string?)e.Attribute(Xaml + "Name") == name));
+        var style = Assert.Single(view.Descendants(Wpf + "Style").Where(e => (string?)e.Attribute(Xaml + "Key") == "AnalysisGrid"));
+        Assert.Equal("{StaticResource ViewportFitDataGrid}", (string?)style.Attribute("BasedOn"));
+        Assert.Equal(Named("HeaderLayout"), Named("HeaderActions").Parent);
+        Assert.Equal(Named("MetricButtons").Parent, Named("OverviewTab").Parent!.Parent);
+        Assert.Equal(Named("FilterPanel"), Named("ClearFilterButton").Parent);
+        Assert.Equal("Collapsed", (string?)Named("ClearFilterButton").Attribute("Visibility"));
+        Assert.Equal("Filter_KeyDown", (string?)Named("FilterInput").Attribute("PreviewKeyDown"));
+        foreach (var name in new[] { "FolderValueColumn", "TypeValueColumn", "SizeRangeValueColumn", "AgeRangeValueColumn", "FileSizeColumn" })
+        {
+            Assert.Equal("{StaticResource AnalysisNumericText}", (string?)Named(name).Attribute("ElementStyle"));
+            Assert.Equal("{StaticResource AnalysisNumericHeader}", (string?)Named(name).Attribute("HeaderStyle"));
+        }
+    }
+
+    [Fact]
     public void Analysis_is_read_only_and_has_explicit_navigation_and_export_actions()
     {
         var view = Window();

@@ -184,6 +184,19 @@ public partial class StorageAnalyzerWindow : AppWindow
         base.OnClosed(e);
     }
 
+    private void HeaderLayout_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (ScopePanel is null || HeaderActions is null) return;
+        var compact = args.NewSize.Width < 820;
+        var row = compact ? 1 : 0;
+        if (Grid.GetRow(HeaderActions) == row) return;
+        Grid.SetColumnSpan(ScopePanel, compact ? 2 : 1);
+        Grid.SetRow(HeaderActions, row);
+        Grid.SetColumn(HeaderActions, compact ? 0 : 1);
+        Grid.SetColumnSpan(HeaderActions, compact ? 2 : 1);
+        ScopePanel.Margin = compact ? new Thickness(0, 0, 0, 6) : new Thickness(0, 0, 16, 0);
+    }
+
     private void ApplyLanguage()
     {
         FolderNameColumn.Header = Texts["Explorer_CopyToFolder"];
@@ -193,6 +206,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         KeyColumn.Header = Texts["Analysis_ObjectKey"];
         FileSizeColumn.Header = Texts["Analysis_BySize"];
         ModifiedColumn.Header = Texts["Analysis_Modified"];
+        UpdateFilterPrompt();
         RenderResult();
         UpdateControls();
     }
@@ -214,9 +228,12 @@ public partial class StorageAnalyzerWindow : AppWindow
     {
         var value = Volatile.Read(ref _progress);
         ShowTotals(value?.SizeBytes ?? 0, value?.Files ?? 0, value?.TopLevelFolders ?? 0);
-        StatusText.Text = string.Format(Texts["Analysis_Progress"], value?.ListRequests ?? 0) +
-            (_session.StartedAt == default ? "" : " · " + (DateTimeOffset.UtcNow - _session.StartedAt).ToString(@"hh\:mm\:ss"));
+        StatusText.Text = string.Format(Texts["Analysis_Progress"], RequestText(value?.ListRequests ?? 0)) +
+            (_session.StartedAt == default ? "" : " · " + DurationText(DateTimeOffset.UtcNow - _session.StartedAt));
     }
+
+    private string RequestText(long count) => StorageAnalysisDisplayText.FormatRequests(count, CultureInfo.CurrentCulture, key => Texts[key]);
+    private string DurationText(TimeSpan duration) => StorageAnalysisDisplayText.FormatDuration(duration, CultureInfo.CurrentCulture, key => Texts[key]);
 
     private sealed record DistributionRow(string Name, string Prefix, bool IsRootObjects, long SortValue,
         string Value, double Share, string ShareText);
@@ -228,7 +245,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         var denominator = _result is { } r ? (_byCount ? r.Files : r.SizeBytes) : 0;
         var share = denominator == 0 ? 0 : 100d * value / denominator;
         return new(name, prefix, root, value, _byCount ? value.ToString("N0", CultureInfo.CurrentCulture)
-            : ExplorerText.FormatBytes(value), share, (share / 100).ToString("P1", CultureInfo.CurrentCulture));
+            : ExplorerText.FormatBytes(value), share, StorageAnalysisDisplayText.FormatShare(share, CultureInfo.CurrentCulture));
     }
 
     private DistributionRow FolderRow(FolderUsage f) => Row(f.IsRootObjects ? Texts["Analysis_RootObjects"]
@@ -283,19 +300,44 @@ public partial class StorageAnalyzerWindow : AppWindow
         var largest = result.LargestFiles.Where(f => Matches(f.Key)).Select(f => new FileRow(f.Key, f.SizeBytes, f.LastModified,
             ExplorerText.FormatBytes(f.SizeBytes), f.LastModified.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))).ToArray();
         LargestGrid.ItemsSource = largest;
-        LargestCountText.Text = string.Format(Texts["Analysis_FilterLargest"], largest.Length, result.LargestFiles.Count);
+        LargestCountText.Text = string.Format(Texts["Analysis_FilterLargest"], largest.Length, result.LargestFiles.Count, result.Files);
         UpdateSelection();
     }
 
     private void Filter_Changed(object sender, TextChangedEventArgs args)
     {
         if (!IsLoaded || _closed) return;
-        ClearFilterButton.IsEnabled = FilterInput.Text.Length > 0 && _operation is null;
+        UpdateClearFilter();
         _filterTimer.Stop();
         _filterTimer.Start();
     }
 
-    private void ClearFilter_Click(object sender, RoutedEventArgs args) => FilterInput.Clear();
+    private void UpdateFilterPrompt()
+    {
+        var prompt = Texts[_mode == ViewMode.Largest ? "Analysis_FilterFilesPlaceholder" : "Analysis_FilterFoldersPlaceholder"];
+        InputAssist.SetPlaceholder(FilterInput, prompt);
+        AutomationProperties.SetName(FilterInput, prompt);
+    }
+
+    private void UpdateClearFilter()
+    {
+        var hasText = FilterInput.Text.Length > 0;
+        ClearFilterButton.Visibility = hasText ? Visibility.Visible : Visibility.Collapsed;
+        ClearFilterButton.IsEnabled = hasText && _operation is null;
+    }
+
+    private void ClearFilter_Click(object sender, RoutedEventArgs args)
+    {
+        FilterInput.Clear();
+        FilterInput.Focus();
+    }
+
+    private void Filter_KeyDown(object sender, KeyEventArgs args)
+    {
+        if (args.Key != Key.Escape || FilterInput.Text.Length == 0) return;
+        FilterInput.Clear();
+        args.Handled = true;
+    }
 
     // A single bounded map of the full observed scope. Smaller groups are aggregated,
     // not omitted; zero-weight groups remain available in the table and exports.
@@ -324,6 +366,7 @@ public partial class StorageAnalyzerWindow : AppWindow
     private void RenderMap()
     {
         if (MapCanvas is null || MapEmptyText is null || MapSelectionText is null) return;
+        MapHintText.Text = Texts[_byCount ? "Analysis_MapFilesHint" : "Analysis_MapSizeHint"];
         MapCanvas.Children.Clear();
         _mapButtons.Clear();
         MapEmptyText.Visibility = _mapRows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -337,19 +380,20 @@ public partial class StorageAnalyzerWindow : AppWindow
             var item = _mapRows[cell.Index];
             if (cell.Width <= 0 || cell.Height <= 0) continue;
             var tooltip = item.Name + "\n" + item.Value + " · " + item.ShareText;
-            var content = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var content = new StackPanel { VerticalAlignment = VerticalAlignment.Top };
+            var padding = cell.Width >= 100 && cell.Height >= 64 ? 8 : 5;
             var name = new TextBlock { Text = item.Name, TextTrimming = TextTrimming.CharacterEllipsis,
                 FontWeight = FontWeights.SemiBold };
             name.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
             var value = new TextBlock { Text = item.Value + " · " + item.ShareText,
-                TextTrimming = TextTrimming.CharacterEllipsis };
-            value.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
-            if (cell.Width >= 48 && cell.Height >= 22) content.Children.Add(name);
-            if (cell.Width >= 80 && cell.Height >= 44) content.Children.Add(value);
+                TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 3, 0, 0) };
+            value.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+            if (cell.Width >= 42 && cell.Height >= 26) content.Children.Add(name);
+            if (cell.Width >= 95 && cell.Height >= 52) content.Children.Add(value);
             FrameworkElement tile;
             if (IsAggregate(item))
             {
-                var border = new Border { Child = content, Padding = new Thickness(6),
+                var border = new Border { Child = content, Padding = new Thickness(padding),
                     BorderThickness = new Thickness(1) };
                 border.SetResourceReference(Border.BackgroundProperty, "SurfaceMutedBrush");
                 border.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
@@ -358,11 +402,9 @@ public partial class StorageAnalyzerWindow : AppWindow
             else
             {
                 var button = new Button { Content = content, Tag = item, MinWidth = 0, MinHeight = 0,
-                    Padding = new Thickness(6), HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                    VerticalContentAlignment = VerticalAlignment.Center, ClipToBounds = true, BorderThickness = new Thickness(1) };
+                    Padding = new Thickness(padding), HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                    VerticalContentAlignment = VerticalAlignment.Top, ClipToBounds = true, BorderThickness = new Thickness(1) };
                 button.Style = (Style)FindResource("SecondaryButton");
-                button.SetResourceReference(Control.BackgroundProperty, "SubtleAccentBrush");
-                button.SetResourceReference(Control.BorderBrushProperty, "BorderStrongBrush");
                 AutomationProperties.SetName(button, tooltip);
                 button.Click += (_, _) =>
                 {
@@ -392,7 +434,9 @@ public partial class StorageAnalyzerWindow : AppWindow
         foreach (var button in _mapButtons)
         {
             var selected = ReferenceEquals(button.Tag, _mapSelection);
-            button.SetResourceReference(Control.BorderBrushProperty, selected ? "FocusBorderBrush" : "BorderStrongBrush");
+            button.SetResourceReference(Control.BorderBrushProperty, selected ? "FocusBorderBrush" : "BorderBrush");
+            button.SetResourceReference(Control.BackgroundProperty, selected ? "SelectedBrush" :
+                button.Tag is DistributionRow { IsRootObjects: true } ? "SurfaceMutedBrush" : "SubtleAccentBrush");
             button.BorderThickness = new Thickness(selected ? 2 : 1);
         }
     }
@@ -410,7 +454,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         StopButton.Visibility = ScanProgress.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         CopyButton.IsEnabled = ExportButton.IsEnabled = !running && !_exporting && _result is not null;
         SizeMetric.IsEnabled = CountMetric.IsEnabled = FilterInput.IsEnabled = !running;
-        ClearFilterButton.IsEnabled = !running && FilterInput.Text.Length > 0;
+        UpdateClearFilter();
         BackButton.Visibility = _history.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         BackButton.IsEnabled = !running && !_exporting;
         if (running) RenderProgress();
@@ -424,7 +468,7 @@ public partial class StorageAnalyzerWindow : AppWindow
                 AnalysisStatus.LimitReached => "Analysis_Limited",
                 AnalysisStatus.Cancelled => "Analysis_Cancelled",
                 _ => "Analysis_FailedReport"
-            }], r.ListRequests, r.FinishedAt.ToLocalTime(), r.FinishedAt - r.StartedAt);
+            }], RequestText(r.ListRequests), r.FinishedAt.ToLocalTime(), DurationText(r.FinishedAt - r.StartedAt));
         else StatusText.Text = Texts["Analysis_Ready"];
         if (!running && _cached) StatusText.Text += " · " + Texts["Analysis_Cached"];
         UpdateSelection();
@@ -433,6 +477,7 @@ public partial class StorageAnalyzerWindow : AppWindow
     private void SetMode(ViewMode mode)
     {
         _mode = mode;
+        UpdateFilterPrompt();
         OverviewPanel.Visibility = mode == ViewMode.Overview ? Visibility.Visible : Visibility.Collapsed;
         MapPanel.Visibility = mode == ViewMode.Map ? Visibility.Visible : Visibility.Collapsed;
         BreakdownPanel.Visibility = mode == ViewMode.Breakdown ? Visibility.Visible : Visibility.Collapsed;
