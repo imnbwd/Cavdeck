@@ -25,7 +25,7 @@ The CLI and Cavdeck Desktop use the same saved connections **when run as the sam
 
 ### Option A: Desktop + CLI (recommended)
 
-Download **Cavdeck-1.3.0-Setup.exe** or **Cavdeck-1.3.0.msi** from the [official GitHub Releases](https://github.com/imnbwd/Cavdeck/releases/tag/v1.3.0). Both install the desktop app and CLI for the current Windows user and add the installed CLI directory to the **user PATH**.
+Download **Cavdeck-1.5.0-Setup.exe** or **Cavdeck-1.5.0.msi** from the [official GitHub Releases](https://github.com/imnbwd/Cavdeck/releases/tag/v1.5.0). Both install the desktop app and CLI for the current Windows user and add the installed CLI directory to the **user PATH**.
 
 Open a **new** PowerShell or terminal window after installation:
 
@@ -39,7 +39,7 @@ The normal Setup.exe location is `%LOCALAPPDATA%\Cavdeck\current\cli\cavdeck.exe
 
 ### Option B: CLI-only ZIP
 
-Download **Cavdeck-Cli-1.3.0-win-x64.zip** from the same release, extract **all** files into one directory, and run:
+Download **Cavdeck-Cli-1.5.0-win-x64.zip** from the same release, extract **all** files into one directory, and run:
 
 ```powershell
 # From the extracted directory:
@@ -56,8 +56,8 @@ The ZIP can be used without Cavdeck Desktop. In that case, use `cavdeck connecti
 Release installers are currently **not code-signed**; Windows may display an Unknown Publisher or SmartScreen warning. Download only from the official release and compare the SHA-256 result with that release's checksum table or `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash '.\Cavdeck-1.3.0-Setup.exe' -Algorithm SHA256
-Get-FileHash '.\Cavdeck-Cli-1.3.0-win-x64.zip' -Algorithm SHA256
+Get-FileHash '.\Cavdeck-1.5.0-Setup.exe' -Algorithm SHA256
+Get-FileHash '.\Cavdeck-Cli-1.5.0-win-x64.zip' -Algorithm SHA256
 ```
 
 ### Updates and running commands
