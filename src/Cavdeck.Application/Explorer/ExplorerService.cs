@@ -1,4 +1,5 @@
 using Cavdeck.Application.Abstractions;
+using Cavdeck.Application.Analysis;
 using Cavdeck.Application.Connections;
 using Cavdeck.Application.Transfers;
 using Cavdeck.Domain.Storage;
@@ -237,6 +238,14 @@ public sealed class ExplorerService(IObjectStorageProviderFactory providers, ICo
             bucket, effectivePrefix, progress, cancellationToken);
         return (effectivePrefix, properties);
     }
+
+    public StorageAnalysisSession CreateStorageAnalysis(StorageConnection connection, string bucket, string prefix) =>
+        new(connection, bucket, prefix);
+
+    public Task<StorageAnalysisResult> ScanStorageAsync(StorageAnalysisSession session,
+        Action<StorageAnalysisProgress>? progress, CancellationToken cancellationToken) =>
+        session.ScanAsync((cursor, token) => ListExactPageAsync(session.Connection, session.Bucket,
+            session.Prefix, true, cursor, StorageAnalysisSession.PageSize, token), progress, cancellationToken);
 
     public async Task<ObjectHead> HeadAsync(StorageConnection connection, string bucket, string key,
         CancellationToken cancellationToken)

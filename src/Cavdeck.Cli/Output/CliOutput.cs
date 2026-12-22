@@ -23,6 +23,11 @@ internal static partial class CliRuntime
             CliTableWriter.WriteObjectMetadata(document, wide, Console.Out);
             return;
         }
+        if (operation == "object.analyze")
+        {
+            CliTableWriter.WriteStorageAnalysis(document, wide, Console.Out);
+            return;
+        }
         if (operation == "object.du" && CliTableWriter.TryWrite(operation, document, wide, Console.Out))
             return;
         if (document.TryGetProperty("items", out var items))

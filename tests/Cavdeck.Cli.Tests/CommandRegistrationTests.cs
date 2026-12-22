@@ -12,6 +12,7 @@ public sealed class CommandRegistrationTests
     [InlineData("ls")]
     [InlineData("stat")]
     [InlineData("du")]
+    [InlineData("analyze")]
     [InlineData("upload")]
     [InlineData("download")]
     [InlineData("cp")]
@@ -29,6 +30,7 @@ public sealed class CommandRegistrationTests
     [Theory]
     [InlineData("metadata", "Show object properties and HTTP and custom metadata.")]
     [InlineData("du", "Count current objects and their bytes in a bucket or prefix.")]
+    [InlineData("analyze", "Analyze current object sizes, folders, file types and largest files.")]
     public async Task ObjectInspectionCommandsHaveEnglishHelp(string command, string description)
     {
         var result = await CommandProcessTests.InvokeAsync("object", command, "--help");

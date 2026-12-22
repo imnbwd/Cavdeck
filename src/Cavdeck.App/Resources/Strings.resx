@@ -955,4 +955,46 @@ Repair the file and retry before changing connections.</value></data>
   <data name="FolderProperties_Calculate" xml:space="preserve"><value>Calculate</value></data>
   <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>Scanning this root scope traverses all current objects and may generate many storage requests and charges. Select Calculate to continue.</value></data>
   <data name="FolderProperties_Requests" xml:space="preserve"><value>Requests: {0:N0} LIST, {1:N0} HEAD</value></data>
+  <data name="Analysis_Title" xml:space="preserve"><value>Storage Analyzer</value></data>
+  <data name="Analysis_Menu" xml:space="preserve"><value>Analyze storage</value></data>
+  <data name="Analysis_Start" xml:space="preserve"><value>Start scan</value></data>
+  <data name="Analysis_Rescan" xml:space="preserve"><value>Rescan</value></data>
+  <data name="Analysis_Continue" xml:space="preserve"><value>Continue scan</value></data>
+  <data name="Analysis_Export" xml:space="preserve"><value>Export JSON</value></data>
+  <data name="Analysis_JsonFilter" xml:space="preserve"><value>JSON report (*.json)|*.json</value></data>
+  <data name="Analysis_Exported" xml:space="preserve"><value>Report exported</value></data>
+  <data name="Analysis_ExportFailed" xml:space="preserve"><value>Could not export the report</value></data>
+  <data name="Analysis_TopLevelFolders" xml:space="preserve"><value>Top-level folders</value></data>
+  <data name="Analysis_Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Analysis_LargestFiles" xml:space="preserve"><value>Largest files (top 100)</value></data>
+  <data name="Analysis_BySize" xml:space="preserve"><value>Size</value></data>
+  <data name="Analysis_ByCount" xml:space="preserve"><value>Files</value></data>
+  <data name="Analysis_FolderDistribution" xml:space="preserve"><value>Folder distribution</value></data>
+  <data name="Analysis_TypeDistribution" xml:space="preserve"><value>File type distribution</value></data>
+  <data name="Analysis_TypeHint" xml:space="preserve"><value>Types inferred from file names, not content.</value></data>
+  <data name="Analysis_Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Analysis_ObjectKey" xml:space="preserve"><value>Object key</value></data>
+  <data name="Analysis_Modified" xml:space="preserve"><value>Last modified</value></data>
+  <data name="Analysis_FolderLimit" xml:space="preserve"><value>Showing {0:N0} of {1:N0} groups; export JSON for the full result.</value></data>
+  <data name="Analysis_RootObjects" xml:space="preserve"><value>Direct files</value></data>
+  <data name="Analysis_ShowInExplorer" xml:space="preserve"><value>Show in Explorer</value></data>
+  <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>Analyze folder</value></data>
+  <data name="Analysis_Scanning" xml:space="preserve"><value>Scanning storage</value></data>
+  <data name="Analysis_Ready" xml:space="preserve"><value>Start scan to analyze this location and its subfolders. LIST request charges may apply.</value></data>
+  <data name="Analysis_Progress" xml:space="preserve"><value>Scanning… {0:N0} LIST requests · partial results</value></data>
+  <data name="Analysis_Completed" xml:space="preserve"><value>Scan completed · {0:N0} LIST requests · {1:g} · {2:c}</value></data>
+  <data name="Analysis_LimitedContinue" xml:space="preserve"><value>Scan paused at the segment limit. Partial results · {0:N0} LIST requests · {1:g} · {2:c}. Continue to finish.</value></data>
+  <data name="Analysis_Limited" xml:space="preserve"><value>Safety limit reached. Partial results · {0:N0} LIST requests · {1:g} · {2:c}. Analyze a smaller folder.</value></data>
+  <data name="Analysis_Cancelled" xml:space="preserve"><value>Scan cancelled. Partial results · {0:N0} LIST requests · {1:g} · {2:c}</value></data>
+  <data name="Analysis_Failed" xml:space="preserve"><value>Could not complete the scan. Results are partial.</value></data>
+  <data name="Analysis_FailedReport" xml:space="preserve"><value>Scan failed. Partial results · {0:N0} LIST requests · {1:g} · {2:c}</value></data>
+  <data name="Analysis_LocationChanged" xml:space="preserve"><value>The connection or allowed location has changed. Scan again before navigating.</value></data>
+  <data name="Analysis_Unbrowsable" xml:space="preserve"><value>Explorer cannot open this exact key. Use Copy S3 URI instead.</value></data>
+  <data name="Analysis_Type_Image" xml:space="preserve"><value>Images</value></data>
+  <data name="Analysis_Type_Video" xml:space="preserve"><value>Videos</value></data>
+  <data name="Analysis_Type_Audio" xml:space="preserve"><value>Audio</value></data>
+  <data name="Analysis_Type_Document" xml:space="preserve"><value>Documents</value></data>
+  <data name="Analysis_Type_Archive" xml:space="preserve"><value>Archives</value></data>
+  <data name="Analysis_Type_CodeAndData" xml:space="preserve"><value>Code and data</value></data>
+  <data name="Analysis_Type_Other" xml:space="preserve"><value>Other</value></data>
 </root>

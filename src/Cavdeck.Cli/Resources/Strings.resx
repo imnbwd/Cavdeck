@@ -156,4 +156,10 @@
   <data name="ClearPrefixDescription" xml:space="preserve"><value>Clear the key prefix restriction.</value></data>
   <data name="ApplicationUpdating" xml:space="preserve"><value>Cavdeck is being updated. Wait for the update to finish, then retry the command.</value></data>
   <data name="WideDescription" xml:space="preserve"><value>Show full-width values and additional table columns.</value></data>
+  <data name="ObjectAnalyze" xml:space="preserve"><value>Analyze current object sizes, folders, file types and largest files.</value></data>
+  <data name="AnalyzeProgress" xml:space="preserve"><value>Scanning… {0:N0} files, {1:N0} LIST requests</value></data>
+  <data name="AnalyzeFolders" xml:space="preserve"><value>Largest folder groups (up to 20; use --json for all)</value></data>
+  <data name="AnalyzeTypes" xml:space="preserve"><value>File types (inferred from names)</value></data>
+  <data name="AnalyzeLargest" xml:space="preserve"><value>Largest files (up to 100)</value></data>
+  <data name="AnalyzeHint" xml:space="preserve"><value>Current objects only. Excludes historical versions and incomplete multipart uploads. LIST requests may incur charges. Status other than Completed is partial.</value></data>
 </root>

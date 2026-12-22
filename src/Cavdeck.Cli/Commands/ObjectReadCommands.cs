@@ -1,5 +1,6 @@
 using System.CommandLine;
 using Cavdeck.Application.Explorer;
+using Cavdeck.Application.Analysis;
 using Cavdeck.Domain.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -107,4 +108,29 @@ internal static partial class CliRuntime
         });
         return command;
     }
+    private static Command ObjectAnalyze(Option<bool> quiet, CancellationToken token)
+    {
+        var command = new Command("analyze", CliText.Get("ObjectAnalyze"));
+        var path = new Argument<string>("uri") { Description = CliText.Get("PrefixArgument") };
+        command.Arguments.Add(path);
+        command.Options.Add(Connection);
+        Bind(command, "object.analyze", async (p, services) =>
+        {
+            var uri = StorageUri.Parse(p.GetValue(path)!);
+            var connection = await ResolveAsync(services, p, token);
+            var explorer = services.GetRequiredService<ExplorerService>();
+            var session = explorer.CreateStorageAnalysis(connection, uri.Bucket, uri.Key);
+            Action<StorageAnalysisProgress>? progress = ShowProgress(p, quiet)
+                ? value => Console.Error.WriteLine(CliText.Format("AnalyzeProgress", value.Files, value.ListRequests))
+                : null;
+            StorageAnalysisResult result;
+            do
+            {
+                result = await explorer.ScanStorageAsync(session, progress, token);
+            } while (result.CanContinue);
+            return result;
+        });
+        return command;
+    }
+
 }

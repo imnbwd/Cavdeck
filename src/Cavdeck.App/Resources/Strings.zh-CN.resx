@@ -955,4 +955,46 @@
   <data name="FolderProperties_Calculate" xml:space="preserve"><value>开始统计</value></data>
   <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>统计当前根目录需要遍历其中的所有当前对象，可能产生大量存储请求及相关费用。确认后点击“开始统计”继续。</value></data>
   <data name="FolderProperties_Requests" xml:space="preserve"><value>请求次数：LIST {0:N0} 次，HEAD {1:N0} 次</value></data>
+  <data name="Analysis_Title" xml:space="preserve"><value>存储分析</value></data>
+  <data name="Analysis_Menu" xml:space="preserve"><value>分析存储空间</value></data>
+  <data name="Analysis_Start" xml:space="preserve"><value>开始扫描</value></data>
+  <data name="Analysis_Rescan" xml:space="preserve"><value>重新扫描</value></data>
+  <data name="Analysis_Continue" xml:space="preserve"><value>继续扫描</value></data>
+  <data name="Analysis_Export" xml:space="preserve"><value>导出 JSON</value></data>
+  <data name="Analysis_JsonFilter" xml:space="preserve"><value>JSON 报告 (*.json)|*.json</value></data>
+  <data name="Analysis_Exported" xml:space="preserve"><value>报告已导出</value></data>
+  <data name="Analysis_ExportFailed" xml:space="preserve"><value>无法导出报告</value></data>
+  <data name="Analysis_TopLevelFolders" xml:space="preserve"><value>一级文件夹</value></data>
+  <data name="Analysis_Overview" xml:space="preserve"><value>概览</value></data>
+  <data name="Analysis_LargestFiles" xml:space="preserve"><value>最大文件（前 100 个）</value></data>
+  <data name="Analysis_BySize" xml:space="preserve"><value>容量</value></data>
+  <data name="Analysis_ByCount" xml:space="preserve"><value>文件数</value></data>
+  <data name="Analysis_FolderDistribution" xml:space="preserve"><value>目录空间分布</value></data>
+  <data name="Analysis_TypeDistribution" xml:space="preserve"><value>文件类型分布</value></data>
+  <data name="Analysis_TypeHint" xml:space="preserve"><value>文件类型根据文件名推断，不读取内容。</value></data>
+  <data name="Analysis_Share" xml:space="preserve"><value>占比</value></data>
+  <data name="Analysis_ObjectKey" xml:space="preserve"><value>对象键</value></data>
+  <data name="Analysis_Modified" xml:space="preserve"><value>最后修改时间</value></data>
+  <data name="Analysis_FolderLimit" xml:space="preserve"><value>显示 {1:N0} 个分组中的前 {0:N0} 个；可导出 JSON 查看完整结果。</value></data>
+  <data name="Analysis_RootObjects" xml:space="preserve"><value>直属文件</value></data>
+  <data name="Analysis_ShowInExplorer" xml:space="preserve"><value>在资源管理器中定位</value></data>
+  <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>分析此文件夹</value></data>
+  <data name="Analysis_Scanning" xml:space="preserve"><value>正在扫描存储</value></data>
+  <data name="Analysis_Ready" xml:space="preserve"><value>开始扫描以分析此位置及其子文件夹。LIST 请求可能产生费用。</value></data>
+  <data name="Analysis_Progress" xml:space="preserve"><value>正在扫描… {0:N0} 次 LIST 请求 · 部分结果</value></data>
+  <data name="Analysis_Completed" xml:space="preserve"><value>扫描完成 · {0:N0} 次 LIST 请求 · {1:g} · 耗时 {2:c}</value></data>
+  <data name="Analysis_LimitedContinue" xml:space="preserve"><value>已达到分段扫描限制。部分结果 · {0:N0} 次 LIST 请求 · {1:g} · {2:c}。可继续扫描。</value></data>
+  <data name="Analysis_Limited" xml:space="preserve"><value>达到安全上限。部分结果 · {0:N0} 次 LIST 请求 · {1:g} · {2:c}。请分析更小的目录。</value></data>
+  <data name="Analysis_Cancelled" xml:space="preserve"><value>扫描已取消。部分结果 · {0:N0} 次 LIST 请求 · {1:g} · {2:c}</value></data>
+  <data name="Analysis_Failed" xml:space="preserve"><value>无法完成扫描。结果不完整。</value></data>
+  <data name="Analysis_FailedReport" xml:space="preserve"><value>扫描失败。部分结果 · {0:N0} 次 LIST 请求 · {1:g} · {2:c}</value></data>
+  <data name="Analysis_LocationChanged" xml:space="preserve"><value>连接或允许访问的范围已更改。请重新扫描后再定位。</value></data>
+  <data name="Analysis_Unbrowsable" xml:space="preserve"><value>资源管理器无法准确打开此对象键。请使用复制 S3 URI。</value></data>
+  <data name="Analysis_Type_Image" xml:space="preserve"><value>图片</value></data>
+  <data name="Analysis_Type_Video" xml:space="preserve"><value>视频</value></data>
+  <data name="Analysis_Type_Audio" xml:space="preserve"><value>音频</value></data>
+  <data name="Analysis_Type_Document" xml:space="preserve"><value>文档</value></data>
+  <data name="Analysis_Type_Archive" xml:space="preserve"><value>压缩包</value></data>
+  <data name="Analysis_Type_CodeAndData" xml:space="preserve"><value>代码与数据</value></data>
+  <data name="Analysis_Type_Other" xml:space="preserve"><value>其他</value></data>
 </root>

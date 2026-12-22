@@ -15,10 +15,12 @@ internal static partial class CliRuntime
         objects.Subcommands.Add(ObjectStat("stat", token));
         objects.Subcommands.Add(ObjectMetadata(token));
         objects.Subcommands.Add(ObjectUsage(quiet, token));
+        objects.Subcommands.Add(ObjectAnalyze(quiet, token));
         root.Subcommands.Add(objects);
         root.Subcommands.Add(ObjectList("ls", token));
         root.Subcommands.Add(ObjectStat("stat", token));
         root.Subcommands.Add(ObjectUsage(quiet, token));
+        root.Subcommands.Add(ObjectAnalyze(quiet, token));
         RegisterObjectManagement(root, objects, quiet, token);
         RegisterTransfers(root, quiet, token);
     }

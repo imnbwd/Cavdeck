@@ -85,11 +85,17 @@ internal static class CliTableWriter
             rows = items.EnumerateArray().ToArray();
         else
             return false;
+        WriteRows(rows, layout, wide, output);
+        return true;
+    }
+
+    private static void WriteRows(JsonElement[] rows, Column[] layout, bool wide, TextWriter output)
+    {
         var columns = layout.Where(column => wide || !column.WideOnly).ToArray();
         if (rows.Length == 0)
         {
             output.WriteLine(CliText.Get("NoResults"));
-            return true;
+            return;
         }
 
         var values = rows.Select(row => columns.Select(column => Cell(row, column)).ToArray()).ToArray();
@@ -105,7 +111,33 @@ internal static class CliTableWriter
                 wide ? valuesRow[index] : Clip(valuesRow[index], column.MaxWidth)).ToArray();
             output.WriteLine(Row(cells, widths, columns.Select(column => column.RightAlign).ToArray()));
         }
-        return true;
+    }
+
+    internal static void WriteStorageAnalysis(JsonElement document, bool wide, TextWriter output)
+    {
+        WriteRows([document],
+            [new("BUCKET", "bucket", 32), new("PREFIX", "prefix", 36),
+             new("SIZE", "sizeBytes", 14, RightAlign: true), new("FILES", "files", 12, RightAlign: true),
+             new("FOLDERS", "topLevelFolders", 10, RightAlign: true),
+             new("LIST REQUESTS", "listRequests", 14, RightAlign: true), new("STATUS", "status", 16)],
+            wide, output);
+        output.WriteLine();
+        output.WriteLine(CliText.Get("AnalyzeFolders"));
+        WriteRows(document.GetProperty("folders").EnumerateArray().Take(20).ToArray(),
+            [new("PREFIX", "prefix", 52), new("ROOT OBJECTS", "isRootObjects", 12),
+             new("SIZE", "sizeBytes", 14, RightAlign: true), new("FILES", "files", 12, RightAlign: true)],
+            wide, output);
+        output.WriteLine();
+        output.WriteLine(CliText.Get("AnalyzeTypes"));
+        WriteRows(document.GetProperty("fileTypes").EnumerateArray().ToArray(),
+            [new("TYPE", "type", 20), new("SIZE", "sizeBytes", 14, RightAlign: true),
+             new("FILES", "files", 12, RightAlign: true)], wide, output);
+        output.WriteLine();
+        output.WriteLine(CliText.Get("AnalyzeLargest"));
+        WriteRows(document.GetProperty("largestFiles").EnumerateArray().ToArray(),
+            [new("KEY", "key", 52), new("SIZE", "sizeBytes", 14, RightAlign: true),
+             new("MODIFIED (UTC)", "lastModified", 25)], wide, output);
+        output.WriteLine(CliText.Get("AnalyzeHint"));
     }
 
     internal static void WriteObjectMetadata(JsonElement document, bool wide, TextWriter output)

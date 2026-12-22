@@ -56,6 +56,7 @@
         <MenuItem.Icon><Path Style="{StaticResource ContextMenuIconStyle}" Data="{StaticResource IconStar}"/></MenuItem.Icon>
       </MenuItem>
       <Separator Style="{StaticResource ContextMenuSeparatorStyle}"/>
+      <MenuItem Header="{Binding Texts[Analysis_Menu]}" Command="{Binding Explorer.AnalyzeStorageCommand}" CommandParameter="Current"/>
       <MenuItem Header="{Binding Texts[FolderProperties_Title]}" Command="{Binding Explorer.FolderPropertiesCommand}" CommandParameter="Current"/>
     </ContextMenu>
     <Style x:Key="ExplorerToolbarButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
@@ -479,6 +480,8 @@
                 <Separator Style="{StaticResource ContextMenuSeparatorStyle}"/>
                 <MenuItem Header="{Binding Texts[Explorer_CopyKey]}" Command="{Binding Explorer.CopyKeyCommand}"/>
                 <MenuItem Header="{Binding Texts[Explorer_CopyUri]}" Command="{Binding Explorer.CopyUriCommand}"/>
+                <MenuItem Header="{Binding Texts[Analysis_Menu]}" Command="{Binding Explorer.AnalyzeStorageCommand}"
+                          Visibility="{Binding Explorer.CanAnalyzeSelection, Converter={StaticResource BoolVis}}"/>
                 <MenuItem Header="{Binding Texts[FolderProperties_Title]}" Command="{Binding Explorer.FolderPropertiesCommand}"/>
                 <Separator Style="{StaticResource ContextMenuSeparatorStyle}"/>
                 <MenuItem Header="{Binding Texts[Transfer_Upload]}" Click="UploadFiles_Click"
@@ -811,6 +814,9 @@
                       <MenuItem.Icon><Path Style="{StaticResource ContextMenuIconStyle}" Data="{StaticResource IconOpenNewTab}"/></MenuItem.Icon>
                     </MenuItem>
                     <Separator Style="{StaticResource ContextMenuSeparatorStyle}"/>
+                    <MenuItem Header="{Binding PlacementTarget.Tag.Texts[Analysis_Menu], RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              Command="{Binding PlacementTarget.Tag.AnalyzeStorageCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                     <MenuItem Header="{Binding PlacementTarget.Tag.Texts[FolderProperties_Title], RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                               Command="{Binding PlacementTarget.Tag.FolderPropertiesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                               CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
@@ -933,6 +939,8 @@
                 <MenuItem Header="{Binding Texts[Explorer_CopyUri]}"
                           Command="{Binding Explorer.CopyUriCommand}"
                           IsEnabled="{Binding Explorer.CanCopyKey}"/>
+                <MenuItem Header="{Binding Texts[Analysis_Menu]}" Command="{Binding Explorer.AnalyzeStorageCommand}"
+                          Visibility="{Binding Explorer.CanAnalyzeSelection, Converter={StaticResource BoolVis}}"/>
                 <MenuItem Header="{Binding Texts[FolderProperties_Title]}" Command="{Binding Explorer.FolderPropertiesCommand}"/>
                 <MenuItem Header="{Binding Texts[Share_Menu]}"
                           Command="{Binding Explorer.ShareLinkCommand}"
@@ -1057,6 +1065,8 @@
                 <MenuItem Header="{Binding Texts[Explorer_CopyUri]}"
                           Command="{Binding Explorer.CopyUriCommand}"
                           IsEnabled="{Binding Explorer.CanCopyKey}"/>
+                <MenuItem Header="{Binding Texts[Analysis_Menu]}" Command="{Binding Explorer.AnalyzeStorageCommand}"
+                          Visibility="{Binding Explorer.CanAnalyzeSelection, Converter={StaticResource BoolVis}}"/>
                 <MenuItem Header="{Binding Texts[FolderProperties_Title]}" Command="{Binding Explorer.FolderPropertiesCommand}"/>
                 <MenuItem Header="{Binding Texts[Share_Menu]}"
                           Command="{Binding Explorer.ShareLinkCommand}"
