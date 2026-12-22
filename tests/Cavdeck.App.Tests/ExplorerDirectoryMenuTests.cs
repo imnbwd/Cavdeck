@@ -27,7 +27,7 @@ public sealed class ExplorerDirectoryMenuTests
             (string?)element.Attribute(Xaml + "Key") == "CurrentDirectoryMenu");
         Assert.Equal("False", (string?)menu.Attribute(Xaml + "Shared"));
         Assert.Contains("PlacementTarget.DataContext", (string?)menu.Attribute("DataContext"));
-        Assert.Equal(new[] { "MenuItem", "Separator", "MenuItem", "MenuItem", "MenuItem", "Separator", "MenuItem", "MenuItem", "MenuItem", "Separator", "MenuItem" },
+        Assert.Equal(new[] { "MenuItem", "Separator", "MenuItem", "MenuItem", "MenuItem", "Separator", "MenuItem", "MenuItem", "MenuItem", "Separator", "MenuItem", "MenuItem" },
             menu.Elements().Select(element => element.Name.LocalName));
 
         foreach (var (name, handler) in new[]
@@ -72,6 +72,10 @@ public sealed class ExplorerDirectoryMenuTests
         Assert.Contains("RefreshCommand", (string?)entries[5].Attribute("Command"));
         Assert.Equal("F5", (string?)entries[5].Attribute("InputGestureText"));
         Assert.Contains("ToggleFavoriteCommand", (string?)entries[6].Attribute("Command"));
+        Assert.Equal("{Binding Explorer.AnalyzeStorageCommand}", (string?)entries[7].Attribute("Command"));
+        Assert.Equal("{Binding Texts[Analysis_Menu]}", (string?)entries[7].Attribute("Header"));
+        Assert.Equal("Current", (string?)entries[7].Attribute("CommandParameter"));
+        Assert.Equal("{Binding Explorer.FolderPropertiesCommand}", (string?)entries[8].Attribute("Command"));
         Assert.All(menu.Descendants(Wpf + "Path"), path =>
             Assert.Equal("{StaticResource ContextMenuIconStyle}", (string?)path.Attribute("Style")));
         Assert.All(menu.Elements(Wpf + "Separator"), separator =>
