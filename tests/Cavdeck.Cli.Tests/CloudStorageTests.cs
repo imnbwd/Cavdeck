@@ -1,5 +1,6 @@
 using System.Text;
 using Cavdeck.Application.Abstractions;
+using Cavdeck.Application.Analysis;
 using Cavdeck.Application.Explorer;
 using Cavdeck.Application.Transfers;
 using Cavdeck.Domain.Storage;
@@ -50,6 +51,14 @@ public sealed class CloudStorageTests
             Assert.Equal(8, head.SizeBytes);
             var page = await objects.ListExactPageAsync(connection, bucket, key, true, null, 1, token);
             Assert.Equal(key, Assert.Single(page.Objects).Key);
+            var explorer = new ExplorerService(providers);
+            var analysisScope = key[..(key.IndexOf('/', prefix.Length) + 1)];
+            var analysis = await explorer.ScanStorageAsync(explorer.CreateStorageAnalysis(
+                connection with { IsReadOnly = true }, bucket, analysisScope), null, token);
+            Assert.Equal(AnalysisStatus.Completed, analysis.Status);
+            Assert.Equal(8, analysis.SizeBytes);
+            Assert.Equal(1, analysis.Files);
+            Assert.Equal(key, Assert.Single(analysis.LargestFiles).Key);
             await using var body = await lease.OpenDownloadAsync(bucket, key, null, token);
             using var reader = new StreamReader(body.Content);
             Assert.Equal("original", await reader.ReadToEndAsync(token));

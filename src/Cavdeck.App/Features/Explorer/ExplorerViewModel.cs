@@ -184,6 +184,7 @@ public sealed partial class ExplorerViewModel : ViewModelBase, IDisposable
         CopyUriCommand = new RelayCommand(_ => CopyText(keys: false), _ => CanCopyKey);
         CopyDetailValueCommand = new RelayCommand(value => CopyDetailValue(value as string));
         FolderPropertiesCommand = new RelayCommand(ShowFolderProperties, CanShowFolderProperties);
+        AnalyzeStorageCommand = new RelayCommand(ShowStorageAnalyzer, CanAnalyzeStorage);
         ToggleFavoriteCommand = CreateAsyncCommand(_ => ToggleFavoriteAsync());
         ToggleBucketFavoriteCommand = CreateAsyncCommand(ToggleBucketFavoriteAsync);
         ToggleFolderFavoriteCommand = CreateAsyncCommand(_ => ToggleFolderFavoriteAsync());
@@ -255,6 +256,7 @@ public sealed partial class ExplorerViewModel : ViewModelBase, IDisposable
     public ICommand CopyUriCommand { get; }
     public ICommand CopyDetailValueCommand { get; }
     public RelayCommand FolderPropertiesCommand { get; }
+    public RelayCommand AnalyzeStorageCommand { get; }
     public ICommand ToggleFavoriteCommand { get; }
     public ICommand ToggleBucketFavoriteCommand { get; }
     public ICommand ToggleFolderFavoriteCommand { get; }
@@ -766,6 +768,13 @@ public sealed partial class ExplorerViewModel : ViewModelBase, IDisposable
         }
         if (_disposed || current is null)
             return;
+        if (place.RequireExactLocation &&
+            (new Cavdeck.Application.Connections.ConnectionChange(place.Connection, current).RequiresReconnect ||
+             !Cavdeck.Application.Connections.ConnectionChange.ContainsLocation(current, place.Bucket, place.Prefix)))
+        {
+            SetError(_texts["Analysis_LocationChanged"]);
+            return;
+        }
         place = place with { Connection = current };
         if (!Cavdeck.Application.Connections.ConnectionChange.ContainsLocation(current, place.Bucket, place.Prefix))
             place = new ExplorerPlace(current, current.RestrictedBucket, ObjectLayout.RootPrefix(current),
@@ -780,6 +789,30 @@ public sealed partial class ExplorerViewModel : ViewModelBase, IDisposable
         _deletedConnectionId = null;
         _openingConnectionId = null;
         ClearFilter();
+        if (place.ObjectKey is { } key && place.Bucket is { } bucket)
+        {
+            var generation = _generation;
+            try
+            {
+                // Resolve the exact file against current storage, then select it even if
+                // its key was not included in the first Explorer listing page.
+                var target = await _explorer.ResolvePathAsync(current, bucket, place.Prefix,
+                    new ExplorerPathInput(ObjectLayout.ObjectUri(bucket, key), FileOnly: true), _browse.Token);
+                if (_disposed || generation != _generation || _connection?.Id != current.Id) return;
+                if (target?.File is not { } file || file.Key != key || target.Bucket != bucket)
+                {
+                    SetError(_texts["ExplorerPath_NotFound"]);
+                    return;
+                }
+                await GoToAsync(bucket, target.Listing.Prefix, buckets: false, resolvedPath: target);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception exception)
+            {
+                if (!_disposed && generation == _generation) Surface(exception, keepList: false);
+            }
+            return;
+        }
         await GoToAsync(place.Bucket, place.Prefix, place.ListingBuckets);
     }
 
@@ -1230,6 +1263,8 @@ public sealed partial class ExplorerViewModel : ViewModelBase, IDisposable
     {
         GoToPathCommand.RaiseCanExecuteChanged();
         FolderPropertiesCommand.RaiseCanExecuteChanged();
+        AnalyzeStorageCommand.RaiseCanExecuteChanged();
+        OnPropertyChanged(nameof(CanAnalyzeSelection));
         if (CopyCommand is RelayCommand copy)
             copy.RaiseCanExecuteChanged();
         if (CutCommand is RelayCommand cut)
@@ -1272,6 +1307,10 @@ public sealed partial class ExplorerViewModel : ViewModelBase, IDisposable
     }
 
     public readonly record struct ExplorerPlace(
-        StorageConnection Connection, string? Bucket, string Prefix, bool ListingBuckets);
+        StorageConnection Connection, string? Bucket, string Prefix, bool ListingBuckets)
+    {
+        public string? ObjectKey { get; init; }
+        public bool RequireExactLocation { get; init; }
+    }
 
 }

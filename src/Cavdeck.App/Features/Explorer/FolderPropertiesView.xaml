@@ -38,6 +38,8 @@
               Content="{Binding Texts[FolderProperties_Calculate]}" Click="Scan_Click"/>
       <Button x:Name="CancelButton" Style="{StaticResource SecondaryButton}" Margin="0,0,8,4"
               Content="{Binding Texts[Explorer_CancelScan]}" Click="Cancel_Click" Visibility="Collapsed"/>
+      <Button x:Name="AnalyzeButton" Style="{StaticResource GhostButton}" Margin="0,0,8,4"
+              Content="{Binding Texts[Analysis_Menu]}" Click="Analyze_Click" Visibility="Collapsed"/>
       <Button x:Name="CopyButton" Style="{StaticResource GhostButton}" Margin="0,0,0,4"
               Content="{Binding Texts[FolderProperties_Copy]}" Click="Copy_Click" IsEnabled="False"/>
     </WrapPanel>

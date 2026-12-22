@@ -951,4 +951,46 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="FolderProperties_Calculate" xml:space="preserve"><value>Berechnen</value></data>
   <data name="FolderProperties_ConfirmLargeScan" xml:space="preserve"><value>Beim Scannen dieses Stammverzeichnisses werden alle aktuellen Objekte durchlaufen. Dadurch können viele Speicheranfragen und Kosten entstehen. Wählen Sie „Berechnen“, um fortzufahren.</value></data>
   <data name="FolderProperties_Requests" xml:space="preserve"><value>Anfragen: {0:N0} LIST, {1:N0} HEAD</value></data>
+  <data name="Analysis_Title" xml:space="preserve"><value>Speicheranalyse</value></data>
+  <data name="Analysis_Menu" xml:space="preserve"><value>Speicher analysieren</value></data>
+  <data name="Analysis_Start" xml:space="preserve"><value>Scan starten</value></data>
+  <data name="Analysis_Rescan" xml:space="preserve"><value>Erneut scannen</value></data>
+  <data name="Analysis_Continue" xml:space="preserve"><value>Scan fortsetzen</value></data>
+  <data name="Analysis_Export" xml:space="preserve"><value>JSON exportieren</value></data>
+  <data name="Analysis_JsonFilter" xml:space="preserve"><value>JSON-Bericht (*.json)|*.json</value></data>
+  <data name="Analysis_Exported" xml:space="preserve"><value>Bericht exportiert</value></data>
+  <data name="Analysis_ExportFailed" xml:space="preserve"><value>Bericht konnte nicht exportiert werden</value></data>
+  <data name="Analysis_TopLevelFolders" xml:space="preserve"><value>Ordner der obersten Ebene</value></data>
+  <data name="Analysis_Overview" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="Analysis_LargestFiles" xml:space="preserve"><value>Größte Dateien (Top 100)</value></data>
+  <data name="Analysis_BySize" xml:space="preserve"><value>Größe</value></data>
+  <data name="Analysis_ByCount" xml:space="preserve"><value>Dateien</value></data>
+  <data name="Analysis_FolderDistribution" xml:space="preserve"><value>Ordnerverteilung</value></data>
+  <data name="Analysis_TypeDistribution" xml:space="preserve"><value>Dateitypverteilung</value></data>
+  <data name="Analysis_TypeHint" xml:space="preserve"><value>Dateitypen werden aus Dateinamen abgeleitet, nicht aus Inhalten.</value></data>
+  <data name="Analysis_Share" xml:space="preserve"><value>Anteil</value></data>
+  <data name="Analysis_ObjectKey" xml:space="preserve"><value>Objektschlüssel</value></data>
+  <data name="Analysis_Modified" xml:space="preserve"><value>Zuletzt geändert</value></data>
+  <data name="Analysis_FolderLimit" xml:space="preserve"><value>{0:N0} von {1:N0} Gruppen angezeigt; vollständige Ergebnisse per JSON-Export.</value></data>
+  <data name="Analysis_RootObjects" xml:space="preserve"><value>Direkte Dateien</value></data>
+  <data name="Analysis_ShowInExplorer" xml:space="preserve"><value>Im Explorer anzeigen</value></data>
+  <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>Ordner analysieren</value></data>
+  <data name="Analysis_Scanning" xml:space="preserve"><value>Speicher wird gescannt</value></data>
+  <data name="Analysis_Ready" xml:space="preserve"><value>Starten Sie den Scan für diesen Speicherort und seine Unterordner. LIST-Anfragen können Kosten verursachen.</value></data>
+  <data name="Analysis_Progress" xml:space="preserve"><value>Scan läuft… {0:N0} LIST-Anfragen · Teilergebnisse</value></data>
+  <data name="Analysis_Completed" xml:space="preserve"><value>Scan abgeschlossen · {0:N0} LIST-Anfragen · {1:g} · {2:c}</value></data>
+  <data name="Analysis_LimitedContinue" xml:space="preserve"><value>Abschnittslimit erreicht. Teilergebnisse · {0:N0} LIST-Anfragen · {1:g} · {2:c}. Scan fortsetzen.</value></data>
+  <data name="Analysis_Limited" xml:space="preserve"><value>Sicherheitslimit erreicht. Teilergebnisse · {0:N0} LIST-Anfragen · {1:g} · {2:c}. Kleineren Ordner analysieren.</value></data>
+  <data name="Analysis_Cancelled" xml:space="preserve"><value>Scan abgebrochen. Teilergebnisse · {0:N0} LIST-Anfragen · {1:g} · {2:c}</value></data>
+  <data name="Analysis_Failed" xml:space="preserve"><value>Scan konnte nicht abgeschlossen werden. Teilergebnisse.</value></data>
+  <data name="Analysis_FailedReport" xml:space="preserve"><value>Scan fehlgeschlagen. Teilergebnisse · {0:N0} LIST-Anfragen · {1:g} · {2:c}</value></data>
+  <data name="Analysis_LocationChanged" xml:space="preserve"><value>Verbindung oder erlaubter Bereich geändert. Vor dem Navigieren erneut scannen.</value></data>
+  <data name="Analysis_Unbrowsable" xml:space="preserve"><value>Explorer kann diesen Schlüssel nicht exakt öffnen. Kopieren Sie stattdessen die S3-URI.</value></data>
+  <data name="Analysis_Type_Image" xml:space="preserve"><value>Bilder</value></data>
+  <data name="Analysis_Type_Video" xml:space="preserve"><value>Videos</value></data>
+  <data name="Analysis_Type_Audio" xml:space="preserve"><value>Audio</value></data>
+  <data name="Analysis_Type_Document" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Analysis_Type_Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Analysis_Type_CodeAndData" xml:space="preserve"><value>Code und Daten</value></data>
+  <data name="Analysis_Type_Other" xml:space="preserve"><value>Sonstige</value></data>
 </root>

@@ -1,4 +1,5 @@
 using Cavdeck.Application.Abstractions;
+using Cavdeck.Application.Analysis;
 using Cavdeck.Application.Explorer;
 using Cavdeck.Domain.Storage;
 using Xunit;
@@ -7,6 +8,145 @@ namespace Cavdeck.Application.Tests;
 
 public sealed class ExplorerServiceTests
 {
+
+    [Fact]
+    public async Task Storage_analysis_aggregates_exact_pages_without_head_or_mutations()
+    {
+        var store = new MemoryStorage
+        {
+            Pages =
+            [
+                [Object("images/", 0), Object("images/a.jpg", 12), Object("images/sub/", 0),
+                 Object("images/sub/video.mp4", 28), Object("images/empty.txt", 0)],
+                [Object("images/sub/data/", 3), Object("images/other/backup.tar.gz", 17),
+                 Object("images/empty-folder/", 0), Object("images//a.PNG", 7), Object("images-old/file", 999)]
+            ]
+        };
+        var service = new ExplorerService(new SingleFactory(store));
+        var session = service.CreateStorageAnalysis(Connection(readOnly: true), "assets", "images/");
+        var progress = new List<StorageAnalysisProgress>();
+        var result = await service.ScanStorageAsync(session, progress.Add, default);
+
+        Assert.Equal(AnalysisStatus.Completed, result.Status);
+        Assert.False(result.CanContinue);
+        Assert.Equal(67, result.SizeBytes);
+        Assert.Equal(6, result.Files);
+        Assert.Equal(4, result.TopLevelFolders);
+        Assert.Equal(2, result.ListRequests);
+        Assert.Equal(2, progress.Count);
+        Assert.Equal(result.SizeBytes, result.Folders.Sum(f => f.SizeBytes));
+        Assert.Equal(result.Files, result.Folders.Sum(f => f.Files));
+        Assert.Equal(result.SizeBytes, result.FileTypes.Sum(f => f.SizeBytes));
+        Assert.Equal(result.Files, result.FileTypes.Sum(f => f.Files));
+        Assert.Equal(12, Assert.Single(result.Folders.Where(f => f.IsRootObjects)).SizeBytes);
+        Assert.Equal(31, Assert.Single(result.Folders.Where(f => f.Prefix == "images/sub/")).SizeBytes);
+        Assert.Equal(0, Assert.Single(result.Folders.Where(f => f.Prefix == "images/empty-folder/")).Files);
+        Assert.Equal(19, Assert.Single(result.FileTypes.Where(f => f.Type == AnalysisFileType.Image)).SizeBytes);
+        Assert.Equal("images/sub/video.mp4", result.LargestFiles[0].Key);
+        Assert.Contains(result.LargestFiles, f => f.Key == "images/empty.txt");
+        Assert.Empty(store.HeadKeys);
+        Assert.Empty(store.Copies);
+        Assert.Empty(store.Deleted);
+        Assert.Empty(store.Uploads);
+    }
+
+    [Fact]
+    public async Task Storage_analysis_continues_from_the_same_cursor_without_double_counting()
+    {
+        var store = new MemoryStorage { Pages = [[Object("images/a", 10)], [Object("images/b", 20)]] };
+        var service = new ExplorerService(new SingleFactory(store));
+        var connection = Connection(readOnly: true);
+        var session = service.CreateStorageAnalysis(connection, "assets", "images/");
+        var partial = await session.ScanAsync((cursor, token) =>
+            store.ListExactPageAsync(connection, "assets", "images/", true, cursor, 1000, token),
+            null, default, requestBudget: 1);
+        Assert.Equal(AnalysisStatus.LimitReached, partial.Status);
+        Assert.True(partial.CanContinue);
+        Assert.Equal(10, partial.SizeBytes);
+        var completed = await service.ScanStorageAsync(session, null, default);
+        Assert.Equal(AnalysisStatus.Completed, completed.Status);
+        Assert.Equal(30, completed.SizeBytes);
+        Assert.Equal(2, completed.Files);
+        Assert.Equal(2, completed.ListRequests);
+    }
+
+    [Fact]
+    public async Task Storage_analysis_keeps_only_the_largest_objects_with_deterministic_ties()
+    {
+        var store = new MemoryStorage
+        {
+            Objects = Enumerable.Range(0, 150).Reverse().Select(i => Object($"images/f{i:D3}.jpg", 1))
+                .Concat([Object("images/largest.zip", 999)]).ToArray()
+        };
+        var service = new ExplorerService(new SingleFactory(store));
+        var result = await service.ScanStorageAsync(
+            service.CreateStorageAnalysis(Connection(), "assets", "images/"), null, default);
+        Assert.Equal(151, result.Files);
+        Assert.Equal(100, result.LargestFiles.Count);
+        Assert.Equal("images/largest.zip", result.LargestFiles[0].Key);
+        Assert.Equal("images/f000.jpg", result.LargestFiles[1].Key);
+        Assert.Equal("images/f098.jpg", result.LargestFiles[^1].Key);
+    }
+
+    [Fact]
+    public async Task Storage_analysis_cancelled_scan_keeps_explicit_partial_result()
+    {
+        var store = new MemoryStorage { Pages = [[Object("images/a", 10)], [Object("images/b", 20)]] };
+        var service = new ExplorerService(new SingleFactory(store));
+        var session = service.CreateStorageAnalysis(Connection(), "assets", "images/");
+        using var stop = new CancellationTokenSource();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            service.ScanStorageAsync(session, _ => stop.Cancel(), stop.Token));
+        var result = session.Result();
+        Assert.Equal(AnalysisStatus.Cancelled, result.Status);
+        Assert.False(result.CanContinue);
+        Assert.Equal(10, result.SizeBytes);
+        Assert.Equal(1, result.ListRequests);
+    }
+
+    [Fact]
+    public async Task Storage_analysis_repeated_token_is_failed_not_complete()
+    {
+        var store = new MemoryStorage { RepeatExactContinuationToken = true };
+        var service = new ExplorerService(new SingleFactory(store));
+        var session = service.CreateStorageAnalysis(Connection(), "assets", "images/");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.ScanStorageAsync(session, null, default));
+        Assert.Equal(AnalysisStatus.Failed, session.Result().Status);
+        Assert.False(session.CanContinue);
+        Assert.Equal(2, store.ExactPageRequests);
+    }
+
+    [Fact]
+    public async Task Storage_analysis_uses_restricted_root_and_refuses_other_scopes()
+    {
+        var store = new MemoryStorage { Objects = [Object("images/a", 10), Object("outside/a", 20)] };
+        var service = new ExplorerService(new SingleFactory(store));
+        var connection = Connection(readOnly: true) with { KeyPrefix = "images/", RestrictedBucket = "assets" };
+        Assert.Throws<StorageException>(() => service.CreateStorageAnalysis(connection, "other", ""));
+        Assert.Throws<StorageException>(() => service.CreateStorageAnalysis(connection, "assets", "outside/"));
+        Assert.Equal(0, store.ExactPageRequests);
+        var result = await service.ScanStorageAsync(service.CreateStorageAnalysis(connection, "assets", ""), null, default);
+        Assert.Equal("images/", result.Prefix);
+        Assert.Equal(10, result.SizeBytes);
+        Assert.Empty(store.HeadKeys);
+    }
+
+    [Fact]
+    public async Task Storage_analysis_of_empty_prefix_returns_zero_without_fake_folder()
+    {
+        var service = new ExplorerService(new SingleFactory(new MemoryStorage()));
+        var result = await service.ScanStorageAsync(service.CreateStorageAnalysis(Connection(), "assets", "images/"), null, default);
+        Assert.Equal(AnalysisStatus.Completed, result.Status);
+        Assert.Equal(0, result.SizeBytes);
+        Assert.Equal(0, result.Files);
+        Assert.Empty(result.Folders);
+        Assert.Empty(result.FileTypes);
+        Assert.Empty(result.LargestFiles);
+    }
+
+    private static StorageObject Object(string key, long size) =>
+        new("assets", key, size, DateTimeOffset.UnixEpoch, null, null);
+
     [Fact]
     public async Task Folder_properties_scan_exact_pages_and_deduplicate_overlapping_roots()
     {

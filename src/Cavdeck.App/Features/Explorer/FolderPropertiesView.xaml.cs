@@ -22,10 +22,11 @@ public partial class FolderPropertiesView : UserControl, IDisposable
     public string ScopeName { get; }
     public string ConnectionName { get; }
     public string Location { get; }
+    public bool AnalyzeRequested { get; private set; }
 
     public FolderPropertiesView(LocalizationService texts, string name, string connection, string location,
         Func<Action<FolderProperties>, CancellationToken, Task<FolderProperties>> scan, Action<string> copy,
-        bool confirmBeforeScan = false)
+        bool confirmBeforeScan = false, bool canAnalyze = false)
     {
         Texts = texts;
         ScopeName = name;
@@ -35,6 +36,7 @@ public partial class FolderPropertiesView : UserControl, IDisposable
         _copy = copy;
         _confirmBeforeScan = confirmBeforeScan;
         InitializeComponent();
+        AnalyzeButton.Visibility = canAnalyze ? Visibility.Visible : Visibility.Collapsed;
         DataContext = this;
         Loaded += async (_, _) =>
         {
@@ -48,6 +50,13 @@ public partial class FolderPropertiesView : UserControl, IDisposable
             }
             await ScanAsync();
         };
+    }
+
+    private void Analyze_Click(object sender, RoutedEventArgs e)
+    {
+        AnalyzeRequested = true;
+        _operation?.Cancel();
+        Window.GetWindow(this)?.Close();
     }
 
     private async void Scan_Click(object sender, RoutedEventArgs e) => await ScanAsync();
