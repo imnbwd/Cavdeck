@@ -1,5 +1,7 @@
 using System.Threading;
 using System.Windows;
+using System.Windows.Markup;
+using System.Xml.Linq;
 using Cavdeck.App.Services;
 using Xunit;
 using WpfApplication = System.Windows.Application;
@@ -26,7 +28,7 @@ public sealed class WpfApplicationTestHost : IDisposable
             try
             {
                 var app = new WpfApplication { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-                app.Resources = WpfResourceTestHost.LoadApplicationResources();
+                LoadAppResources(app);
                 _ready.SetResult(app);
                 app.Run();
             }
@@ -37,6 +39,29 @@ public sealed class WpfApplicationTestHost : IDisposable
         }) { IsBackground = true };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
+    }
+
+    private static void LoadAppResources(WpfApplication app)
+    {
+        // Register each dictionary on Application before loading its successors.
+        // Unlike detached resource tests, real window/template BAML defers some
+        // StaticResource lookups to the live application scope.
+        XNamespace wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        var xaml = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "CavdeckApp.xaml"));
+        var dictionary = xaml.Root!.Element(wpf + "Application.Resources")!.Element(wpf + "ResourceDictionary")!;
+        var baseUri = AppResourceUri.Absolute("App.xaml");
+        foreach (var source in dictionary.Element(wpf + "ResourceDictionary.MergedDictionaries")!.Elements())
+        {
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri(baseUri, source.Attribute("Source")!.Value)
+            });
+        }
+        foreach (var element in dictionary.Elements(wpf + "Style"))
+        {
+            var style = (Style)XamlReader.Parse(element.ToString(), new ParserContext { BaseUri = baseUri });
+            app.Resources.Add(style.TargetType, style);
+        }
     }
 
     public void Run(string theme, Action<WpfApplication> action) =>
