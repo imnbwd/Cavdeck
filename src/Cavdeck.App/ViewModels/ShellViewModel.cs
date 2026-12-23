@@ -6,6 +6,7 @@ using Cavdeck.App.Features.Connections;
 using Cavdeck.App.Features.Explorer;
 using Cavdeck.App.Features.Places;
 using Cavdeck.App.Features.Settings;
+using Cavdeck.App.Features.StorageAnalysis;
 using Cavdeck.App.Features.Updates;
 using Cavdeck.App.Features.Transfers;
 using Cavdeck.Domain.Storage;
@@ -365,6 +366,7 @@ public sealed class ShellViewModel : ViewModelBase
     {
         try
         {
+            StorageAnalyzerWindow.OnConnectionUpdated(change);
             var updates = Tabs.Select(tab => tab.Workspace).OfType<ExplorerWorkspace>()
                 .Select(workspace => workspace.Explorer.ApplyConnectionChangeAsync(change)).ToArray();
             // Capture old transfer work before yielding to a newly reconnected tab.
@@ -384,6 +386,7 @@ public sealed class ShellViewModel : ViewModelBase
 
     private void OnConnectionDeleted(Guid id)
     {
+        StorageAnalyzerWindow.OnConnectionDeleted(id);
         _closedTabs.RemoveAll(tab => tab.Place?.Connection.Id == id);
         OnPropertyChanged(nameof(CanRestoreClosedTab));
         foreach (var tab in Tabs.Where(tab => BelongsToConnection(tab, id)).Reverse().ToArray())
@@ -399,6 +402,7 @@ public sealed class ShellViewModel : ViewModelBase
 
     private void OnConnectionDeletedExternally(Guid id)
     {
+        StorageAnalyzerWindow.OnConnectionDeleted(id);
         _closedTabs.RemoveAll(tab => tab.Place?.Connection.Id == id);
         OnPropertyChanged(nameof(CanRestoreClosedTab));
 

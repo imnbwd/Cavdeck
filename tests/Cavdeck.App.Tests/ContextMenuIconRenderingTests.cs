@@ -1,74 +1,27 @@
-using System.Runtime.ExceptionServices;
-using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Markup;
-using System.Xml.Linq;
 using Xunit;
 using WpfApplication = System.Windows.Application;
 
 namespace Cavdeck.App.Tests;
 
-public sealed class ContextMenuIconRenderingTests
+[Collection(WpfApplicationCollection.Name)]
+public sealed class ContextMenuIconRenderingTests(WpfApplicationTestHost host)
 {
     [Fact]
     public void Icons_actually_render_with_visible_strokes_in_both_themes_and_disabled_states()
     {
-        Exception? failure = null;
-        var thread = new Thread(() =>
+        foreach (var (theme, accept) in new[] { ("Light", true), ("Dark", false) })
         {
-            try
+            host.Run(theme, app =>
             {
-                // Run a real WPF template and rasterization test on its required STA thread.
-                // Static XAML checks alone cannot catch invisible icons caused by broken bindings.
-                var app = new WpfApplication { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-                LoadAppResources(app);
                 Assert.True(app.Resources.MergedDictionaries.Count > 0);
-
-                VerifyTheme(app, "Colors.Light.xaml");
+                VerifyTheme(app, $"Colors.{theme}.xaml");
                 ExplorerConnectionReconnectTests.VerifyGoToPathHeaderLayout();
-                GoToPathDialogChecks.Verify(app, accept: true);
-                app.Resources.MergedDictionaries[0] = new ResourceDictionary
-                {
-                    Source = new Uri("pack://application:,,,/Cavdeck;component/Themes/Colors.Dark.xaml")
-                };
-                VerifyTheme(app, "Colors.Dark.xaml");
-                ExplorerConnectionReconnectTests.VerifyGoToPathHeaderLayout();
-                GoToPathDialogChecks.Verify(app, accept: false);
-            }
-            catch (Exception exception)
-            {
-                failure = exception;
-            }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.IsBackground = true;
-        thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "WPF icon rendering test timed out.");
-        if (failure is not null)
-            ExceptionDispatchInfo.Capture(failure).Throw();
-    }
-
-    private static void LoadAppResources(WpfApplication application)
-    {
-        // Load the production resources without starting connection or transfer services.
-        XNamespace wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
-        var app = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "CavdeckApp.xaml"));
-        var dictionary = app.Root!.Element(wpf + "Application.Resources")!.Element(wpf + "ResourceDictionary")!;
-        var baseUri = new Uri("pack://application:,,,/Cavdeck;component/App.xaml");
-        foreach (var source in dictionary.Element(wpf + "ResourceDictionary.MergedDictionaries")!.Elements())
-        {
-            application.Resources.MergedDictionaries.Add(new ResourceDictionary
-            {
-                Source = new Uri(baseUri, source.Attribute("Source")!.Value)
+                GoToPathDialogChecks.Verify(app, accept);
             });
-        }
-        foreach (var element in dictionary.Elements(wpf + "Style"))
-        {
-            var style = (Style)XamlReader.Parse(element.ToString(), new ParserContext { BaseUri = baseUri });
-            application.Resources.Add(style.TargetType, style);
         }
     }
 

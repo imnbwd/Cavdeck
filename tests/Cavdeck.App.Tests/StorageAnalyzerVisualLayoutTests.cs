@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Resources;
-using System.Runtime.ExceptionServices;
-using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
@@ -15,7 +13,8 @@ using Xunit;
 
 namespace Cavdeck.App.Tests;
 
-public sealed class StorageAnalyzerVisualLayoutTests
+[Collection(WpfApplicationCollection.Name)]
+public sealed class StorageAnalyzerVisualLayoutTests(WpfApplicationTestHost host)
 {
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
@@ -41,10 +40,10 @@ public sealed class StorageAnalyzerVisualLayoutTests
     public void Toolbar_and_selection_summary_fit_the_real_markup_and_rasterize_at_common_scales(
         string theme, string language, double width, double height)
     {
-        RunSta(() =>
+        host.Run(theme, _ =>
         {
-            // Load the actual view as a loose Window, without its scan/event handlers or
-            // global Application singleton. The real styles, templates and controls still measure/render.
+            // Load the real view without scan/event handlers on the shared Application STA.
+            // Resolve production resources in the same scope as the desktop client.
             var source = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "CavdeckStorageAnalyzerWindow.xaml"));
             var root = source.Root!;
             root.Name = Wpf + "Window";
@@ -57,10 +56,6 @@ public sealed class StorageAnalyzerVisualLayoutTests
             resources.Name = Wpf + "Window.Resources";
             var merged = resources.Descendants(Wpf + "ResourceDictionary.MergedDictionaries").Single();
             merged.Elements().Single().SetAttributeValue("Source", Pack("Features/Explorer/FileGlyph.xaml"));
-            var shared = new[] { $"Themes/Colors.{theme}.xaml", "Themes/Tokens.xaml", "Themes/Icons.xaml",
-                "Themes/Brand.xaml", "Styles/Typography.xaml", "Styles/Surfaces.xaml", "Styles/ScrollBars.xaml",
-                "Styles/Buttons.xaml", "Styles/Inputs.xaml", "Styles/DataGrid.xaml" };
-            merged.AddFirst(shared.Select(path => new XElement(Wpf + "ResourceDictionary", new XAttribute("Source", Pack(path)))));
             foreach (var attr in root.DescendantsAndSelf().Attributes().Where(a =>
                          a.Name.LocalName is "Click" or "SizeChanged" or "TextChanged" or "PreviewKeyDown" or
                              "SelectionChanged" or "MouseDoubleClick").ToArray())
@@ -213,17 +208,4 @@ public sealed class StorageAnalyzerVisualLayoutTests
         return (Math.Max(x, y) + .05) / (Math.Min(x, y) + .05);
     }
 
-    private static void RunSta(Action action)
-    {
-        Exception? error = null;
-        var thread = new Thread(() =>
-        {
-            try { action(); }
-            catch (Exception e) { error = e; }
-        }) { IsBackground = true };
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "Storage Analyzer layout test timed out");
-        if (error is not null) ExceptionDispatchInfo.Capture(error).Throw();
-    }
 }

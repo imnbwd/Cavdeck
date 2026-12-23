@@ -52,3 +52,46 @@ For everyday CLI usage and provider limitations, see the [CLI User Guide](../doc
 Manual release testing covers installed builds, AWS S3/R2/MinIO interoperability, Explorer, transfers, cross-connection copies, previews, security, localization, tray, DPI, and two-version upgrades. Release-blocking P0 cases must be completed on a release candidate, with PASS/FAIL/BLOCKED/N/A results and evidence recorded **outside source control**.
 
 See [release validation](../CONTRIBUTING.md#release-validation). Passing CI does not prove installer trust or provider compatibility.
+
+### Storage Analyzer release gate (1.6)
+
+Run the complete Windows suite at least three times without rebuilding between
+runs; record each result, including skipped tests. This is a stability check,
+not a retry that masks failures:
+
+```powershell
+1..3 | ForEach-Object {
+    dotnet test Cavdeck.sln -c Release --no-build
+    if ($LASTEXITCODE -ne 0) { throw "Test run $_ failed" }
+}
+```
+
+The existing manually dispatched [Preview Cloud Acceptance workflow](../.github/workflows/preview-cloud.yml)
+also runs `CloudStorageTests` against explicitly configured dedicated test
+buckets. Its analyzer checks include restricted/read-only local connection policy,
+empty folders and zero-byte objects, real continuation tokens (page size one),
+cancelled session and fresh scan. That does **not** replace the release-candidate
+GUI/CLI acceptance below or establish actual read-only IAM permissions.
+
+For each of AWS S3, Cloudflare R2 and MinIO, use an isolated bucket or prefix and
+a genuinely read-only ListBucket credential restricted to that scope. Prepare
+the fixture with a separate test writer: 1,001 one-byte objects under
+`cavdeck-cli-test/analyzer/fixtures/`, one zero-byte regular object, and an
+empty-folder marker. Do not use production buckets or credentials. Freeze the
+fixture during validation.
+
+| Check | Expected result |
+| --- | --- |
+| Bucket root and a nested prefix | Correct scope, counts and totals; bucket-root scan starts only after confirmation. |
+| Multi-page scan of fixture | 1,002 files and 1,001 bytes; exactly two recursive LIST pages at page size 1,000; no per-object HEAD or body downloads. |
+| Read-only restricted connection | Analysis succeeds inside allowed scope; outside-prefix and other-bucket access is rejected. |
+| Zero-byte file, folder marker, empty prefix | Zero-byte regular file counts as one; marker does not count as a file; empty scan has zero files and bytes. |
+| Cancel during a multi-page scan, then rescan | Explicit partial/cancelled status; fresh scan returns complete totals, no duplicate counts. |
+| Interrupt network after first page | Explicit partial failure, not completed; reconnect and rescan restores exact totals. |
+| Compare GUI JSON export with CLI JSON | Scope, size, files, top-level folders, distributions and largest files match; timing fields may differ. Compare age distributions away from bucket boundaries. |
+
+Use the same connection/scope for GUI and CLI; e.g.
+`cavdeck analyze 's3://test-bucket/cavdeck-cli-test/analyzer/fixtures/' -c test-readonly --json`.
+Compare the CLI response's `data` with the GUI report. Record provider, build,
+request count and PASS/FAIL/BLOCKED for every row outside source control.
+Never treat skipped provider tests or a green ordinary CI as live acceptance.

@@ -84,9 +84,11 @@ public sealed partial class ExplorerViewModel
     private void OpenStorageAnalyzer(StorageConnection connection, string bucket, string prefix)
     {
         StorageAnalyzerWindow.Open(_texts, _explorer, connection, bucket, prefix,
-            confirmRoot: prefix == ObjectLayout.RootPrefix(connection),
+            confirmRoot: prefix == ObjectLayout.RootPrefix(connection), _dialogs,
             (key, file) =>
             {
+                // The originating tab may have been closed while the analyzer was open.
+                if (_disposed || OpenNewTabRequested is null) return "Analysis_SourceClosed";
                 // The analyzer stores exact keys; only navigate those that Explorer can represent.
                 var parent = file ? key[..(key.LastIndexOf('/') + 1)] : key;
                 try
@@ -97,15 +99,16 @@ public sealed partial class ExplorerViewModel
                         parsedBucket != bucket || target.Key != key ||
                         ObjectLayout.NormalizePrefix(parent) != parent || file && target.DirectoryOnly)
                     {
-                        _toasts.Show(new ToastRequest { Title = _texts["Analysis_Unbrowsable"], Tone = ToastTone.Information });
-                        return;
+                        return "Analysis_Unbrowsable";
                     }
                     OpenNewTabRequested?.Invoke(this, new ExplorerPlace(connection, bucket, parent, false)
                     { ObjectKey = file ? key : null, RequireExactLocation = true });
+                    return null;
                 }
                 catch (Exception exception)
                 {
                     Surface(exception, keepList: true);
+                    return "Analysis_OpenFailed";
                 }
             }, CopyDetailValue);
     }
