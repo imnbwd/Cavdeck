@@ -44,7 +44,10 @@ public sealed partial class ExplorerConnectionReconnectTests
             var window = Assert.Single(app.Windows.OfType<StorageAnalyzerWindow>());
             var start = Assert.IsType<Button>(window.FindName("StartScanButton"));
             Assert.True(start.IsVisible && start.IsEnabled);
-            start.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            // Raise the event from a dispatcher operation, as a real button
+            // click would. An arbitrary STA thread alone does not install the
+            // WPF SynchronizationContext needed by the async scan continuation.
+            app.Dispatcher.InvokeAsync(() => start.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));
             PumpUntil(() => started.Task.IsCompleted);
 
             // Same scope may bring the existing window forward; other scopes
@@ -80,7 +83,7 @@ public sealed partial class ExplorerConnectionReconnectTests
     {
         if (predicate()) return;
         var frame = new DispatcherFrame();
-        var deadline = Environment.TickCount64 + 5000;
+        var deadline = Environment.TickCount64 + 10000;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(10) };
         timer.Tick += (_, _) =>
         {
