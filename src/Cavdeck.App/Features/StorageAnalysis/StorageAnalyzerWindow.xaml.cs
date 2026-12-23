@@ -469,10 +469,13 @@ public partial class StorageAnalyzerWindow : AppWindow
     {
         if (_closed) return;
         var running = _operation is not null;
+        var ready = ShowReadyState;
+        UpdateViewVisibility(ready);
         ScanButton.Content = Texts[_result is null && _session.Status == AnalysisStatus.Ready ? "Analysis_Start" : "Analysis_Rescan"];
         ScanButton.Style = (Style)FindResource(_result is null ? "PrimaryButton" : "SecondaryButton");
-        ScanButton.Visibility = running ? Visibility.Collapsed : Visibility.Visible;
-        ScanButton.IsEnabled = !_exporting;
+        ScanButton.Visibility = running || ready ? Visibility.Collapsed : Visibility.Visible;
+        StartScanButton.IsEnabled = ScanButton.IsEnabled = !_exporting;
+        CopyButton.Visibility = ExportButton.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
         ContinueButton.Visibility = !running && _result?.CanContinue == true ? Visibility.Visible : Visibility.Collapsed;
         ContinueButton.IsEnabled = !_exporting;
         StopButton.Visibility = ScanProgress.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
@@ -498,17 +501,33 @@ public partial class StorageAnalyzerWindow : AppWindow
         UpdateSelection();
     }
 
+    // Cached/partial reports, automatic scans and failed scans retain the existing result/status view.
+    internal static bool ShouldShowReadyState(AnalysisStatus status, bool hasResult, bool running,
+        bool autoScanPending, bool hasError) =>
+        status == AnalysisStatus.Ready && !hasResult && !running && !autoScanPending && !hasError;
+
+    private bool ShowReadyState => ShouldShowReadyState(_session.Status, _result is not null,
+        _operation is not null, _startImmediately && !IsLoaded, _errorKey is not null);
+
+    private void UpdateViewVisibility(bool ready)
+    {
+        ReadyPanel.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
+        TotalsPanel.Visibility = ToolbarPanel.Visibility = StatusPanel.Visibility =
+            ready ? Visibility.Collapsed : Visibility.Visible;
+        OverviewPanel.Visibility = !ready && _mode == ViewMode.Overview ? Visibility.Visible : Visibility.Collapsed;
+        MapPanel.Visibility = !ready && _mode == ViewMode.Map ? Visibility.Visible : Visibility.Collapsed;
+        BreakdownPanel.Visibility = !ready && _mode == ViewMode.Breakdown ? Visibility.Visible : Visibility.Collapsed;
+        LargestPanel.Visibility = !ready && _mode == ViewMode.Largest ? Visibility.Visible : Visibility.Collapsed;
+        FilterPanel.Visibility = _mode is ViewMode.Overview or ViewMode.Largest ? Visibility.Visible : Visibility.Collapsed;
+        MetricButtons.Visibility = _mode == ViewMode.Largest ? Visibility.Collapsed : Visibility.Visible;
+        SelectionActions.Visibility = !ready && _mode != ViewMode.Breakdown ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void SetMode(ViewMode mode)
     {
         _mode = mode;
         UpdateFilterPrompt();
-        OverviewPanel.Visibility = mode == ViewMode.Overview ? Visibility.Visible : Visibility.Collapsed;
-        MapPanel.Visibility = mode == ViewMode.Map ? Visibility.Visible : Visibility.Collapsed;
-        BreakdownPanel.Visibility = mode == ViewMode.Breakdown ? Visibility.Visible : Visibility.Collapsed;
-        LargestPanel.Visibility = mode == ViewMode.Largest ? Visibility.Visible : Visibility.Collapsed;
-        FilterPanel.Visibility = mode is ViewMode.Overview or ViewMode.Largest ? Visibility.Visible : Visibility.Collapsed;
-        MetricButtons.Visibility = mode == ViewMode.Largest ? Visibility.Collapsed : Visibility.Visible;
-        SelectionActions.Visibility = mode == ViewMode.Breakdown ? Visibility.Collapsed : Visibility.Visible;
+        UpdateViewVisibility(ShowReadyState);
         UpdateChoiceStyles();
         if (mode == ViewMode.Map) RenderMap();
         UpdateSelection();

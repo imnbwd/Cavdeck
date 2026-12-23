@@ -127,7 +127,7 @@
                 IsEnabled="False" Style="{StaticResource GhostButton}" Margin="0"/>
       </WrapPanel>
     </Grid>
-    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+    <Border x:Name="TotalsPanel" Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
             BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="0,0,0,12">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -145,7 +145,7 @@
         </StackPanel>
       </Grid>
     </Border>
-    <StackPanel Grid.Row="2" Margin="0,0,0,8">
+    <StackPanel x:Name="ToolbarPanel" Grid.Row="2" Margin="0,0,0,8">
       <DockPanel LastChildFill="True">
         <Border DockPanel.Dock="Right" x:Name="MetricButtons" VerticalAlignment="Top" Margin="8,0,0,0"
                 Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource BorderBrush}"
@@ -178,6 +178,21 @@
       </Grid>
     </StackPanel>
     <Grid Grid.Row="3">
+      <StackPanel x:Name="ReadyPanel" Style="{StaticResource PageEmptyHost}" MaxWidth="480"
+                  TextBlock.TextAlignment="Center" Visibility="Collapsed">
+        <Border Style="{StaticResource PageEmptyIcon}">
+          <Path Style="{StaticResource PageEmptyGlyph}" Data="{StaticResource IconFolder}"/>
+        </Border>
+        <TextBlock Text="{Binding Texts[Analysis_ReadyTitle]}" Style="{StaticResource PageEmptyTitle}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding Texts[Analysis_ReadyDescription]}" Style="{StaticResource PageEmptyDescription}"/>
+        <Button x:Name="StartScanButton" Content="{Binding Texts[Analysis_Start]}" Click="Scan_Click"
+                Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Margin="0,20,0,0"/>
+        <TextBlock Text="{Binding Texts[Analysis_ScopeHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,12,0,0">
+          <TextBlock.ToolTip>
+            <ToolTip><TextBlock Text="{Binding Texts[FolderProperties_Hint]}" TextWrapping="Wrap" MaxWidth="480"/></ToolTip>
+          </TextBlock.ToolTip>
+        </TextBlock>
+      </StackPanel>
       <Grid x:Name="OverviewPanel">
         <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
         <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" Padding="12">
@@ -293,7 +308,7 @@
                 Click="Open_Click" IsEnabled="False"/>
       </WrapPanel>
     </Grid>
-    <StackPanel Grid.Row="5">
+    <StackPanel x:Name="StatusPanel" Grid.Row="5">
       <ProgressBar x:Name="ScanProgress" IsIndeterminate="True" Height="4" Visibility="Collapsed"
                    Style="{StaticResource ThemedProgressBar}" AutomationProperties.Name="{Binding Texts[Analysis_Scanning]}"/>
       <TextBlock x:Name="StatusText" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap"

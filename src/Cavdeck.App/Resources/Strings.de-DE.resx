@@ -977,6 +977,8 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>Ordner analysieren</value></data>
   <data name="Analysis_Scanning" xml:space="preserve"><value>Speicher wird gescannt</value></data>
   <data name="Analysis_Ready" xml:space="preserve"><value>Starten Sie den Scan für diesen Speicherort und seine Unterordner. LIST-Anfragen können Kosten verursachen.</value></data>
+  <data name="Analysis_ReadyTitle" xml:space="preserve"><value>Diesen Speicherort analysieren</value></data>
+  <data name="Analysis_ReadyDescription" xml:space="preserve"><value>Scannen Sie diesen Speicherort und seine Unterordner, um die Speicherbelegung und die größten Dateien zu sehen.</value></data>
   <data name="Analysis_Progress" xml:space="preserve"><value>Scan läuft… {0} · Teilergebnisse</value></data>
   <data name="Analysis_Completed" xml:space="preserve"><value>Scan abgeschlossen · {0} · {2} · {1:g}</value></data>
   <data name="Analysis_LimitedContinue" xml:space="preserve"><value>Abschnittslimit erreicht. Teilergebnisse · {0} · {2} · {1:g}. Scan fortsetzen.</value></data>
