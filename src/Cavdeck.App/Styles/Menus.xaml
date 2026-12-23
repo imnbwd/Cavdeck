@@ -105,17 +105,17 @@
               </MultiTrigger.Conditions>
               <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBrush}"/>
             </MultiTrigger>
-            <MultiDataTrigger>
-              <MultiDataTrigger.Conditions>
-                <Condition Binding="{Binding IsHighlighted, RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
-                <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
-                <Condition Binding="{Binding Path=(controls:MenuAssist.IsDanger), RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
-              </MultiDataTrigger.Conditions>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsHighlighted" Value="True"/>
+                <Condition Property="IsEnabled" Value="True"/>
+                <Condition Property="controls:MenuAssist.IsDanger" Value="True"/>
+              </MultiTrigger.Conditions>
               <Setter TargetName="Row" Property="Background" Value="{DynamicResource DangerSubtleBrush}"/>
-            </MultiDataTrigger>
-            <DataTrigger Binding="{Binding Path=(controls:MenuAssist.IsDanger), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+            </MultiTrigger>
+            <Trigger Property="controls:MenuAssist.IsDanger" Value="True">
               <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
-            </DataTrigger>
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45"/>
             </Trigger>

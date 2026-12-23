@@ -67,9 +67,9 @@
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource DangerTextBrush}"/>
               <Setter Property="ToolTip" Value="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}"/>
             </Trigger>
-            <DataTrigger Binding="{Binding Path=(controls:InputAssist.IsInvalid), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+            <Trigger Property="controls:InputAssist.IsInvalid" Value="True">
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource DangerTextBrush}"/>
-            </DataTrigger>
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45"/>
             </Trigger>
@@ -112,22 +112,22 @@
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
-            <MultiDataTrigger>
-              <MultiDataTrigger.Conditions>
-                <Condition Binding="{Binding Path=(controls:InputAssist.IsEmpty), RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
-                <Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource TemplatedParent}}" Value="False"/>
-              </MultiDataTrigger.Conditions>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="controls:InputAssist.IsEmpty" Value="True"/>
+                <Condition Property="IsKeyboardFocusWithin" Value="False"/>
+              </MultiTrigger.Conditions>
               <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
-            </MultiDataTrigger>
+            </MultiTrigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource FocusBorderBrush}"/>
             </Trigger>
-            <DataTrigger Binding="{Binding Path=(controls:InputAssist.IsInvalid), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+            <Trigger Property="controls:InputAssist.IsInvalid" Value="True">
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource DangerTextBrush}"/>
-            </DataTrigger>
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45"/>
             </Trigger>
@@ -261,9 +261,9 @@
             <Trigger Property="Validation.HasError" Value="True">
               <Setter Property="BorderBrush" Value="{DynamicResource DangerTextBrush}"/>
             </Trigger>
-            <DataTrigger Binding="{Binding Path=(controls:InputAssist.IsInvalid), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+            <Trigger Property="controls:InputAssist.IsInvalid" Value="True">
               <Setter Property="BorderBrush" Value="{DynamicResource DangerTextBrush}"/>
-            </DataTrigger>
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45"/>
             </Trigger>
@@ -445,9 +445,9 @@
             <Trigger Property="IsSelected" Value="True">
               <Setter TargetName="Row" Property="Background" Value="{DynamicResource SelectedBrush}"/>
             </Trigger>
-            <DataTrigger Binding="{Binding Path=(controls:FocusCue.Visible), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+            <Trigger Property="controls:FocusCue.Visible" Value="True">
               <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource FocusBorderBrush}"/>
-            </DataTrigger>
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45"/>
             </Trigger>

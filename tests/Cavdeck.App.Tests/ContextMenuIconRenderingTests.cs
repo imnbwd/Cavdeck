@@ -79,6 +79,9 @@ public sealed class ContextMenuIconRenderingTests
         Assert.NotEqual(Colors.Transparent, foreground.Color);
         Assert.NotEqual(Colors.Transparent, danger.Color);
 
+        TemplateStateIsolationChecks.VerifyFocusCues();
+        TemplateStateIsolationChecks.VerifyInputAndMenuStates();
+
         AssertIcon(app, "IconCopy", "ContextMenuIconStyle", foreground.Color, enabled: true, theme);
         // Redrawn menu glyphs must survive actual WPF rasterization in both themes.
         AssertIcon(app, "IconShare", "ContextMenuIconStyle", foreground.Color, enabled: true, theme);

@@ -56,9 +56,9 @@
                 <Setter TargetName="HoverSurface" Property="Background" Value="Transparent"/>
                 <Setter TargetName="SelectionIndicator" Property="Visibility" Value="Visible"/>
               </Trigger>
-              <DataTrigger Binding="{Binding Path=(controls:FocusCue.Visible), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+              <Trigger Property="controls:FocusCue.Visible" Value="True">
                 <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
-              </DataTrigger>
+              </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.5"/>
               </Trigger>
