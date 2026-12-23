@@ -72,7 +72,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         };
         SetMode(ViewMode.Overview);
         ScopeText.Text = ObjectLayout.ObjectUri(_session.Bucket, _session.Prefix);
-        ScopeText.ToolTip = ScopeText.Text;
+        ScopeText.ToolTip = PathTooltip(ScopeText.Text);
         UpdateControls();
         Loaded += OnLoaded;
     }
@@ -207,6 +207,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         FileSizeColumn.Header = Texts["Analysis_BySize"];
         ModifiedColumn.Header = Texts["Analysis_Modified"];
         UpdateFilterPrompt();
+        UpdateChoiceStyles();
         RenderResult();
         UpdateControls();
     }
@@ -236,8 +237,20 @@ public partial class StorageAnalyzerWindow : AppWindow
     private string DurationText(TimeSpan duration) => StorageAnalysisDisplayText.FormatDuration(duration, CultureInfo.CurrentCulture, key => Texts[key]);
 
     private sealed record DistributionRow(string Name, string Prefix, bool IsRootObjects, long SortValue,
-        string Value, double Share, string ShareText);
-    private sealed record FileRow(string Key, long SizeBytes, DateTimeOffset LastModified, string Size, string Modified);
+        string Value, double Share, string ShareText)
+    {
+        public string FullPath { get; init; } = "";
+        public ObjectFileKind FileKind => IsRootObjects ? ObjectFileKind.File : ObjectFileKind.Folder;
+        public FileIconKind IconKind => FileIconKind.Default;
+    }
+
+    private sealed record FileRow(string Key, long SizeBytes, DateTimeOffset LastModified, string Size, string Modified)
+    {
+        // S3 keys always use '/' for logical folder separators, independent of the host OS.
+        private string Name => Key[(Key.LastIndexOf('/') + 1)..];
+        public ObjectFileKind FileKind => ObjectFileKinds.Classify(Name, folder: false);
+        public FileIconKind IconKind => FileIconKinds.Classify(Name, folder: false);
+    }
 
     private DistributionRow Row(string name, string prefix, bool root, long bytes, long files)
     {
@@ -249,7 +262,8 @@ public partial class StorageAnalyzerWindow : AppWindow
     }
 
     private DistributionRow FolderRow(FolderUsage f) => Row(f.IsRootObjects ? Texts["Analysis_RootObjects"]
-        : f.Prefix[_result!.Prefix.Length..], f.Prefix, f.IsRootObjects, f.SizeBytes, f.Files);
+        : f.Prefix[_result!.Prefix.Length..], f.Prefix, f.IsRootObjects, f.SizeBytes, f.Files)
+        with { FullPath = ObjectLayout.ObjectUri(_result!.Bucket, f.Prefix) };
 
     private void RenderResult()
     {
@@ -365,21 +379,20 @@ public partial class StorageAnalyzerWindow : AppWindow
 
     private void RenderMap()
     {
-        if (MapCanvas is null || MapEmptyText is null || MapSelectionText is null) return;
+        if (MapCanvas is null || MapEmptyText is null || MapHintText is null) return;
         MapHintText.Text = Texts[_byCount ? "Analysis_MapFilesHint" : "Analysis_MapSizeHint"];
         MapCanvas.Children.Clear();
         _mapButtons.Clear();
         MapEmptyText.Visibility = _mapRows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        MapSelectionText.Text = _mapSelection is { } row
-            ? row.Name + " · " + row.Value + " · " + row.ShareText : Texts["Analysis_MapSelect"];
-        MapSelectionText.ToolTip = MapSelectionText.Text;
         if (_mode != ViewMode.Map) return;
         foreach (var cell in TreemapLayout.Arrange(_mapRows.Select(r => r.SortValue).ToArray(),
                      MapCanvas.ActualWidth, MapCanvas.ActualHeight))
         {
             var item = _mapRows[cell.Index];
             if (cell.Width <= 0 || cell.Height <= 0) continue;
-            var tooltip = item.Name + "\n" + item.Value + " · " + item.ShareText;
+            var summary = item.Name + " · " + item.Value + " · " + item.ShareText;
+            var tooltip = item.Name + "\n" + item.Value + " · " + item.ShareText +
+                (item.FullPath.Length == 0 ? "" : "\n" + item.FullPath);
             var content = new StackPanel { VerticalAlignment = VerticalAlignment.Top };
             var padding = cell.Width >= 100 && cell.Height >= 64 ? 8 : 5;
             var name = new TextBlock { Text = item.Name, TextTrimming = TextTrimming.CharacterEllipsis,
@@ -387,7 +400,8 @@ public partial class StorageAnalyzerWindow : AppWindow
             name.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
             var value = new TextBlock { Text = item.Value + " · " + item.ShareText,
                 TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 3, 0, 0) };
-            value.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+            value.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
+            value.SetResourceReference(TextBlock.FontSizeProperty, "FontSizeSmall");
             if (cell.Width >= 42 && cell.Height >= 26) content.Children.Add(name);
             if (cell.Width >= 95 && cell.Height >= 52) content.Children.Add(value);
             FrameworkElement tile;
@@ -397,6 +411,7 @@ public partial class StorageAnalyzerWindow : AppWindow
                     BorderThickness = new Thickness(1) };
                 border.SetResourceReference(Border.BackgroundProperty, "SurfaceMutedBrush");
                 border.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+                AutomationProperties.SetName(border, summary);
                 tile = border;
             }
             else
@@ -404,20 +419,19 @@ public partial class StorageAnalyzerWindow : AppWindow
                 var button = new Button { Content = content, Tag = item, MinWidth = 0, MinHeight = 0,
                     Padding = new Thickness(padding), HorizontalContentAlignment = HorizontalAlignment.Stretch,
                     VerticalContentAlignment = VerticalAlignment.Top, ClipToBounds = true, BorderThickness = new Thickness(1) };
-                button.Style = (Style)FindResource("SecondaryButton");
-                AutomationProperties.SetName(button, tooltip);
+                button.Style = (Style)FindResource("AnalysisMapTile");
+                AutomationProperties.SetName(button, summary);
+                AutomationProperties.SetHelpText(button, item.FullPath);
                 button.Click += (_, _) =>
                 {
                     _mapSelection = item;
-                    MapSelectionText.Text = item.Name + " · " + item.Value + " · " + item.ShareText;
-                    MapSelectionText.ToolTip = MapSelectionText.Text;
                     UpdateMapSelection();
                     UpdateSelection();
                 };
                 _mapButtons.Add(button);
                 tile = button;
             }
-            tile.ToolTip = tooltip;
+            tile.ToolTip = PathTooltip(tooltip);
             tile.ClipToBounds = true;
             var gap = Math.Min(1d, Math.Min(cell.Width, cell.Height) / 4);
             tile.Width = Math.Max(0, cell.Width - 2 * gap);
@@ -431,13 +445,23 @@ public partial class StorageAnalyzerWindow : AppWindow
 
     private void UpdateMapSelection()
     {
-        foreach (var button in _mapButtons)
+        for (var index = 0; index < _mapButtons.Count; index++)
         {
+            var button = _mapButtons[index];
             var selected = ReferenceEquals(button.Tag, _mapSelection);
+            // Three restrained tints differentiate neighboring groups; area alone encodes the metric.
+            var fill = button.Tag is DistributionRow { IsRootObjects: true }
+                ? "SidebarBackgroundBrush"
+                : (index % 3) switch
+                {
+                    0 => "AnalysisMapBlue1Brush",
+                    1 => "AnalysisMapBlue2Brush",
+                    _ => "AnalysisMapBlue3Brush"
+                };
             button.SetResourceReference(Control.BorderBrushProperty, selected ? "FocusBorderBrush" : "BorderBrush");
-            button.SetResourceReference(Control.BackgroundProperty, selected ? "SelectedBrush" :
-                button.Tag is DistributionRow { IsRootObjects: true } ? "SurfaceMutedBrush" : "SubtleAccentBrush");
+            button.SetResourceReference(Control.BackgroundProperty, selected ? "SelectedBrush" : fill);
             button.BorderThickness = new Thickness(selected ? 2 : 1);
+            AutomationProperties.SetItemStatus(button, selected ? Texts["Analysis_Selected"] : "");
         }
     }
 
@@ -485,24 +509,33 @@ public partial class StorageAnalyzerWindow : AppWindow
         FilterPanel.Visibility = mode is ViewMode.Overview or ViewMode.Largest ? Visibility.Visible : Visibility.Collapsed;
         MetricButtons.Visibility = mode == ViewMode.Largest ? Visibility.Collapsed : Visibility.Visible;
         SelectionActions.Visibility = mode == ViewMode.Breakdown ? Visibility.Collapsed : Visibility.Visible;
-        void StyleTab(Button button, bool active) =>
-            button.Style = (Style)FindResource(active ? "SecondaryButton" : "GhostButton");
-        StyleTab(OverviewTab, mode == ViewMode.Overview);
-        StyleTab(MapTab, mode == ViewMode.Map);
-        StyleTab(BreakdownTab, mode == ViewMode.Breakdown);
-        StyleTab(LargestTab, mode == ViewMode.Largest);
-        StyleTab(SizeMetric, !_byCount);
-        StyleTab(CountMetric, _byCount);
+        UpdateChoiceStyles();
         if (mode == ViewMode.Map) RenderMap();
         UpdateSelection();
+    }
+
+    private void UpdateChoiceStyles()
+    {
+        void StyleChoice(Button button, bool active)
+        {
+            button.Style = (Style)FindResource(active ? "AnalysisChoiceSelected" : "AnalysisChoice");
+            AutomationProperties.SetItemStatus(button, active ? Texts["Analysis_Selected"] : "");
+        }
+
+        StyleChoice(OverviewTab, _mode == ViewMode.Overview);
+        StyleChoice(MapTab, _mode == ViewMode.Map);
+        StyleChoice(BreakdownTab, _mode == ViewMode.Breakdown);
+        StyleChoice(LargestTab, _mode == ViewMode.Largest);
+        StyleChoice(SizeMetric, !_byCount);
+        StyleChoice(CountMetric, _byCount);
     }
 
     private void Overview_Click(object sender, RoutedEventArgs args) => SetMode(ViewMode.Overview);
     private void Map_Click(object sender, RoutedEventArgs args) => SetMode(ViewMode.Map);
     private void Breakdown_Click(object sender, RoutedEventArgs args) => SetMode(ViewMode.Breakdown);
     private void Largest_Click(object sender, RoutedEventArgs args) => SetMode(ViewMode.Largest);
-    private void SizeMetric_Click(object sender, RoutedEventArgs args) { _byCount = false; RenderResult(); SetMode(_mode); }
-    private void CountMetric_Click(object sender, RoutedEventArgs args) { _byCount = true; RenderResult(); SetMode(_mode); }
+    private void SizeMetric_Click(object sender, RoutedEventArgs args) { if (!_byCount) return; _byCount = false; RenderResult(); SetMode(_mode); }
+    private void CountMetric_Click(object sender, RoutedEventArgs args) { if (_byCount) return; _byCount = true; RenderResult(); SetMode(_mode); }
 
     private void SelectionChanged(object sender, SelectionChangedEventArgs args) => UpdateSelection();
     private DistributionRow? SelectedFolder() => _mode switch
@@ -517,14 +550,47 @@ public partial class StorageAnalyzerWindow : AppWindow
 
     private void UpdateSelection()
     {
-        if (OpenButton is null || CopyPathButton is null || AnalyzeFolderButton is null) return;
+        if (OpenButton is null || CopyPathButton is null || AnalyzeFolderButton is null || SelectionSummary is null) return;
+        var folder = SelectedFolder();
+        var file = _mode == ViewMode.Largest ? LargestGrid.SelectedItem as FileRow : null;
         var selected = Selection();
         var idle = _operation is null && !_exporting;
         OpenButton.IsEnabled = CopyPathButton.IsEnabled = idle && selected is not null;
-        AnalyzeFolderButton.Visibility = _mode is ViewMode.Overview or ViewMode.Map ? Visibility.Visible : Visibility.Collapsed;
-        AnalyzeFolderButton.IsEnabled = idle && SelectedFolder() is { IsRootObjects: false } row &&
-            row.Prefix != _session.Prefix && !IsAggregate(row);
+        var canAnalyze = folder is { IsRootObjects: false } && folder.Prefix != _session.Prefix && !IsAggregate(folder);
+        AnalyzeFolderButton.Visibility = canAnalyze || (selected is null && (_mode is ViewMode.Overview or ViewMode.Map))
+            ? Visibility.Visible : Visibility.Collapsed;
+        AnalyzeFolderButton.IsEnabled = idle && canAnalyze;
+
+        SelectionSummary.Visibility = selected is null ? Visibility.Collapsed : Visibility.Visible;
+        SelectionPrompt.Visibility = selected is null ? Visibility.Visible : Visibility.Collapsed;
+        if (selected is null)
+        {
+            SelectionPrompt.Text = Texts[_mode switch
+            {
+                ViewMode.Map => "Analysis_MapSelect",
+                ViewMode.Largest => "Analysis_SelectFile",
+                _ => "Analysis_SelectFolder"
+            }];
+            SelectionPrompt.ToolTip = SelectionPrompt.Text;
+            SelectionGlyph.DataContext = null;
+            SelectionName.Text = SelectionDetails.Text = "";
+            SelectionName.ToolTip = SelectionDetails.ToolTip = null;
+            return;
+        }
+
+        SelectionGlyph.DataContext = (object?)file ?? folder;
+        SelectionName.Text = file?.Key ?? folder!.Name;
+        SelectionDetails.Text = file is not null
+            ? file.Size + " · " + file.Modified
+            : Texts[_byCount ? "Analysis_ByCount" : "Analysis_BySize"] + ": " + folder!.Value + " · " + folder.ShareText;
+        SelectionName.ToolTip = PathTooltip(ObjectLayout.ObjectUri(_session.Bucket, selected.Value.Key));
+        SelectionDetails.ToolTip = SelectionDetails.Text;
     }
+
+    private static ToolTip PathTooltip(string text) => new()
+    {
+        Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 480 }
+    };
 
     private void Open_Click(object sender, RoutedEventArgs args) => OpenSelected();
     private void OpenSelected()
@@ -578,7 +644,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         _failure = null;
         FilterInput.Clear();
         ScopeText.Text = ObjectLayout.ObjectUri(_session.Bucket, _session.Prefix);
-        ScopeText.ToolTip = ScopeText.Text;
+        ScopeText.ToolTip = PathTooltip(ScopeText.Text);
         RenderResult();
         UpdateControls();
     }

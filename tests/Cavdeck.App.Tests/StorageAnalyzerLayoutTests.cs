@@ -15,10 +15,10 @@ public sealed class StorageAnalyzerLayoutTests
     {
         var bars = Window().Descendants(Wpf + "ProgressBar").ToArray();
         Assert.Equal(2, bars.Length);
-        var distribution = Assert.Single(bars.Where(b => b.Attribute("Value") is not null));
+        var distribution = Assert.Single(bars, b => b.Attribute("Value") is not null);
         Assert.Equal("{Binding Share, Mode=OneWay}", (string?)distribution.Attribute("Value"));
         Assert.All(bars, b => Assert.Equal("{StaticResource ThemedProgressBar}", (string?)b.Attribute("Style")));
-        var scanner = Assert.Single(bars.Where(b => (string?)b.Attribute(Xaml + "Name") == "ScanProgress"));
+        var scanner = Assert.Single(bars, b => (string?)b.Attribute(Xaml + "Name") == "ScanProgress");
         Assert.Equal("True", (string?)scanner.Attribute("IsIndeterminate"));
         Assert.Null(scanner.Attribute("Value"));
     }
@@ -41,8 +41,8 @@ public sealed class StorageAnalyzerLayoutTests
     public void Polish_uses_opt_in_grid_and_contextual_inline_filter()
     {
         var view = Window();
-        XElement Named(string name) => Assert.Single(view.Descendants().Where(e => (string?)e.Attribute(Xaml + "Name") == name));
-        var style = Assert.Single(view.Descendants(Wpf + "Style").Where(e => (string?)e.Attribute(Xaml + "Key") == "AnalysisGrid"));
+        XElement Named(string name) => Assert.Single(view.Descendants(), e => (string?)e.Attribute(Xaml + "Name") == name);
+        var style = Assert.Single(view.Descendants(Wpf + "Style"), e => (string?)e.Attribute(Xaml + "Key") == "AnalysisGrid");
         Assert.Equal("{StaticResource ViewportFitDataGrid}", (string?)style.Attribute("BasedOn"));
         Assert.Equal(Named("HeaderLayout"), Named("HeaderActions").Parent);
         Assert.Equal(Named("MetricButtons").Parent, Named("OverviewTab").Parent!.Parent);
@@ -53,6 +53,52 @@ public sealed class StorageAnalyzerLayoutTests
         {
             Assert.Equal("{StaticResource AnalysisNumericText}", (string?)Named(name).Attribute("ElementStyle"));
             Assert.Equal("{StaticResource AnalysisNumericHeader}", (string?)Named(name).Attribute("HeaderStyle"));
+        }
+    }
+
+    [Fact]
+    public void Choice_controls_reuse_button_chrome_and_selection_bar_has_one_summary()
+    {
+        var view = Window();
+        XElement Named(string name) => Assert.Single(view.Descendants(), e => (string?)e.Attribute(Xaml + "Name") == name);
+        var choice = Assert.Single(view.Descendants(Wpf + "Style"), e => (string?)e.Attribute(Xaml + "Key") == "AnalysisChoice");
+        Assert.Equal("{StaticResource GhostButton}", (string?)choice.Attribute("BasedOn"));
+        var selected = Assert.Single(view.Descendants(Wpf + "Style"), e => (string?)e.Attribute(Xaml + "Key") == "AnalysisChoiceSelected");
+        Assert.Equal("{StaticResource AnalysisChoice}", (string?)selected.Attribute("BasedOn"));
+        Assert.Contains(selected.Elements(Wpf + "Setter"), e =>
+            (string?)e.Attribute("Property") == "Background" && (string?)e.Attribute("Value") == "{DynamicResource SelectedBrush}");
+        var metric = Named("MetricButtons");
+        Assert.Single(metric.Descendants(Wpf + "UniformGrid"));
+        Assert.All(new[] { "OverviewTab", "MapTab", "BreakdownTab", "LargestTab", "SizeMetric", "CountMetric" }, name =>
+            Assert.Equal("{StaticResource AnalysisChoice}", (string?)Named(name).Attribute("Style")));
+        var footer = Named("SelectionActions");
+        foreach (var name in new[] { "SelectionPrompt", "SelectionSummary", "SelectionName", "SelectionDetails", "SelectionGlyph",
+                     "CopyPathButton", "AnalyzeFolderButton", "OpenButton" })
+            Assert.Contains(Named(name), footer.Descendants());
+        Assert.DoesNotContain(view.Descendants(), e => (string?)e.Attribute(Xaml + "Name") == "MapSelectionText");
+    }
+
+    [Fact]
+    public void Folder_and_file_columns_reuse_Explorer_glyphs_and_reveal_long_paths()
+    {
+        var view = Window();
+        Assert.Contains(view.Descendants(Wpf + "ResourceDictionary"), e =>
+            (string?)e.Attribute("Source") == "../Explorer/FileGlyph.xaml");
+        foreach (var (column, template, member, tooltip) in new[]
+        {
+            ("FolderNameColumn", "AnalysisFolderNameCell", "Name", "FullPath"),
+            ("KeyColumn", "AnalysisFileKeyCell", "Key", "Key")
+        })
+        {
+            var col = Assert.Single(view.Descendants(Wpf + "DataGridTemplateColumn"), e => (string?)e.Attribute(Xaml + "Name") == column);
+            Assert.Equal(member, (string?)col.Attribute("SortMemberPath"));
+            Assert.Equal("{StaticResource " + template + "}", (string?)col.Attribute("CellTemplate"));
+            var cell = Assert.Single(view.Descendants(Wpf + "DataTemplate"), e => (string?)e.Attribute(Xaml + "Key") == template);
+            Assert.Equal("{StaticResource FileGlyph}", (string?)Assert.Single(cell.Descendants(Wpf + "Path")).Attribute("Style"));
+            var tip = Assert.Single(cell.Descendants(Wpf + "ToolTip"));
+            var text = Assert.Single(tip.Descendants(Wpf + "TextBlock"));
+            Assert.Equal("{Binding " + tooltip + "}", (string?)text.Attribute("Text"));
+            Assert.Equal("Wrap", (string?)text.Attribute("TextWrapping"));
         }
     }
 
