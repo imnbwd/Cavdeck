@@ -966,7 +966,7 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_ExportFailed" xml:space="preserve"><value>Could not export the report</value></data>
   <data name="Analysis_TopLevelFolders" xml:space="preserve"><value>Top-level folders</value></data>
   <data name="Analysis_Overview" xml:space="preserve"><value>Overview</value></data>
-  <data name="Analysis_LargestFiles" xml:space="preserve"><value>Largest files (top 100)</value></data>
+  <data name="Analysis_LargestFiles" xml:space="preserve"><value>Largest files</value></data>
   <data name="Analysis_BySize" xml:space="preserve"><value>Size</value></data>
   <data name="Analysis_ByCount" xml:space="preserve"><value>Files</value></data>
   <data name="Analysis_FolderDistribution" xml:space="preserve"><value>Folder distribution</value></data>
@@ -981,13 +981,13 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>Analyze folder</value></data>
   <data name="Analysis_Scanning" xml:space="preserve"><value>Scanning storage</value></data>
   <data name="Analysis_Ready" xml:space="preserve"><value>Start scan to analyze this location and its subfolders. LIST request charges may apply.</value></data>
-  <data name="Analysis_Progress" xml:space="preserve"><value>Scanning… {0:N0} LIST requests · partial results</value></data>
-  <data name="Analysis_Completed" xml:space="preserve"><value>Scan completed · {0:N0} LIST requests · {1:g} · {2:c}</value></data>
-  <data name="Analysis_LimitedContinue" xml:space="preserve"><value>Scan paused at the segment limit. Partial results · {0:N0} LIST requests · {1:g} · {2:c}. Continue to finish.</value></data>
-  <data name="Analysis_Limited" xml:space="preserve"><value>Safety limit reached. Partial results · {0:N0} LIST requests · {1:g} · {2:c}. Analyze a smaller folder.</value></data>
-  <data name="Analysis_Cancelled" xml:space="preserve"><value>Scan cancelled. Partial results · {0:N0} LIST requests · {1:g} · {2:c}</value></data>
+  <data name="Analysis_Progress" xml:space="preserve"><value>Scanning… {0} · partial results</value></data>
+  <data name="Analysis_Completed" xml:space="preserve"><value>Scan completed · {0} · {2} · {1:g}</value></data>
+  <data name="Analysis_LimitedContinue" xml:space="preserve"><value>Scan paused at the segment limit. Partial results · {0} · {2} · {1:g}. Continue to finish.</value></data>
+  <data name="Analysis_Limited" xml:space="preserve"><value>Safety limit reached. Partial results · {0} · {2} · {1:g}. Analyze a smaller folder.</value></data>
+  <data name="Analysis_Cancelled" xml:space="preserve"><value>Scan cancelled. Partial results · {0} · {2} · {1:g}</value></data>
   <data name="Analysis_Failed" xml:space="preserve"><value>Could not complete the scan. Results are partial.</value></data>
-  <data name="Analysis_FailedReport" xml:space="preserve"><value>Scan failed. Partial results · {0:N0} LIST requests · {1:g} · {2:c}</value></data>
+  <data name="Analysis_FailedReport" xml:space="preserve"><value>Scan failed. Partial results · {0} · {2} · {1:g}</value></data>
   <data name="Analysis_LocationChanged" xml:space="preserve"><value>The connection or allowed location has changed. Scan again before navigating.</value></data>
   <data name="Analysis_Unbrowsable" xml:space="preserve"><value>Explorer cannot open this exact key. Use Copy S3 URI instead.</value></data>
   <data name="Analysis_Type_Image" xml:space="preserve"><value>Images</value></data>
@@ -1005,12 +1005,12 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_SizeDistribution" xml:space="preserve"><value>File size distribution</value></data>
   <data name="Analysis_AgeDistribution" xml:space="preserve"><value>Last modified distribution</value></data>
   <data name="Analysis_AgeHint" xml:space="preserve"><value>Age at scan start; unknown or future timestamps are grouped separately.</value></data>
-  <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>Under 1 KiB</value></data>
-  <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KiB – &lt;1 MiB</value></data>
-  <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MiB – &lt;10 MiB</value></data>
-  <data name="Analysis_Size_Under100MiB" xml:space="preserve"><value>10 MiB – &lt;100 MiB</value></data>
-  <data name="Analysis_Size_Under1GiB" xml:space="preserve"><value>100 MiB – &lt;1 GiB</value></data>
-  <data name="Analysis_Size_AtLeast1GiB" xml:space="preserve"><value>1 GiB or more</value></data>
+  <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>Under 1 KB</value></data>
+  <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KB – &lt;1 MB</value></data>
+  <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MB – &lt;10 MB</value></data>
+  <data name="Analysis_Size_Under100MiB" xml:space="preserve"><value>10 MB – &lt;100 MB</value></data>
+  <data name="Analysis_Size_Under1GiB" xml:space="preserve"><value>100 MB – &lt;1 GB</value></data>
+  <data name="Analysis_Size_AtLeast1GiB" xml:space="preserve"><value>1 GB or more</value></data>
   <data name="Analysis_Age_Under7Days" xml:space="preserve"><value>Under 7 days</value></data>
   <data name="Analysis_Age_Under30Days" xml:space="preserve"><value>7 – &lt;30 days</value></data>
   <data name="Analysis_Age_Under90Days" xml:space="preserve"><value>30 – &lt;90 days</value></data>
@@ -1024,6 +1024,16 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_Filter" xml:space="preserve"><value>Filter results by path</value></data>
   <data name="Analysis_FilterHint" xml:space="preserve"><value>Filter scanned folder groups or the stored top 100 files only. Totals and shares still refer to the full observed scope; no new requests.</value></data>
   <data name="Analysis_FilterFolders" xml:space="preserve"><value>Showing {0:N0} of {1:N0} matching groups ({2:N0} total). Shares refer to the scan.</value></data>
-  <data name="Analysis_FilterLargest" xml:space="preserve"><value>Showing {0:N0} of {1:N0} retained largest files; not a full search.</value></data>
+  <data name="Analysis_FilterLargest" xml:space="preserve"><value>Showing {0:N0} of {1:N0} largest files retained from {2:N0} scanned files.</value></data>
   <data name="Analysis_Cached" xml:space="preserve"><value>Cached result; rescan to refresh.</value></data>
+  <data name="Analysis_ListRequest" xml:space="preserve"><value>{0:N0} LIST request</value></data>
+  <data name="Analysis_ListRequests" xml:space="preserve"><value>{0:N0} LIST requests</value></data>
+  <data name="Analysis_DurationSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Analysis_DurationMinutes" xml:space="preserve"><value>{0:N0} min {1:N0} s</value></data>
+  <data name="Analysis_DurationHours" xml:space="preserve"><value>{0:N0} h {1:N0} min</value></data>
+  <data name="Analysis_FilterFoldersPlaceholder" xml:space="preserve"><value>Filter folders by path</value></data>
+  <data name="Analysis_FilterFilesPlaceholder" xml:space="preserve"><value>Filter largest files by path</value></data>
+  <data name="Analysis_MapSizeHint" xml:space="preserve"><value>Tile area represents storage size.</value></data>
+  <data name="Analysis_MapFilesHint" xml:space="preserve"><value>Tile area represents file count.</value></data>
+  <data name="Analysis_SizeUnitHint" xml:space="preserve"><value>1 KB = 1,024 B; MB and GB follow the same convention.</value></data>
 </root>

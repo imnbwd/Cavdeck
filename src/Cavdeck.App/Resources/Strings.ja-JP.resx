@@ -962,7 +962,7 @@
   <data name="Analysis_ExportFailed" xml:space="preserve"><value>レポートをエクスポートできませんでした</value></data>
   <data name="Analysis_TopLevelFolders" xml:space="preserve"><value>直下のフォルダー</value></data>
   <data name="Analysis_Overview" xml:space="preserve"><value>概要</value></data>
-  <data name="Analysis_LargestFiles" xml:space="preserve"><value>最大ファイル (上位 100 件)</value></data>
+  <data name="Analysis_LargestFiles" xml:space="preserve"><value>最大ファイル</value></data>
   <data name="Analysis_BySize" xml:space="preserve"><value>サイズ</value></data>
   <data name="Analysis_ByCount" xml:space="preserve"><value>ファイル数</value></data>
   <data name="Analysis_FolderDistribution" xml:space="preserve"><value>フォルダー別の使用量</value></data>
@@ -977,13 +977,13 @@
   <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>フォルダーを分析</value></data>
   <data name="Analysis_Scanning" xml:space="preserve"><value>ストレージをスキャン中</value></data>
   <data name="Analysis_Ready" xml:space="preserve"><value>スキャンを開始すると、この場所とサブフォルダーを分析します。LIST リクエストに料金がかかる場合があります。</value></data>
-  <data name="Analysis_Progress" xml:space="preserve"><value>スキャン中… LIST リクエスト {0:N0} 件・途中結果</value></data>
-  <data name="Analysis_Completed" xml:space="preserve"><value>スキャン完了・LIST {0:N0} 件・{1:g}・{2:c}</value></data>
-  <data name="Analysis_LimitedContinue" xml:space="preserve"><value>区間の上限で一時停止。途中結果・LIST {0:N0} 件・{1:g}・{2:c}。続行して完了できます。</value></data>
-  <data name="Analysis_Limited" xml:space="preserve"><value>安全上限に達しました。途中結果・LIST {0:N0} 件・{1:g}・{2:c}。小さなフォルダーを分析してください。</value></data>
-  <data name="Analysis_Cancelled" xml:space="preserve"><value>スキャン中止。途中結果・LIST {0:N0} 件・{1:g}・{2:c}</value></data>
+  <data name="Analysis_Progress" xml:space="preserve"><value>スキャン中… {0}・途中結果</value></data>
+  <data name="Analysis_Completed" xml:space="preserve"><value>スキャン完了・{0}・{2}・{1:g}</value></data>
+  <data name="Analysis_LimitedContinue" xml:space="preserve"><value>区間の上限で一時停止。途中結果・{0}・{2}・{1:g}。続行して完了できます。</value></data>
+  <data name="Analysis_Limited" xml:space="preserve"><value>安全上限に達しました。途中結果・{0}・{2}・{1:g}。小さなフォルダーを分析してください。</value></data>
+  <data name="Analysis_Cancelled" xml:space="preserve"><value>スキャン中止。途中結果・{0}・{2}・{1:g}</value></data>
   <data name="Analysis_Failed" xml:space="preserve"><value>スキャンを完了できませんでした。途中結果です。</value></data>
-  <data name="Analysis_FailedReport" xml:space="preserve"><value>スキャン失敗。途中結果・LIST {0:N0} 件・{1:g}・{2:c}</value></data>
+  <data name="Analysis_FailedReport" xml:space="preserve"><value>スキャン失敗。途中結果・{0}・{2}・{1:g}</value></data>
   <data name="Analysis_LocationChanged" xml:space="preserve"><value>接続または許可範囲が変更されました。再スキャンしてから移動してください。</value></data>
   <data name="Analysis_Unbrowsable" xml:space="preserve"><value>エクスプローラーでこのキーを正確に開けません。S3 URI をコピーしてください。</value></data>
   <data name="Analysis_Type_Image" xml:space="preserve"><value>画像</value></data>
@@ -1001,12 +1001,12 @@
   <data name="Analysis_SizeDistribution" xml:space="preserve"><value>ファイルサイズの分布</value></data>
   <data name="Analysis_AgeDistribution" xml:space="preserve"><value>最終更新からの期間</value></data>
   <data name="Analysis_AgeHint" xml:space="preserve"><value>スキャン開始時点の経過期間。不明または未来の日時は別に集計します。</value></data>
-  <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>1 KiB 未満</value></data>
-  <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KiB – 1 MiB 未満</value></data>
-  <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MiB – 10 MiB 未満</value></data>
-  <data name="Analysis_Size_Under100MiB" xml:space="preserve"><value>10 MiB – 100 MiB 未満</value></data>
-  <data name="Analysis_Size_Under1GiB" xml:space="preserve"><value>100 MiB – 1 GiB 未満</value></data>
-  <data name="Analysis_Size_AtLeast1GiB" xml:space="preserve"><value>1 GiB 以上</value></data>
+  <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>1 KB 未満</value></data>
+  <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KB – 1 MB 未満</value></data>
+  <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MB – 10 MB 未満</value></data>
+  <data name="Analysis_Size_Under100MiB" xml:space="preserve"><value>10 MB – 100 MB 未満</value></data>
+  <data name="Analysis_Size_Under1GiB" xml:space="preserve"><value>100 MB – 1 GB 未満</value></data>
+  <data name="Analysis_Size_AtLeast1GiB" xml:space="preserve"><value>1 GB 以上</value></data>
   <data name="Analysis_Age_Under7Days" xml:space="preserve"><value>7 日未満</value></data>
   <data name="Analysis_Age_Under30Days" xml:space="preserve"><value>7 日 – 30 日未満</value></data>
   <data name="Analysis_Age_Under90Days" xml:space="preserve"><value>30 日 – 90 日未満</value></data>
@@ -1020,6 +1020,16 @@
   <data name="Analysis_Filter" xml:space="preserve"><value>パスで結果を絞り込む</value></data>
   <data name="Analysis_FilterHint" xml:space="preserve"><value>スキャン済みのフォルダーグループまたは保持された上位100ファイルのみ。合計と割合はスキャン範囲全体を示し、新しいリクエストは行いません。</value></data>
   <data name="Analysis_FilterFolders" xml:space="preserve"><value>一致した {1:N0} グループ中 {0:N0} 件（全 {2:N0} 件）。割合はスキャン結果全体に対する値です。</value></data>
-  <data name="Analysis_FilterLargest" xml:space="preserve"><value>保持された最大ファイル {1:N0} 件中 {0:N0} 件。全体検索ではありません。</value></data>
+  <data name="Analysis_FilterLargest" xml:space="preserve"><value>スキャンした {2:N0} 件のうち、保持した上位 {1:N0} 件から {0:N0} 件を表示。</value></data>
   <data name="Analysis_Cached" xml:space="preserve"><value>キャッシュ結果。再スキャンで更新できます。</value></data>
+  <data name="Analysis_ListRequest" xml:space="preserve"><value>LIST リクエスト {0:N0} 件</value></data>
+  <data name="Analysis_ListRequests" xml:space="preserve"><value>LIST リクエスト {0:N0} 件</value></data>
+  <data name="Analysis_DurationSeconds" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="Analysis_DurationMinutes" xml:space="preserve"><value>{0:N0} 分 {1:N0} 秒</value></data>
+  <data name="Analysis_DurationHours" xml:space="preserve"><value>{0:N0} 時間 {1:N0} 分</value></data>
+  <data name="Analysis_FilterFoldersPlaceholder" xml:space="preserve"><value>パスでフォルダーを絞り込む</value></data>
+  <data name="Analysis_FilterFilesPlaceholder" xml:space="preserve"><value>パスで最大ファイルを絞り込む</value></data>
+  <data name="Analysis_MapSizeHint" xml:space="preserve"><value>面積はストレージ容量を表します。</value></data>
+  <data name="Analysis_MapFilesHint" xml:space="preserve"><value>面積はファイル数を表します。</value></data>
+  <data name="Analysis_SizeUnitHint" xml:space="preserve"><value>1 KB = 1,024 B。MB と GB も同じ換算方式です。</value></data>
 </root>

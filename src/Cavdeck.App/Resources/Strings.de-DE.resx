@@ -962,7 +962,7 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_ExportFailed" xml:space="preserve"><value>Bericht konnte nicht exportiert werden</value></data>
   <data name="Analysis_TopLevelFolders" xml:space="preserve"><value>Ordner der obersten Ebene</value></data>
   <data name="Analysis_Overview" xml:space="preserve"><value>Übersicht</value></data>
-  <data name="Analysis_LargestFiles" xml:space="preserve"><value>Größte Dateien (Top 100)</value></data>
+  <data name="Analysis_LargestFiles" xml:space="preserve"><value>Größte Dateien</value></data>
   <data name="Analysis_BySize" xml:space="preserve"><value>Größe</value></data>
   <data name="Analysis_ByCount" xml:space="preserve"><value>Dateien</value></data>
   <data name="Analysis_FolderDistribution" xml:space="preserve"><value>Ordnerverteilung</value></data>
@@ -977,13 +977,13 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>Ordner analysieren</value></data>
   <data name="Analysis_Scanning" xml:space="preserve"><value>Speicher wird gescannt</value></data>
   <data name="Analysis_Ready" xml:space="preserve"><value>Starten Sie den Scan für diesen Speicherort und seine Unterordner. LIST-Anfragen können Kosten verursachen.</value></data>
-  <data name="Analysis_Progress" xml:space="preserve"><value>Scan läuft… {0:N0} LIST-Anfragen · Teilergebnisse</value></data>
-  <data name="Analysis_Completed" xml:space="preserve"><value>Scan abgeschlossen · {0:N0} LIST-Anfragen · {1:g} · {2:c}</value></data>
-  <data name="Analysis_LimitedContinue" xml:space="preserve"><value>Abschnittslimit erreicht. Teilergebnisse · {0:N0} LIST-Anfragen · {1:g} · {2:c}. Scan fortsetzen.</value></data>
-  <data name="Analysis_Limited" xml:space="preserve"><value>Sicherheitslimit erreicht. Teilergebnisse · {0:N0} LIST-Anfragen · {1:g} · {2:c}. Kleineren Ordner analysieren.</value></data>
-  <data name="Analysis_Cancelled" xml:space="preserve"><value>Scan abgebrochen. Teilergebnisse · {0:N0} LIST-Anfragen · {1:g} · {2:c}</value></data>
+  <data name="Analysis_Progress" xml:space="preserve"><value>Scan läuft… {0} · Teilergebnisse</value></data>
+  <data name="Analysis_Completed" xml:space="preserve"><value>Scan abgeschlossen · {0} · {2} · {1:g}</value></data>
+  <data name="Analysis_LimitedContinue" xml:space="preserve"><value>Abschnittslimit erreicht. Teilergebnisse · {0} · {2} · {1:g}. Scan fortsetzen.</value></data>
+  <data name="Analysis_Limited" xml:space="preserve"><value>Sicherheitslimit erreicht. Teilergebnisse · {0} · {2} · {1:g}. Kleineren Ordner analysieren.</value></data>
+  <data name="Analysis_Cancelled" xml:space="preserve"><value>Scan abgebrochen. Teilergebnisse · {0} · {2} · {1:g}</value></data>
   <data name="Analysis_Failed" xml:space="preserve"><value>Scan konnte nicht abgeschlossen werden. Teilergebnisse.</value></data>
-  <data name="Analysis_FailedReport" xml:space="preserve"><value>Scan fehlgeschlagen. Teilergebnisse · {0:N0} LIST-Anfragen · {1:g} · {2:c}</value></data>
+  <data name="Analysis_FailedReport" xml:space="preserve"><value>Scan fehlgeschlagen. Teilergebnisse · {0} · {2} · {1:g}</value></data>
   <data name="Analysis_LocationChanged" xml:space="preserve"><value>Verbindung oder erlaubter Bereich geändert. Vor dem Navigieren erneut scannen.</value></data>
   <data name="Analysis_Unbrowsable" xml:space="preserve"><value>Explorer kann diesen Schlüssel nicht exakt öffnen. Kopieren Sie stattdessen die S3-URI.</value></data>
   <data name="Analysis_Type_Image" xml:space="preserve"><value>Bilder</value></data>
@@ -1001,12 +1001,12 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_SizeDistribution" xml:space="preserve"><value>Dateigrößenverteilung</value></data>
   <data name="Analysis_AgeDistribution" xml:space="preserve"><value>Verteilung nach letzter Änderung</value></data>
   <data name="Analysis_AgeHint" xml:space="preserve"><value>Alter bei Scanbeginn; unbekannte oder zukünftige Zeitstempel werden separat erfasst.</value></data>
-  <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>Unter 1 KiB</value></data>
-  <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KiB – &lt;1 MiB</value></data>
-  <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MiB – &lt;10 MiB</value></data>
-  <data name="Analysis_Size_Under100MiB" xml:space="preserve"><value>10 MiB – &lt;100 MiB</value></data>
-  <data name="Analysis_Size_Under1GiB" xml:space="preserve"><value>100 MiB – &lt;1 GiB</value></data>
-  <data name="Analysis_Size_AtLeast1GiB" xml:space="preserve"><value>Ab 1 GiB</value></data>
+  <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>Unter 1 KB</value></data>
+  <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KB – &lt;1 MB</value></data>
+  <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MB – &lt;10 MB</value></data>
+  <data name="Analysis_Size_Under100MiB" xml:space="preserve"><value>10 MB – &lt;100 MB</value></data>
+  <data name="Analysis_Size_Under1GiB" xml:space="preserve"><value>100 MB – &lt;1 GB</value></data>
+  <data name="Analysis_Size_AtLeast1GiB" xml:space="preserve"><value>Ab 1 GB</value></data>
   <data name="Analysis_Age_Under7Days" xml:space="preserve"><value>Unter 7 Tagen</value></data>
   <data name="Analysis_Age_Under30Days" xml:space="preserve"><value>7 – &lt;30 Tage</value></data>
   <data name="Analysis_Age_Under90Days" xml:space="preserve"><value>30 – &lt;90 Tage</value></data>
@@ -1020,6 +1020,16 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_Filter" xml:space="preserve"><value>Ergebnisse nach Pfad filtern</value></data>
   <data name="Analysis_FilterHint" xml:space="preserve"><value>Filtert nur erfasste Ordnergruppen oder die gespeicherten 100 größten Dateien. Summen und Anteile beziehen sich auf den Scanbereich; keine neuen Anfragen.</value></data>
   <data name="Analysis_FilterFolders" xml:space="preserve"><value>{0:N0} von {1:N0} passenden Gruppen ({2:N0} insgesamt). Anteile beziehen sich auf den Scan.</value></data>
-  <data name="Analysis_FilterLargest" xml:space="preserve"><value>{0:N0} von {1:N0} gespeicherten größten Dateien; keine vollständige Suche.</value></data>
+  <data name="Analysis_FilterLargest" xml:space="preserve"><value>{0:N0} von {1:N0} gespeicherten größten Dateien aus {2:N0} gescannten Dateien.</value></data>
   <data name="Analysis_Cached" xml:space="preserve"><value>Zwischengespeichertes Ergebnis; erneut scannen zum Aktualisieren.</value></data>
+  <data name="Analysis_ListRequest" xml:space="preserve"><value>{0:N0} LIST-Anfrage</value></data>
+  <data name="Analysis_ListRequests" xml:space="preserve"><value>{0:N0} LIST-Anfragen</value></data>
+  <data name="Analysis_DurationSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Analysis_DurationMinutes" xml:space="preserve"><value>{0:N0} min {1:N0} s</value></data>
+  <data name="Analysis_DurationHours" xml:space="preserve"><value>{0:N0} h {1:N0} min</value></data>
+  <data name="Analysis_FilterFoldersPlaceholder" xml:space="preserve"><value>Ordner nach Pfad filtern</value></data>
+  <data name="Analysis_FilterFilesPlaceholder" xml:space="preserve"><value>Größte Dateien nach Pfad filtern</value></data>
+  <data name="Analysis_MapSizeHint" xml:space="preserve"><value>Die Fläche zeigt die Speichergröße.</value></data>
+  <data name="Analysis_MapFilesHint" xml:space="preserve"><value>Die Fläche zeigt die Dateianzahl.</value></data>
+  <data name="Analysis_SizeUnitHint" xml:space="preserve"><value>1 KB = 1.024 B; für MB und GB gilt dieselbe Umrechnung.</value></data>
 </root>
