@@ -971,7 +971,7 @@
   <data name="Analysis_ByCount" xml:space="preserve"><value>文件数</value></data>
   <data name="Analysis_FolderDistribution" xml:space="preserve"><value>目录空间分布</value></data>
   <data name="Analysis_TypeDistribution" xml:space="preserve"><value>文件类型分布</value></data>
-  <data name="Analysis_TypeHint" xml:space="preserve"><value>文件类型根据文件名推断，不读取内容。</value></data>
+  <data name="Analysis_TypeHint" xml:space="preserve"><value>根据文件名推断类型，不读取内容。</value></data>
   <data name="Analysis_Share" xml:space="preserve"><value>占比</value></data>
   <data name="Analysis_ObjectKey" xml:space="preserve"><value>对象键</value></data>
   <data name="Analysis_Modified" xml:space="preserve"><value>最后修改时间</value></data>
@@ -1004,7 +1004,7 @@
   <data name="Analysis_Range" xml:space="preserve"><value>区间</value></data>
   <data name="Analysis_SizeDistribution" xml:space="preserve"><value>文件大小分布</value></data>
   <data name="Analysis_AgeDistribution" xml:space="preserve"><value>最后修改时间分布</value></data>
-  <data name="Analysis_AgeHint" xml:space="preserve"><value>以扫描开始时间计算；未知或未来的时间戳单独统计。</value></data>
+  <data name="Analysis_AgeHint" xml:space="preserve"><value>按扫描开始时间计算；未知或未来日期单独统计。</value></data>
   <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>小于 1 KB</value></data>
   <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KB – &lt;1 MB</value></data>
   <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MB – &lt;10 MB</value></data>
@@ -1017,14 +1017,14 @@
   <data name="Analysis_Age_Under365Days" xml:space="preserve"><value>90 – &lt;365 天</value></data>
   <data name="Analysis_Age_AtLeast365Days" xml:space="preserve"><value>365 天及以上</value></data>
   <data name="Analysis_Age_Unknown" xml:space="preserve"><value>未知 / 未来</value></data>
-  <data name="Analysis_MapHint" xml:space="preserve"><value>矩形面积表示容量或文件数量。展示前 24 个分组，其余非零分组合并显示；零值保留在概览中。</value></data>
+  <data name="Analysis_MapHint" xml:space="preserve"><value>面积表示所选指标。前 24 个分组之外的非零分组合并；零值见概览。</value></data>
   <data name="Analysis_MapEmpty" xml:space="preserve"><value>没有可显示的非零数据。</value></data>
   <data name="Analysis_MapOther" xml:space="preserve"><value>其他分组（{0:N0}）</value></data>
-  <data name="Analysis_MapSelect" xml:space="preserve"><value>选择矩形以定位或进一步分析文件夹。</value></data>
+  <data name="Analysis_MapSelect" xml:space="preserve"><value>选择矩形以查看可用操作。</value></data>
   <data name="Analysis_Filter" xml:space="preserve"><value>按路径筛选结果</value></data>
-  <data name="Analysis_FilterHint" xml:space="preserve"><value>仅筛选已扫描的文件夹分组或保存的前 100 大文件。总量与占比仍以已扫描范围为准，不发起新请求。</value></data>
+  <data name="Analysis_FilterHint" xml:space="preserve"><value>仅筛选已扫描分组或保留的前 100 大文件。总量和占比以扫描为准，不发起新请求。</value></data>
   <data name="Analysis_FilterFolders" xml:space="preserve"><value>显示 {0:N0}/{1:N0} 个匹配分组（共 {2:N0} 个）；占比以扫描结果为准。</value></data>
-  <data name="Analysis_FilterLargest" xml:space="preserve"><value>已保留 {2:N0} 个扫描文件中最大的 {1:N0} 个，当前显示 {0:N0} 个。</value></data>
+  <data name="Analysis_FilterLargest" xml:space="preserve"><value>显示 {0:N0} 个（前 {1:N0} 大文件）· 已扫描 {2:N0} 个文件。</value></data>
   <data name="Analysis_Cached" xml:space="preserve"><value>缓存结果；重新扫描可刷新。</value></data>
   <data name="Analysis_ListRequest" xml:space="preserve"><value>{0:N0} 次 LIST 请求</value></data>
   <data name="Analysis_ListRequests" xml:space="preserve"><value>{0:N0} 次 LIST 请求</value></data>
@@ -1036,4 +1036,9 @@
   <data name="Analysis_MapSizeHint" xml:space="preserve"><value>矩形面积表示存储容量。</value></data>
   <data name="Analysis_MapFilesHint" xml:space="preserve"><value>矩形面积表示文件数量。</value></data>
   <data name="Analysis_SizeUnitHint" xml:space="preserve"><value>1 KB = 1,024 B；MB 和 GB 同样按此规则换算。</value></data>
+  <data name="Analysis_Metric" xml:space="preserve"><value>分布指标</value></data>
+  <data name="Analysis_Selected" xml:space="preserve"><value>已选中</value></data>
+  <data name="Analysis_SelectFolder" xml:space="preserve"><value>选择文件夹以查看可用操作。</value></data>
+  <data name="Analysis_SelectFile" xml:space="preserve"><value>选择文件以查看可用操作。</value></data>
+  <data name="Analysis_ScopeHint" xml:space="preserve"><value>仅统计当前对象，不含历史版本或未完成的上传。请求可能产生费用。</value></data>
 </root>

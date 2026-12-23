@@ -58,6 +58,11 @@
   <SolidColorBrush x:Key="FileCSharpBrush" Color="#684298"/>
   <SolidColorBrush x:Key="FileJavaScriptBrush" Color="#846000"/>
 
+  <!-- Storage Analyzer: distinguish groups without changing the area-based encoding. -->
+  <SolidColorBrush x:Key="AnalysisMapBlue1Brush" Color="#D7E7F9"/>
+  <SolidColorBrush x:Key="AnalysisMapBlue2Brush" Color="#E4EFFA"/>
+  <SolidColorBrush x:Key="AnalysisMapBlue3Brush" Color="#EDF4FD"/>
+
   <SolidColorBrush x:Key="ScrollThumbBrush" Color="#6E7C8C"/>
   <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#556575"/>
 </ResourceDictionary>

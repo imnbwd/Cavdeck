@@ -18,30 +18,32 @@ public sealed class ViewportFitDataGridTests
     public void Opt_in_preserves_legacy_implicit_row_and_grid_styles()
     {
         var root = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "CavdeckDataGrid.xaml"));
-        var implicitRow = Assert.Single(root.Descendants(Wpf + "Style").Where(e =>
-            (string?)e.Attribute("TargetType") == "DataGridRow" && e.Attribute(Xaml + "Key") is null));
+        var implicitRow = Assert.Single(root.Descendants(Wpf + "Style"), e =>
+            (string?)e.Attribute("TargetType") == "DataGridRow" && e.Attribute(Xaml + "Key") is null);
         Assert.Contains(implicitRow.Elements(Wpf + "Setter"), e =>
             (string?)e.Attribute("Property") == "BorderThickness" && (string?)e.Attribute("Value") == "3,0,0,0");
-        var fitGrid = Assert.Single(root.Descendants(Wpf + "Style").Where(e =>
-            (string?)e.Attribute(Xaml + "Key") == "ViewportFitDataGrid"));
+        var fitGrid = Assert.Single(root.Descendants(Wpf + "Style"), e =>
+            (string?)e.Attribute(Xaml + "Key") == "ViewportFitDataGrid");
         Assert.Equal("{StaticResource {x:Type DataGrid}}", (string?)fitGrid.Attribute("BasedOn"));
         Assert.Contains(fitGrid.Elements(Wpf + "Setter"), e =>
             (string?)e.Attribute("Property") == "ScrollViewer.HorizontalScrollBarVisibility" &&
             (string?)e.Attribute("Value") == "Auto");
-        var implicitGrid = Assert.Single(root.Descendants(Wpf + "Style").Where(e =>
-            (string?)e.Attribute("TargetType") == "DataGrid" && e.Attribute(Xaml + "Key") is null));
+        var implicitGrid = Assert.Single(root.Descendants(Wpf + "Style"), e =>
+            (string?)e.Attribute("TargetType") == "DataGrid" && e.Attribute(Xaml + "Key") is null);
         Assert.DoesNotContain(implicitGrid.Elements(Wpf + "Setter"), e => (string?)e.Attribute("Property") == "RowStyle");
     }
 
     [Theory]
-    [InlineData(3)]
-    [InlineData(100)]
-    public void Star_columns_fit_and_genuine_overflow_can_still_scroll(int rowCount)
+    [InlineData(3, "Light", 640)]
+    [InlineData(100, "Light", 640)]
+    [InlineData(3, "Dark", 400)]
+    [InlineData(100, "Dark", 400)]
+    public void Star_columns_fit_and_genuine_overflow_can_still_scroll(int rowCount, string theme, double width)
     {
         RunSta(() =>
         {
             var host = new Grid { UseLayoutRounding = true };
-            foreach (var path in new[] { "Themes/Colors.Light.xaml", "Themes/Tokens.xaml", "Styles/ScrollBars.xaml", "Styles/DataGrid.xaml" })
+            foreach (var path in new[] { $"Themes/Colors.{theme}.xaml", "Themes/Tokens.xaml", "Styles/ScrollBars.xaml", "Styles/DataGrid.xaml" })
                 host.Resources.MergedDictionaries.Add(new ResourceDictionary
                     { Source = new Uri("/Cavdeck;component/" + path, UriKind.Relative) });
             var grid = new DataGrid { Style = (Style)host.Resources["ViewportFitDataGrid"],
@@ -53,7 +55,7 @@ public sealed class ViewportFitDataGridTests
             var value = new DataGridTextColumn { Header = "Size", Binding = new Binding("."), Width = 100 };
             grid.Columns.Add(value);
             host.Children.Add(grid);
-            var window = new Window { Width = 640, Height = 280, Content = host,
+            var window = new Window { Width = width, Height = 280, Content = host,
                 ShowActivated = false, ShowInTaskbar = false, WindowStyle = WindowStyle.None };
             try
             {

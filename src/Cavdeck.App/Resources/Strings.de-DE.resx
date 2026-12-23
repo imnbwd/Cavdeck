@@ -967,7 +967,7 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_ByCount" xml:space="preserve"><value>Dateien</value></data>
   <data name="Analysis_FolderDistribution" xml:space="preserve"><value>Ordnerverteilung</value></data>
   <data name="Analysis_TypeDistribution" xml:space="preserve"><value>Dateitypverteilung</value></data>
-  <data name="Analysis_TypeHint" xml:space="preserve"><value>Dateitypen werden aus Dateinamen abgeleitet, nicht aus Inhalten.</value></data>
+  <data name="Analysis_TypeHint" xml:space="preserve"><value>Aus Dateinamen abgeleitet, nicht aus Inhalten.</value></data>
   <data name="Analysis_Share" xml:space="preserve"><value>Anteil</value></data>
   <data name="Analysis_ObjectKey" xml:space="preserve"><value>Objektschlüssel</value></data>
   <data name="Analysis_Modified" xml:space="preserve"><value>Zuletzt geändert</value></data>
@@ -1000,7 +1000,7 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_Range" xml:space="preserve"><value>Bereich</value></data>
   <data name="Analysis_SizeDistribution" xml:space="preserve"><value>Dateigrößenverteilung</value></data>
   <data name="Analysis_AgeDistribution" xml:space="preserve"><value>Verteilung nach letzter Änderung</value></data>
-  <data name="Analysis_AgeHint" xml:space="preserve"><value>Alter bei Scanbeginn; unbekannte oder zukünftige Zeitstempel werden separat erfasst.</value></data>
+  <data name="Analysis_AgeHint" xml:space="preserve"><value>Alter bei Scanbeginn; unbekannte oder zukünftige Daten separat.</value></data>
   <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>Unter 1 KB</value></data>
   <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KB – &lt;1 MB</value></data>
   <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MB – &lt;10 MB</value></data>
@@ -1013,14 +1013,14 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_Age_Under365Days" xml:space="preserve"><value>90 – &lt;365 Tage</value></data>
   <data name="Analysis_Age_AtLeast365Days" xml:space="preserve"><value>Ab 365 Tagen</value></data>
   <data name="Analysis_Age_Unknown" xml:space="preserve"><value>Unbekannt / zukünftig</value></data>
-  <data name="Analysis_MapHint" xml:space="preserve"><value>Die Fläche zeigt Größe oder Dateianzahl. Bis zu 24 führende Gruppen; übrige positive Werte werden zusammengefasst. Nullwerte bleiben in der Übersicht.</value></data>
+  <data name="Analysis_MapHint" xml:space="preserve"><value>Fläche zeigt das gewählte Maß. Weitere positive Gruppen werden nach den ersten 24 zusammengefasst; Nullwerte stehen in der Übersicht.</value></data>
   <data name="Analysis_MapEmpty" xml:space="preserve"><value>Keine positiven Werte zur Anzeige.</value></data>
   <data name="Analysis_MapOther" xml:space="preserve"><value>Weitere Gruppen ({0:N0})</value></data>
-  <data name="Analysis_MapSelect" xml:space="preserve"><value>Kachel auswählen, um den Ordner zu öffnen oder zu analysieren.</value></data>
+  <data name="Analysis_MapSelect" xml:space="preserve"><value>Kachel auswählen, um Aktionen anzuzeigen.</value></data>
   <data name="Analysis_Filter" xml:space="preserve"><value>Ergebnisse nach Pfad filtern</value></data>
-  <data name="Analysis_FilterHint" xml:space="preserve"><value>Filtert nur erfasste Ordnergruppen oder die gespeicherten 100 größten Dateien. Summen und Anteile beziehen sich auf den Scanbereich; keine neuen Anfragen.</value></data>
+  <data name="Analysis_FilterHint" xml:space="preserve"><value>Filtert erfasste Gruppen oder die 100 größten gespeicherten Dateien. Summen und Anteile bleiben scanbezogen; keine neuen Anfragen.</value></data>
   <data name="Analysis_FilterFolders" xml:space="preserve"><value>{0:N0} von {1:N0} passenden Gruppen ({2:N0} insgesamt). Anteile beziehen sich auf den Scan.</value></data>
-  <data name="Analysis_FilterLargest" xml:space="preserve"><value>{0:N0} von {1:N0} gespeicherten größten Dateien aus {2:N0} gescannten Dateien.</value></data>
+  <data name="Analysis_FilterLargest" xml:space="preserve"><value>{0:N0} von Top {1:N0} · {2:N0} Dateien gescannt.</value></data>
   <data name="Analysis_Cached" xml:space="preserve"><value>Zwischengespeichertes Ergebnis; erneut scannen zum Aktualisieren.</value></data>
   <data name="Analysis_ListRequest" xml:space="preserve"><value>{0:N0} LIST-Anfrage</value></data>
   <data name="Analysis_ListRequests" xml:space="preserve"><value>{0:N0} LIST-Anfragen</value></data>
@@ -1032,4 +1032,9 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_MapSizeHint" xml:space="preserve"><value>Die Fläche zeigt die Speichergröße.</value></data>
   <data name="Analysis_MapFilesHint" xml:space="preserve"><value>Die Fläche zeigt die Dateianzahl.</value></data>
   <data name="Analysis_SizeUnitHint" xml:space="preserve"><value>1 KB = 1.024 B; für MB und GB gilt dieselbe Umrechnung.</value></data>
+  <data name="Analysis_Metric" xml:space="preserve"><value>Verteilungsmaß</value></data>
+  <data name="Analysis_Selected" xml:space="preserve"><value>Ausgewählt</value></data>
+  <data name="Analysis_SelectFolder" xml:space="preserve"><value>Ordner auswählen, um Aktionen anzuzeigen.</value></data>
+  <data name="Analysis_SelectFile" xml:space="preserve"><value>Datei auswählen, um Aktionen anzuzeigen.</value></data>
+  <data name="Analysis_ScopeHint" xml:space="preserve"><value>Nur aktuelle Objekte, ohne frühere Versionen oder unvollständige Uploads. Anfragen können Kosten verursachen.</value></data>
 </root>

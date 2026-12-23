@@ -971,7 +971,7 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_ByCount" xml:space="preserve"><value>Files</value></data>
   <data name="Analysis_FolderDistribution" xml:space="preserve"><value>Folder distribution</value></data>
   <data name="Analysis_TypeDistribution" xml:space="preserve"><value>File type distribution</value></data>
-  <data name="Analysis_TypeHint" xml:space="preserve"><value>Types inferred from file names, not content.</value></data>
+  <data name="Analysis_TypeHint" xml:space="preserve"><value>Based on file names, not content.</value></data>
   <data name="Analysis_Share" xml:space="preserve"><value>Share</value></data>
   <data name="Analysis_ObjectKey" xml:space="preserve"><value>Object key</value></data>
   <data name="Analysis_Modified" xml:space="preserve"><value>Last modified</value></data>
@@ -1004,7 +1004,7 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_Range" xml:space="preserve"><value>Range</value></data>
   <data name="Analysis_SizeDistribution" xml:space="preserve"><value>File size distribution</value></data>
   <data name="Analysis_AgeDistribution" xml:space="preserve"><value>Last modified distribution</value></data>
-  <data name="Analysis_AgeHint" xml:space="preserve"><value>Age at scan start; unknown or future timestamps are grouped separately.</value></data>
+  <data name="Analysis_AgeHint" xml:space="preserve"><value>Age at scan start; unknown or future dates are grouped separately.</value></data>
   <data name="Analysis_Size_Under1KiB" xml:space="preserve"><value>Under 1 KB</value></data>
   <data name="Analysis_Size_Under1MiB" xml:space="preserve"><value>1 KB – &lt;1 MB</value></data>
   <data name="Analysis_Size_Under10MiB" xml:space="preserve"><value>1 MB – &lt;10 MB</value></data>
@@ -1017,14 +1017,14 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_Age_Under365Days" xml:space="preserve"><value>90 – &lt;365 days</value></data>
   <data name="Analysis_Age_AtLeast365Days" xml:space="preserve"><value>365 days or more</value></data>
   <data name="Analysis_Age_Unknown" xml:space="preserve"><value>Unknown / future</value></data>
-  <data name="Analysis_MapHint" xml:space="preserve"><value>Tile area represents size or file count. Up to 24 leading groups; remaining positive groups are combined. Zero values stay in Overview.</value></data>
+  <data name="Analysis_MapHint" xml:space="preserve"><value>Area reflects the selected metric. Other positive groups are combined after the top 24; zero values are in Overview.</value></data>
   <data name="Analysis_MapEmpty" xml:space="preserve"><value>No non-zero values to display.</value></data>
   <data name="Analysis_MapOther" xml:space="preserve"><value>Other groups ({0:N0})</value></data>
-  <data name="Analysis_MapSelect" xml:space="preserve"><value>Select a tile to locate or analyze its folder.</value></data>
+  <data name="Analysis_MapSelect" xml:space="preserve"><value>Select a tile to view actions.</value></data>
   <data name="Analysis_Filter" xml:space="preserve"><value>Filter results by path</value></data>
-  <data name="Analysis_FilterHint" xml:space="preserve"><value>Filter scanned folder groups or the stored top 100 files only. Totals and shares still refer to the full observed scope; no new requests.</value></data>
+  <data name="Analysis_FilterHint" xml:space="preserve"><value>Filters scanned groups or the retained top 100 files. Totals and shares remain scan-wide; no new requests.</value></data>
   <data name="Analysis_FilterFolders" xml:space="preserve"><value>Showing {0:N0} of {1:N0} matching groups ({2:N0} total). Shares refer to the scan.</value></data>
-  <data name="Analysis_FilterLargest" xml:space="preserve"><value>Showing {0:N0} of {1:N0} largest files retained from {2:N0} scanned files.</value></data>
+  <data name="Analysis_FilterLargest" xml:space="preserve"><value>Showing {0:N0} of top {1:N0} · {2:N0} files scanned.</value></data>
   <data name="Analysis_Cached" xml:space="preserve"><value>Cached result; rescan to refresh.</value></data>
   <data name="Analysis_ListRequest" xml:space="preserve"><value>{0:N0} LIST request</value></data>
   <data name="Analysis_ListRequests" xml:space="preserve"><value>{0:N0} LIST requests</value></data>
@@ -1036,4 +1036,9 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_MapSizeHint" xml:space="preserve"><value>Tile area represents storage size.</value></data>
   <data name="Analysis_MapFilesHint" xml:space="preserve"><value>Tile area represents file count.</value></data>
   <data name="Analysis_SizeUnitHint" xml:space="preserve"><value>1 KB = 1,024 B; MB and GB follow the same convention.</value></data>
+  <data name="Analysis_Metric" xml:space="preserve"><value>Distribution metric</value></data>
+  <data name="Analysis_Selected" xml:space="preserve"><value>Selected</value></data>
+  <data name="Analysis_SelectFolder" xml:space="preserve"><value>Select a folder to view actions.</value></data>
+  <data name="Analysis_SelectFile" xml:space="preserve"><value>Select a file to view actions.</value></data>
+  <data name="Analysis_ScopeHint" xml:space="preserve"><value>Current objects only; no historical versions or unfinished uploads. Requests may incur charges.</value></data>
 </root>
