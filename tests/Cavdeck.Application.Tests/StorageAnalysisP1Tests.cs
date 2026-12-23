@@ -80,6 +80,25 @@ public sealed class StorageAnalysisP1Tests
     }
 
     [Fact]
+    public void Invalidating_connection_removes_all_its_cached_scopes_but_not_other_connections()
+    {
+        var cache = new StorageAnalysisCache();
+        var connection = Connection();
+        var other = Connection();
+        var now = DateTimeOffset.UnixEpoch.AddYears(55);
+        cache.Store(connection, Report("photos/", now), now);
+        cache.Store(connection, Report("videos/", now) with { Bucket = "other" }, now);
+        var otherReport = Report("photos/", now);
+        cache.Store(other, otherReport, now);
+
+        cache.RemoveConnection(connection.Id);
+
+        Assert.Null(cache.Find(connection, "assets", "photos/", now));
+        Assert.Null(cache.Find(connection, "other", "videos/", now));
+        Assert.Same(otherReport, cache.Find(other, "assets", "photos/", now));
+    }
+
+    [Fact]
     public void Cache_evicts_older_scopes_instead_of_growing_without_bound()
     {
         var cache = new StorageAnalysisCache();

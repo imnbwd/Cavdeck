@@ -36,6 +36,9 @@ public sealed class StorageAnalysisCache
     public void Remove(StorageConnection connection, string bucket, string prefix) =>
         _entries.RemoveAll(e => Matches(e, connection, bucket, prefix));
 
+    public void RemoveConnection(Guid connectionId) =>
+        _entries.RemoveAll(e => e.Connection.Id == connectionId);
+
     private void Prune(StorageConnection connection, DateTimeOffset now) =>
         _entries.RemoveAll(e => !IsFresh(e.Result, now) ||
             (e.Connection.Id == connection.Id && new ConnectionChange(e.Connection, connection).RequiresReconnect));

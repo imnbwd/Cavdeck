@@ -13,6 +13,7 @@ using Cavdeck.App.Controls;
 using Cavdeck.App.Features.Explorer;
 using Cavdeck.App.Localization;
 using Cavdeck.Application.Analysis;
+using Cavdeck.Application.Connections;
 using Cavdeck.Application.Explorer;
 using Cavdeck.Domain.Storage;
 using Microsoft.Win32;
@@ -43,7 +44,7 @@ public partial class StorageAnalyzerWindow : AppWindow
     private StorageAnalysisProgress? _progress;
     private string? _errorKey;
     private StorageFailure? _failure;
-    private bool _byCount, _closeAfterScan, _closed, _exporting;
+    private bool _byCount, _closeAfterScan, _closed, _exporting, _invalidated;
 
     public LocalizationService Texts { get; }
     public string ConnectionName => _connection.Name;
@@ -77,27 +78,50 @@ public partial class StorageAnalyzerWindow : AppWindow
         Loaded += OnLoaded;
     }
 
-    internal static void Open(LocalizationService texts, ExplorerService explorer, StorageConnection connection,
+    // A busy analyzer can only be reopened for its current scope. The caller
+    // gives explicit feedback when a different scope cannot be opened yet.
+    internal static bool Open(LocalizationService texts, ExplorerService explorer, StorageConnection connection,
         string bucket, string prefix, bool confirmRoot, Action<string, bool> openLocation, Action<string> copy)
     {
         if (_active is { } existing)
         {
-            if (existing._operation is not null || existing._exporting ||
-                (existing._connection.Id == connection.Id &&
-                    !new Cavdeck.Application.Connections.ConnectionChange(existing._connection, connection).RequiresReconnect &&
-                    existing._session.Bucket == bucket &&
-                    existing._session.Prefix == (prefix.Length == 0 ? connection.KeyPrefix ?? "" : prefix)))
+            var sameScope = existing._connection.Id == connection.Id &&
+                !new ConnectionChange(existing._connection, connection).RequiresReconnect &&
+                existing._session.Bucket == bucket &&
+                existing._session.Prefix == (prefix.Length == 0 ? connection.KeyPrefix ?? "" : prefix);
+            if (sameScope)
             {
                 if (existing.WindowState == WindowState.Minimized) existing.WindowState = WindowState.Normal;
                 existing.Activate();
-                return;
+                return true;
             }
+            if (existing._operation is not null || existing._exporting)
+                return false;
             existing.Close();
         }
         var window = new StorageAnalyzerWindow(texts, explorer, connection, bucket, prefix,
             !confirmRoot, openLocation, copy) { Owner = System.Windows.Application.Current.MainWindow };
         _active = window;
         window.Show();
+        return true;
+    }
+
+    // The shell receives connection changes even if the originating Explorer tab
+    // was closed. Invalidate every cached scope, not just the displayed report.
+    internal static bool InvalidateConnection(Guid connectionId)
+    {
+        Cache.RemoveConnection(connectionId);
+        if (_active is not { } existing || existing._connection.Id != connectionId)
+            return false;
+
+        existing._invalidated = true;
+        _active = null;
+        // Closing an in-flight scan waits for cancellation. Hide the obsolete
+        // window immediately so the new connection can open a fresh analyzer.
+        if (existing._operation is not null)
+            existing.Hide();
+        existing.Close();
+        return true;
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs args)
@@ -112,7 +136,7 @@ public partial class StorageAnalyzerWindow : AppWindow
 
     private async Task ScanAsync(bool startOver)
     {
-        if (_operation is not null || _closed || _exporting) return;
+        if (_operation is not null || _closed || _invalidated || _exporting) return;
         if (startOver)
         {
             Cache.Remove(_connection, _session.Bucket, _session.Prefix);
@@ -135,7 +159,8 @@ public partial class StorageAnalyzerWindow : AppWindow
         {
             _result = await Task.Run(() => _explorer.ScanStorageAsync(_session,
                 update => Volatile.Write(ref _progress, update), operation.Token));
-            Cache.Store(_connection, _result, DateTimeOffset.UtcNow);
+            if (!_closed && !_invalidated)
+                Cache.Store(_connection, _result, DateTimeOffset.UtcNow);
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
         {
@@ -680,15 +705,17 @@ public partial class StorageAnalyzerWindow : AppWindow
 
     private async void Export_Click(object sender, RoutedEventArgs args)
     {
-        if (_result is not { } r || _exporting) return;
+        if (_result is not { } r || _operation is not null || _exporting || _invalidated || _closed) return;
         var dialog = new SaveFileDialog
         {
             Title = Texts["Analysis_Export"], Filter = Texts["Analysis_JsonFilter"] + "|" + Texts["Analysis_CsvFilter"],
             AddExtension = true, FileName = "storage-analysis"
         };
-        if (dialog.ShowDialog(this) != true) return;
+        if (dialog.ShowDialog(this) != true || _closed || _invalidated || _operation is not null ||
+            _exporting || !ReferenceEquals(_result, r)) return;
         _exporting = true;
         UpdateControls();
+        var exportStatus = "Analysis_Exported";
         try
         {
             if (dialog.FilterIndex == 2)
@@ -705,19 +732,18 @@ public partial class StorageAnalyzerWindow : AppWindow
                     new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }));
                 await File.WriteAllTextAsync(dialog.FileName, json);
             }
-            if (!_closed) StatusText.Text += " · " + Texts["Analysis_Exported"];
         }
         catch (Exception)
         {
-            if (!_closed) StatusText.Text += " · " + Texts["Analysis_ExportFailed"];
+            exportStatus = "Analysis_ExportFailed";
         }
         finally
         {
             _exporting = false;
-            if (!_closed)
+            if (!_closed && !_invalidated)
             {
-                ScanButton.IsEnabled = ContinueButton.IsEnabled = CopyButton.IsEnabled = ExportButton.IsEnabled = BackButton.IsEnabled = true;
-                UpdateSelection();
+                UpdateControls();
+                StatusText.Text += " · " + Texts[exportStatus];
             }
         }
     }

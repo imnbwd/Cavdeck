@@ -1039,4 +1039,10 @@
   <data name="Analysis_SelectFolder" xml:space="preserve"><value>フォルダーを選択して操作を表示します。</value></data>
   <data name="Analysis_SelectFile" xml:space="preserve"><value>ファイルを選択して操作を表示します。</value></data>
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>現在のオブジェクトのみ。過去のバージョンや未完了のアップロードは除外。リクエストには料金がかかる場合があります。</value></data>
+  <data name="Analysis_BusyOtherScope" xml:space="preserve">
+    <value>別の場所を分析するには、現在のスキャンを完了または停止するか、レポートのエクスポートが完了するまでお待ちください。</value>
+  </data>
+  <data name="Analysis_ConnectionInvalidated" xml:space="preserve">
+    <value>接続が変更または削除されたため、ストレージ分析を閉じました。現在の場所を分析するには、再度開いてください。</value>
+  </data>
 </root>

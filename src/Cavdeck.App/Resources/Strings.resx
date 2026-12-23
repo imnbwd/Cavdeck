@@ -1043,4 +1043,10 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_SelectFolder" xml:space="preserve"><value>Select a folder to view actions.</value></data>
   <data name="Analysis_SelectFile" xml:space="preserve"><value>Select a file to view actions.</value></data>
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>Current objects only; no historical versions or unfinished uploads. Requests may incur charges.</value></data>
+  <data name="Analysis_BusyOtherScope" xml:space="preserve">
+    <value>Finish or stop the current scan, or wait for the report export to finish, before analyzing another location.</value>
+  </data>
+  <data name="Analysis_ConnectionInvalidated" xml:space="preserve">
+    <value>Storage Analyzer closed because the connection changed or was removed. Open it again to analyze the current location.</value>
+  </data>
 </root>

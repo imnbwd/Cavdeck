@@ -83,7 +83,14 @@ public sealed partial class ExplorerViewModel
 
     private void OpenStorageAnalyzer(StorageConnection connection, string bucket, string prefix)
     {
-        StorageAnalyzerWindow.Open(_texts, _explorer, connection, bucket, prefix,
+        if (_disposed || _reconnectPending || _connection?.Id != connection.Id ||
+            new Cavdeck.Application.Connections.ConnectionChange(connection, _connection).RequiresReconnect)
+            return;
+
+        // The analysis window may outlive this tab. Capture the shell's navigation
+        // handler while the tab is alive rather than looking it up at click time.
+        var openNewTab = OpenNewTabRequested;
+        var opened = StorageAnalyzerWindow.Open(_texts, _explorer, connection, bucket, prefix,
             confirmRoot: prefix == ObjectLayout.RootPrefix(connection),
             (key, file) =>
             {
@@ -100,7 +107,12 @@ public sealed partial class ExplorerViewModel
                         _toasts.Show(new ToastRequest { Title = _texts["Analysis_Unbrowsable"], Tone = ToastTone.Information });
                         return;
                     }
-                    OpenNewTabRequested?.Invoke(this, new ExplorerPlace(connection, bucket, parent, false)
+                    if (openNewTab is null)
+                    {
+                        _toasts.Show(new ToastRequest { Title = _texts["Analysis_Unbrowsable"], Tone = ToastTone.Information });
+                        return;
+                    }
+                    openNewTab(this, new ExplorerPlace(connection, bucket, parent, false)
                     { ObjectKey = file ? key : null, RequireExactLocation = true });
                 }
                 catch (Exception exception)
@@ -108,5 +120,12 @@ public sealed partial class ExplorerViewModel
                     Surface(exception, keepList: true);
                 }
             }, CopyDetailValue);
+        if (!opened)
+            _dialogs.Show(null, new DialogRequest
+            {
+                Title = _texts["Analysis_Title"],
+                Message = _texts["Analysis_BusyOtherScope"],
+                PrimaryText = _texts["Dialog_Close"]
+            });
     }
 }

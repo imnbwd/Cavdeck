@@ -1043,4 +1043,10 @@
   <data name="Analysis_SelectFolder" xml:space="preserve"><value>选择文件夹以查看可用操作。</value></data>
   <data name="Analysis_SelectFile" xml:space="preserve"><value>选择文件以查看可用操作。</value></data>
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>仅统计当前对象，不含历史版本或未完成的上传。请求可能产生费用。</value></data>
+  <data name="Analysis_BusyOtherScope" xml:space="preserve">
+    <value>请先完成或停止当前扫描，或者等待报告导出完成，再分析其他位置。</value>
+  </data>
+  <data name="Analysis_ConnectionInvalidated" xml:space="preserve">
+    <value>连接已更改或移除，存储分析器已关闭。请重新打开以分析当前位置。</value>
+  </data>
 </root>

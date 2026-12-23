@@ -1039,4 +1039,10 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_SelectFolder" xml:space="preserve"><value>Ordner auswählen, um Aktionen anzuzeigen.</value></data>
   <data name="Analysis_SelectFile" xml:space="preserve"><value>Datei auswählen, um Aktionen anzuzeigen.</value></data>
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>Nur aktuelle Objekte, ohne frühere Versionen oder unvollständige Uploads. Anfragen können Kosten verursachen.</value></data>
+  <data name="Analysis_BusyOtherScope" xml:space="preserve">
+    <value>Beenden oder stoppen Sie die aktuelle Analyse oder warten Sie auf den Abschluss des Berichtsexports, bevor Sie einen anderen Speicherort analysieren.</value>
+  </data>
+  <data name="Analysis_ConnectionInvalidated" xml:space="preserve">
+    <value>Die Speicheranalyse wurde geschlossen, weil die Verbindung geändert oder entfernt wurde. Öffnen Sie sie erneut, um den aktuellen Speicherort zu analysieren.</value>
+  </data>
 </root>

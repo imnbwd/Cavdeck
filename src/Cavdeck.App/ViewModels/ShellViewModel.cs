@@ -8,6 +8,7 @@ using Cavdeck.App.Features.Places;
 using Cavdeck.App.Features.Settings;
 using Cavdeck.App.Features.Updates;
 using Cavdeck.App.Features.Transfers;
+using Cavdeck.App.Features.StorageAnalysis;
 using Cavdeck.Domain.Storage;
 using Cavdeck.App.Localization;
 using Cavdeck.App.Services;
@@ -365,6 +366,8 @@ public sealed class ShellViewModel : ViewModelBase
     {
         try
         {
+            if (change.RequiresReconnect)
+                InvalidateStorageAnalysis(change.Current.Id);
             var updates = Tabs.Select(tab => tab.Workspace).OfType<ExplorerWorkspace>()
                 .Select(workspace => workspace.Explorer.ApplyConnectionChangeAsync(change)).ToArray();
             // Capture old transfer work before yielding to a newly reconnected tab.
@@ -382,8 +385,19 @@ public sealed class ShellViewModel : ViewModelBase
         }
     }
 
+    private void InvalidateStorageAnalysis(Guid connectionId)
+    {
+        if (StorageAnalyzerWindow.InvalidateConnection(connectionId))
+            _toasts.Show(new ToastRequest
+            {
+                Title = Texts["Analysis_ConnectionInvalidated"],
+                Tone = ToastTone.Information
+            });
+    }
+
     private void OnConnectionDeleted(Guid id)
     {
+        InvalidateStorageAnalysis(id);
         _closedTabs.RemoveAll(tab => tab.Place?.Connection.Id == id);
         OnPropertyChanged(nameof(CanRestoreClosedTab));
         foreach (var tab in Tabs.Where(tab => BelongsToConnection(tab, id)).Reverse().ToArray())
@@ -399,6 +413,7 @@ public sealed class ShellViewModel : ViewModelBase
 
     private void OnConnectionDeletedExternally(Guid id)
     {
+        InvalidateStorageAnalysis(id);
         _closedTabs.RemoveAll(tab => tab.Place?.Connection.Id == id);
         OnPropertyChanged(nameof(CanRestoreClosedTab));
 

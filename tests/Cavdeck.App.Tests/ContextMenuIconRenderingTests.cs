@@ -11,6 +11,12 @@ using WpfApplication = System.Windows.Application;
 
 namespace Cavdeck.App.Tests;
 
+[CollectionDefinition("WPF application resources", DisableParallelization = true)]
+public sealed class WpfApplicationResourceCollection
+{
+}
+
+[Collection("WPF application resources")]
 public sealed class ContextMenuIconRenderingTests
 {
     [Fact]
@@ -28,6 +34,8 @@ public sealed class ContextMenuIconRenderingTests
                 Assert.True(app.Resources.MergedDictionaries.Count > 0);
 
                 VerifyTheme(app, "Colors.Light.xaml");
+                StorageAnalyzerVisualLayoutTests.VerifyToolbarAndSelectionLayout("en-US", 1100, 760);
+                ExplorerConnectionReconnectTests.VerifyStorageAnalyzerLifecycle(app);
                 ExplorerConnectionReconnectTests.VerifyGoToPathHeaderLayout();
                 GoToPathDialogChecks.Verify(app, accept: true);
                 app.Resources.MergedDictionaries[0] = new ResourceDictionary
@@ -35,6 +43,7 @@ public sealed class ContextMenuIconRenderingTests
                     Source = new Uri("pack://application:,,,/Cavdeck;component/Themes/Colors.Dark.xaml")
                 };
                 VerifyTheme(app, "Colors.Dark.xaml");
+                StorageAnalyzerVisualLayoutTests.VerifyToolbarAndSelectionLayout("de-DE", 760, 560);
                 ExplorerConnectionReconnectTests.VerifyGoToPathHeaderLayout();
                 GoToPathDialogChecks.Verify(app, accept: false);
             }
@@ -46,7 +55,7 @@ public sealed class ContextMenuIconRenderingTests
         thread.SetApartmentState(ApartmentState.STA);
         thread.IsBackground = true;
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "WPF icon rendering test timed out.");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "WPF application resource checks timed out.");
         if (failure is not null)
             ExceptionDispatchInfo.Capture(failure).Throw();
     }
