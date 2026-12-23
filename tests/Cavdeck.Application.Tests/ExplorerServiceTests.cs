@@ -114,6 +114,34 @@ public sealed class ExplorerServiceTests
     }
 
     [Fact]
+    public async Task Storage_analysis_network_failure_preserves_only_completed_pages_and_rescan_starts_fresh()
+    {
+        var store = new MemoryStorage
+        {
+            Pages = [[Object("images/a", 10)], [Object("images/b", 20)]],
+            FailExactPageRequest = 2
+        };
+        var service = new ExplorerService(new SingleFactory(store));
+        var connection = Connection(readOnly: true);
+        var session = service.CreateStorageAnalysis(connection, "assets", "images/");
+        var error = await Assert.ThrowsAsync<StorageException>(() => service.ScanStorageAsync(session, null, default));
+        Assert.Equal(StorageFailureKind.Network, error.Failure.Kind);
+        var partial = session.Result();
+        Assert.Equal(AnalysisStatus.Failed, partial.Status);
+        Assert.Equal(10, partial.SizeBytes);
+        Assert.Equal(1, partial.Files);
+        Assert.False(partial.CanContinue);
+        Assert.Equal(1, partial.ListRequests);
+        store.FailExactPageRequest = null;
+
+        var report = await service.ScanStorageAsync(service.CreateStorageAnalysis(connection, "assets", "images/"), null, default);
+        Assert.Equal(AnalysisStatus.Completed, report.Status);
+        Assert.Equal(30, report.SizeBytes);
+        Assert.Equal(2, report.Files);
+        Assert.Equal(2, report.ListRequests);
+    }
+
+    [Fact]
     public async Task Storage_analysis_repeated_token_is_failed_not_complete()
     {
         var store = new MemoryStorage { RepeatExactContinuationToken = true };
@@ -1279,6 +1307,7 @@ public sealed class ExplorerServiceTests
         public Dictionary<string, ObjectHead> HeadObjects { get; set; } = new(StringComparer.Ordinal);
         public bool RepeatExactContinuationToken { get; set; }
         public int ExactPageRequests { get; private set; }
+        public int? FailExactPageRequest { get; set; }
         public System.Collections.Concurrent.ConcurrentQueue<string> ExistenceKeys { get; } = new();
         public StorageFailure? HeadFailure { get; init; }
         public Action? AfterBrowse { get; init; }
@@ -1319,6 +1348,8 @@ public sealed class ExplorerServiceTests
             string prefix, bool recursive, string? continuationToken, int pageSize, CancellationToken cancellationToken)
         {
             ExactPageRequests++;
+            if (ExactPageRequests == FailExactPageRequest)
+                throw new StorageException(new StorageFailure(StorageFailureKind.Network, null, null, null, null));
             if (RepeatExactContinuationToken)
                 return new PrefixPage([], [], "same-token");
             var page = await ListObjectsAsync(connection, bucket, prefix, continuationToken, pageSize, cancellationToken);

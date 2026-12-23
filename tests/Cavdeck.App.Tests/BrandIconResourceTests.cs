@@ -51,6 +51,6 @@ public sealed class BrandIconResourceTests
         Assert.Contains(window.Descendants(), element =>
             element.Name.LocalName == "Setter" &&
             (string?)element.Attribute("Property") == "Icon" &&
-            (string?)element.Attribute("Value") == "pack://application:,,,/Assets/Cavdeck.ico");
+            (string?)element.Attribute("Value") == "pack://application:,,,/Cavdeck;component/Assets/Cavdeck.ico");
     }
 }

@@ -986,6 +986,11 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_Cancelled" xml:space="preserve"><value>Scan abgebrochen. Teilergebnisse · {0} · {2} · {1:g}</value></data>
   <data name="Analysis_Failed" xml:space="preserve"><value>Scan konnte nicht abgeschlossen werden. Teilergebnisse.</value></data>
   <data name="Analysis_FailedReport" xml:space="preserve"><value>Scan fehlgeschlagen. Teilergebnisse · {0} · {2} · {1:g}</value></data>
+  <data name="Analysis_BusyScope" xml:space="preserve"><value>Eine andere Speicheranalyse oder ein Berichtsexport läuft. Beenden Sie den Scan oder warten Sie, bevor Sie einen anderen Speicherort öffnen.</value></data>
+  <data name="Analysis_ConnectionChanged" xml:space="preserve"><value>Die Verbindungseinstellungen wurden geändert. Diese Analyse ist ungültig. Öffnen Sie die Speicheranalyse erneut im Explorer.</value></data>
+  <data name="Analysis_ConnectionDeleted" xml:space="preserve"><value>Die Verbindung wurde entfernt. Diese Analyse ist nicht mehr verfügbar.</value></data>
+  <data name="Analysis_SourceClosed" xml:space="preserve"><value>Der ursprüngliche Explorer-Tab wurde geschlossen. Kopieren Sie die S3-URI, um sie in einem anderen Tab zu öffnen.</value></data>
+  <data name="Analysis_OpenFailed" xml:space="preserve"><value>Dieser Speicherort konnte nicht im Explorer geöffnet werden. Kopieren Sie stattdessen die S3-URI.</value></data>
   <data name="Analysis_LocationChanged" xml:space="preserve"><value>Verbindung oder erlaubter Bereich geändert. Vor dem Navigieren erneut scannen.</value></data>
   <data name="Analysis_Unbrowsable" xml:space="preserve"><value>Explorer kann diesen Schlüssel nicht exakt öffnen. Kopieren Sie stattdessen die S3-URI.</value></data>
   <data name="Analysis_Type_Image" xml:space="preserve"><value>Bilder</value></data>

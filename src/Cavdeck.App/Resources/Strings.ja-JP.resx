@@ -986,6 +986,11 @@
   <data name="Analysis_Cancelled" xml:space="preserve"><value>スキャン中止。途中結果・{0}・{2}・{1:g}</value></data>
   <data name="Analysis_Failed" xml:space="preserve"><value>スキャンを完了できませんでした。途中結果です。</value></data>
   <data name="Analysis_FailedReport" xml:space="preserve"><value>スキャン失敗。途中結果・{0}・{2}・{1:g}</value></data>
+  <data name="Analysis_BusyScope" xml:space="preserve"><value>別のストレージ分析またはレポートのエクスポートを実行中です。スキャンを停止するか、完了を待ってから別の場所を開いてください。</value></data>
+  <data name="Analysis_ConnectionChanged" xml:space="preserve"><value>接続設定が変更され、この分析は無効になりました。エクスプローラーからストレージ分析を開き直してください。</value></data>
+  <data name="Analysis_ConnectionDeleted" xml:space="preserve"><value>接続が削除されたため、この分析は利用できません。</value></data>
+  <data name="Analysis_SourceClosed" xml:space="preserve"><value>元のエクスプローラータブが閉じられました。S3 URI をコピーして別のタブから移動してください。</value></data>
+  <data name="Analysis_OpenFailed" xml:space="preserve"><value>エクスプローラーでこの場所を開けません。代わりに S3 URI をコピーしてください。</value></data>
   <data name="Analysis_LocationChanged" xml:space="preserve"><value>接続または許可範囲が変更されました。再スキャンしてから移動してください。</value></data>
   <data name="Analysis_Unbrowsable" xml:space="preserve"><value>エクスプローラーでこのキーを正確に開けません。S3 URI をコピーしてください。</value></data>
   <data name="Analysis_Type_Image" xml:space="preserve"><value>画像</value></data>

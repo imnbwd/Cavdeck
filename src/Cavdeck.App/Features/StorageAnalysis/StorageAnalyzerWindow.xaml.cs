@@ -13,6 +13,7 @@ using Cavdeck.App.Controls;
 using Cavdeck.App.Features.Explorer;
 using Cavdeck.App.Localization;
 using Cavdeck.Application.Analysis;
+using Cavdeck.Application.Connections;
 using Cavdeck.Application.Explorer;
 using Cavdeck.Domain.Storage;
 using Microsoft.Win32;
@@ -34,14 +35,15 @@ public partial class StorageAnalyzerWindow : AppWindow
     private readonly List<Button> _mapButtons = [];
     private readonly ExplorerService _explorer;
     private readonly StorageConnection _connection;
-    private readonly Action<string, bool> _openLocation;
+    private Func<string, bool, string?> _openLocation;
+    private readonly DialogService _dialogs;
     private readonly Action<string> _copy;
     private readonly bool _startImmediately;
     private StorageAnalysisSession _session;
     private StorageAnalysisResult? _result;
     private CancellationTokenSource? _operation;
     private StorageAnalysisProgress? _progress;
-    private string? _errorKey;
+    private string? _errorKey, _invalidatedKey, _exportStatusKey;
     private StorageFailure? _failure;
     private bool _byCount, _closeAfterScan, _closed, _exporting;
 
@@ -49,7 +51,7 @@ public partial class StorageAnalyzerWindow : AppWindow
     public string ConnectionName => _connection.Name;
 
     private StorageAnalyzerWindow(LocalizationService texts, ExplorerService explorer, StorageConnection connection,
-        string bucket, string prefix, bool startImmediately, Action<string, bool> openLocation, Action<string> copy)
+        string bucket, string prefix, bool startImmediately, DialogService dialogs, Func<string, bool, string?> openLocation, Action<string> copy)
     {
         Texts = texts;
         _explorer = explorer;
@@ -58,6 +60,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         _result = Cache.Find(connection, _session.Bucket, _session.Prefix, DateTimeOffset.UtcNow);
         _cached = _result is not null;
         _startImmediately = startImmediately && !_cached;
+        _dialogs = dialogs;
         _openLocation = openLocation;
         _copy = copy;
         InitializeComponent();
@@ -78,27 +81,62 @@ public partial class StorageAnalyzerWindow : AppWindow
     }
 
     internal static void Open(LocalizationService texts, ExplorerService explorer, StorageConnection connection,
-        string bucket, string prefix, bool confirmRoot, Action<string, bool> openLocation, Action<string> copy)
+        string bucket, string prefix, bool confirmRoot, DialogService dialogs, Func<string, bool, string?> openLocation, Action<string> copy)
     {
         if (_active is { } existing)
         {
-            if (existing._operation is not null || existing._exporting ||
-                (existing._connection.Id == connection.Id &&
-                    !new Cavdeck.Application.Connections.ConnectionChange(existing._connection, connection).RequiresReconnect &&
-                    existing._session.Bucket == bucket &&
-                    existing._session.Prefix == (prefix.Length == 0 ? connection.KeyPrefix ?? "" : prefix)))
+            var sameScope = existing._invalidatedKey is null &&
+                existing._connection.Id == connection.Id &&
+                !new ConnectionChange(existing._connection, connection).RequiresReconnect &&
+                existing._session.Bucket == bucket &&
+                existing._session.Prefix == (prefix.Length == 0 ? connection.KeyPrefix ?? "" : prefix);
+            if (existing._operation is not null || existing._exporting || sameScope)
             {
                 if (existing.WindowState == WindowState.Minimized) existing.WindowState = WindowState.Normal;
                 existing.Activate();
+                if (sameScope) existing._openLocation = openLocation;
+                if (!sameScope)
+                    existing.ShowNotice("Analysis_BusyScope");
                 return;
             }
             existing.Close();
         }
         var window = new StorageAnalyzerWindow(texts, explorer, connection, bucket, prefix,
-            !confirmRoot, openLocation, copy) { Owner = System.Windows.Application.Current.MainWindow };
+            !confirmRoot, dialogs, openLocation, copy) { Owner = System.Windows.Application.Current.MainWindow };
         _active = window;
         window.Show();
     }
+
+    // Shell connection events are independent of the Explorer tab that opened this window.
+    internal static void OnConnectionUpdated(ConnectionChange change)
+    {
+        if (change.RequiresReconnect)
+            InvalidateConnection(change.Current.Id, "Analysis_ConnectionChanged");
+    }
+
+    internal static void OnConnectionDeleted(Guid id) =>
+        InvalidateConnection(id, "Analysis_ConnectionDeleted");
+
+    private static void InvalidateConnection(Guid id, string messageKey)
+    {
+        Cache.RemoveConnection(id);
+        if (_active is not { } window || window._connection.Id != id) return;
+        window._invalidatedKey = messageKey;
+        window._operation?.Cancel();
+        window._result = null;
+        window._cached = false;
+        window._history.Clear();
+        window._exportStatusKey = null;
+        window.RenderResult();
+        window.UpdateControls();
+    }
+
+    private void ShowNotice(string key) => _dialogs.Show(this, new DialogRequest
+    {
+        Title = Texts["Analysis_Title"],
+        Message = Texts[key],
+        PrimaryText = Texts["Dialog_Close"]
+    });
 
     private async void OnLoaded(object sender, RoutedEventArgs args)
     {
@@ -112,7 +150,7 @@ public partial class StorageAnalyzerWindow : AppWindow
 
     private async Task ScanAsync(bool startOver)
     {
-        if (_operation is not null || _closed || _exporting) return;
+        if (_operation is not null || _closed || _exporting || _invalidatedKey is not null) return;
         if (startOver)
         {
             Cache.Remove(_connection, _session.Bucket, _session.Prefix);
@@ -123,6 +161,7 @@ public partial class StorageAnalyzerWindow : AppWindow
             RenderResult();
         }
         _errorKey = null;
+        _exportStatusKey = null;
         _failure = null;
         using var operation = new CancellationTokenSource();
         _operation = operation;
@@ -133,17 +172,22 @@ public partial class StorageAnalyzerWindow : AppWindow
         RenderProgress();
         try
         {
-            _result = await Task.Run(() => _explorer.ScanStorageAsync(_session,
+            var result = await Task.Run(() => _explorer.ScanStorageAsync(_session,
                 update => Volatile.Write(ref _progress, update), operation.Token));
-            Cache.Store(_connection, _result, DateTimeOffset.UtcNow);
+            // A connection may have changed even after the provider returned its last page.
+            if (_invalidatedKey is null && !_closed)
+            {
+                _result = result;
+                Cache.Store(_connection, result, DateTimeOffset.UtcNow);
+            }
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
         {
-            _result = _session.Result();
+            if (_invalidatedKey is null) _result = _session.Result();
         }
         catch (Exception ex)
         {
-            _result = _session.Result();
+            if (_invalidatedKey is null) _result = _session.Result();
             _errorKey = "Analysis_Failed";
             _failure = (ex as StorageException)?.Failure;
         }
@@ -227,6 +271,7 @@ public partial class StorageAnalyzerWindow : AppWindow
 
     private void RenderProgress()
     {
+        if (_invalidatedKey is not null) return;
         var value = Volatile.Read(ref _progress);
         ShowTotals(value?.SizeBytes ?? 0, value?.Files ?? 0, value?.TopLevelFolders ?? 0);
         StatusText.Text = string.Format(Texts["Analysis_Progress"], RequestText(value?.ListRequests ?? 0)) +
@@ -337,7 +382,7 @@ public partial class StorageAnalyzerWindow : AppWindow
     {
         var hasText = FilterInput.Text.Length > 0;
         ClearFilterButton.Visibility = hasText ? Visibility.Visible : Visibility.Collapsed;
-        ClearFilterButton.IsEnabled = hasText && _operation is null;
+        ClearFilterButton.IsEnabled = hasText && _operation is null && _invalidatedKey is null;
     }
 
     private void ClearFilter_Click(object sender, RoutedEventArgs args)
@@ -469,22 +514,24 @@ public partial class StorageAnalyzerWindow : AppWindow
     {
         if (_closed) return;
         var running = _operation is not null;
+        var valid = _invalidatedKey is null;
         var ready = ShowReadyState;
         UpdateViewVisibility(ready);
         ScanButton.Content = Texts[_result is null && _session.Status == AnalysisStatus.Ready ? "Analysis_Start" : "Analysis_Rescan"];
         ScanButton.Style = (Style)FindResource(_result is null ? "PrimaryButton" : "SecondaryButton");
         ScanButton.Visibility = running || ready ? Visibility.Collapsed : Visibility.Visible;
-        StartScanButton.IsEnabled = ScanButton.IsEnabled = !_exporting;
+        StartScanButton.IsEnabled = ScanButton.IsEnabled = valid && !running && !_exporting;
         CopyButton.Visibility = ExportButton.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
         ContinueButton.Visibility = !running && _result?.CanContinue == true ? Visibility.Visible : Visibility.Collapsed;
-        ContinueButton.IsEnabled = !_exporting;
+        ContinueButton.IsEnabled = valid && !running && !_exporting && _result?.CanContinue == true;
         StopButton.Visibility = ScanProgress.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
-        CopyButton.IsEnabled = ExportButton.IsEnabled = !running && !_exporting && _result is not null;
-        SizeMetric.IsEnabled = CountMetric.IsEnabled = FilterInput.IsEnabled = !running;
+        CopyButton.IsEnabled = ExportButton.IsEnabled = valid && !running && !_exporting && _result is not null;
+        SizeMetric.IsEnabled = CountMetric.IsEnabled = FilterInput.IsEnabled = valid && !running;
         UpdateClearFilter();
         BackButton.Visibility = _history.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        BackButton.IsEnabled = !running && !_exporting;
-        if (running) RenderProgress();
+        BackButton.IsEnabled = valid && !running && !_exporting && _history.Count > 0;
+        if (!valid) StatusText.Text = Texts[_invalidatedKey!];
+        else if (running) RenderProgress();
         else if (_errorKey is not null)
             StatusText.Text = Texts[_errorKey] + (_failure is null ? "" : " · " + ExplorerText.FailureTitle(Texts, _failure));
         else if (_result is { } r)
@@ -497,7 +544,8 @@ public partial class StorageAnalyzerWindow : AppWindow
                 _ => "Analysis_FailedReport"
             }], RequestText(r.ListRequests), r.FinishedAt.ToLocalTime(), DurationText(r.FinishedAt - r.StartedAt));
         else StatusText.Text = Texts["Analysis_Ready"];
-        if (!running && _cached) StatusText.Text += " · " + Texts["Analysis_Cached"];
+        if (valid && !running && _cached) StatusText.Text += " · " + Texts["Analysis_Cached"];
+        if (valid && !running && _exportStatusKey is not null) StatusText.Text += " · " + Texts[_exportStatusKey];
         UpdateSelection();
     }
 
@@ -506,7 +554,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         bool autoScanPending, bool hasError) =>
         status == AnalysisStatus.Ready && !hasResult && !running && !autoScanPending && !hasError;
 
-    private bool ShowReadyState => ShouldShowReadyState(_session.Status, _result is not null,
+    private bool ShowReadyState => _invalidatedKey is null && ShouldShowReadyState(_session.Status, _result is not null,
         _operation is not null, _startImmediately && !IsLoaded, _errorKey is not null);
 
     private void UpdateViewVisibility(bool ready)
@@ -573,7 +621,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         var folder = SelectedFolder();
         var file = _mode == ViewMode.Largest ? LargestGrid.SelectedItem as FileRow : null;
         var selected = Selection();
-        var idle = _operation is null && !_exporting;
+        var idle = _invalidatedKey is null && _operation is null && !_exporting;
         OpenButton.IsEnabled = CopyPathButton.IsEnabled = idle && selected is not null;
         var canAnalyze = folder is { IsRootObjects: false } && folder.Prefix != _session.Prefix && !IsAggregate(folder);
         AnalyzeFolderButton.Visibility = canAnalyze || (selected is null && (_mode is ViewMode.Overview or ViewMode.Map))
@@ -615,7 +663,11 @@ public partial class StorageAnalyzerWindow : AppWindow
     private void OpenSelected()
     {
         if (!OpenButton.IsEnabled || Selection() is not { } selected) return;
-        _openLocation(selected.Key, selected.File);
+        if (_openLocation(selected.Key, selected.File) is { } errorKey)
+        {
+            ShowNotice(errorKey);
+            return;
+        }
         WindowState = WindowState.Minimized;
         Owner?.Activate();
     }
@@ -636,7 +688,7 @@ public partial class StorageAnalyzerWindow : AppWindow
     { if (IsRowDoubleClick(args)) OpenSelected(); }
 
     private void CopyPath_Click(object sender, RoutedEventArgs args)
-    { if (Selection() is { } selected) _copy(ObjectLayout.ObjectUri(_session.Bucket, selected.Key)); }
+    { if (CopyPathButton.IsEnabled && Selection() is { } selected) _copy(ObjectLayout.ObjectUri(_session.Bucket, selected.Key)); }
 
     private async void AnalyzeFolder_Click(object sender, RoutedEventArgs args)
     {
@@ -660,6 +712,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         _cached = _result is not null;
         _progress = null;
         _errorKey = null;
+        _exportStatusKey = null;
         _failure = null;
         FilterInput.Clear();
         ScopeText.Text = ObjectLayout.ObjectUri(_session.Bucket, _session.Prefix);
@@ -670,7 +723,7 @@ public partial class StorageAnalyzerWindow : AppWindow
 
     private void Copy_Click(object sender, RoutedEventArgs args)
     {
-        if (_result is not { } r) return;
+        if (!CopyButton.IsEnabled || _result is not { } r) return;
         _copy(string.Join(Environment.NewLine, ConnectionName, ObjectLayout.ObjectUri(r.Bucket, r.Prefix),
             Texts["FolderProperties_TotalSize"] + ": " + ExplorerText.FormatBytes(r.SizeBytes),
             Texts["FolderProperties_Files"] + ": " + r.Files.ToString("N0"),
@@ -678,24 +731,30 @@ public partial class StorageAnalyzerWindow : AppWindow
             StatusText.Text, Texts["FolderProperties_Hint"]));
     }
 
-    private async void Export_Click(object sender, RoutedEventArgs args)
+    private async void Export_Click(object sender, RoutedEventArgs args) => await ExportAsync(() =>
     {
-        if (_result is not { } r || _exporting) return;
         var dialog = new SaveFileDialog
         {
             Title = Texts["Analysis_Export"], Filter = Texts["Analysis_JsonFilter"] + "|" + Texts["Analysis_CsvFilter"],
             AddExtension = true, FileName = "storage-analysis"
         };
-        if (dialog.ShowDialog(this) != true) return;
+        return dialog.ShowDialog(this) == true ? (dialog.FileName, dialog.FilterIndex == 2) : null;
+    });
+
+    internal async Task ExportAsync(Func<(string FileName, bool Csv)?> chooseFile)
+    {
+        if (!ExportButton.IsEnabled || _result is not { } r) return;
         _exporting = true;
+        _exportStatusKey = null;
         UpdateControls();
         try
         {
-            if (dialog.FilterIndex == 2)
+            if (chooseFile() is not { } target || _closed || _invalidatedKey is not null) return;
+            if (target.Csv)
             {
                 await Task.Run(() =>
                 {
-                    using var writer = new StreamWriter(dialog.FileName, false, new UTF8Encoding(true));
+                    using var writer = new StreamWriter(target.FileName, false, new UTF8Encoding(true));
                     StorageAnalysisCsv.Write(writer, r);
                 });
             }
@@ -703,22 +762,18 @@ public partial class StorageAnalyzerWindow : AppWindow
             {
                 var json = await Task.Run(() => JsonSerializer.Serialize(r,
                     new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }));
-                await File.WriteAllTextAsync(dialog.FileName, json);
+                await File.WriteAllTextAsync(target.FileName, json);
             }
-            if (!_closed) StatusText.Text += " · " + Texts["Analysis_Exported"];
+            _exportStatusKey = "Analysis_Exported";
         }
         catch (Exception)
         {
-            if (!_closed) StatusText.Text += " · " + Texts["Analysis_ExportFailed"];
+            _exportStatusKey = "Analysis_ExportFailed";
         }
         finally
         {
             _exporting = false;
-            if (!_closed)
-            {
-                ScanButton.IsEnabled = ContinueButton.IsEnabled = CopyButton.IsEnabled = ExportButton.IsEnabled = BackButton.IsEnabled = true;
-                UpdateSelection();
-            }
+            if (!_closed) UpdateControls();
         }
     }
 }
