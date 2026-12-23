@@ -129,7 +129,6 @@ public sealed partial class ExplorerConnectionReconnectTests
         public List<string> BrowsedBuckets { get; } = [];
         public Func<string, string?, CancellationToken, Task<PrefixPage>>? Browse { get; init; }
         public Func<CancellationToken, Task<StoragePage<StorageObject>>>? Search { get; init; }
-        public Func<CancellationToken, Task<PrefixPage>>? ExactList { get; init; }
         public StorageProviderKind Kind => StorageProviderKind.Minio;
         public ProviderCapabilities Capabilities => ConnectionPlanner.Capabilities(Kind);
         public IObjectStorageProvider Create(StorageProviderKind kind) => this;
@@ -145,9 +144,6 @@ public sealed partial class ExplorerConnectionReconnectTests
             return Task.FromResult(new PrefixPage([], [new StorageObject(bucket, prefix + "notes.txt",
                 4, DateTimeOffset.UnixEpoch, "etag", "text/plain")], null));
         }
-        public Task<PrefixPage> ListExactPageAsync(StorageConnection connection, string bucket, string prefix,
-            bool recursive, string? continuationToken, int pageSize, CancellationToken cancellationToken) =>
-            ExactList?.Invoke(cancellationToken) ?? throw new NotSupportedException();
         public Task<ObjectHead> HeadObjectAsync(StorageConnection connection, string bucket, string key,
             CancellationToken cancellationToken) => Task.FromResult(Head(bucket, key));
         public Task<ObjectBody> ReadObjectAsync(StorageConnection connection, string bucket, string key,

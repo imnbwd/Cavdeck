@@ -990,6 +990,11 @@
   <data name="Analysis_Cancelled" xml:space="preserve"><value>扫描已取消。部分结果 · {0} · {2} · {1:g}</value></data>
   <data name="Analysis_Failed" xml:space="preserve"><value>无法完成扫描。结果不完整。</value></data>
   <data name="Analysis_FailedReport" xml:space="preserve"><value>扫描失败。部分结果 · {0} · {2} · {1:g}</value></data>
+  <data name="Analysis_BusyScope" xml:space="preserve"><value>另一项存储分析或报告导出正在进行。请停止扫描或等待操作完成后再打开其他位置。</value></data>
+  <data name="Analysis_ConnectionChanged" xml:space="preserve"><value>连接配置已更改，此分析已失效。请从资源管理器重新打开存储分析器。</value></data>
+  <data name="Analysis_ConnectionDeleted" xml:space="preserve"><value>连接已被删除，此分析不再可用。</value></data>
+  <data name="Analysis_SourceClosed" xml:space="preserve"><value>原资源管理器标签页已关闭。请复制 S3 URI，在其他标签页中定位。</value></data>
+  <data name="Analysis_OpenFailed" xml:space="preserve"><value>无法在资源管理器中打开此位置。请改用复制 S3 URI。</value></data>
   <data name="Analysis_LocationChanged" xml:space="preserve"><value>连接或允许访问的范围已更改。请重新扫描后再定位。</value></data>
   <data name="Analysis_Unbrowsable" xml:space="preserve"><value>资源管理器无法准确打开此对象键。请使用复制 S3 URI。</value></data>
   <data name="Analysis_Type_Image" xml:space="preserve"><value>图片</value></data>
@@ -1043,10 +1048,4 @@
   <data name="Analysis_SelectFolder" xml:space="preserve"><value>选择文件夹以查看可用操作。</value></data>
   <data name="Analysis_SelectFile" xml:space="preserve"><value>选择文件以查看可用操作。</value></data>
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>仅统计当前对象，不含历史版本或未完成的上传。请求可能产生费用。</value></data>
-  <data name="Analysis_BusyOtherScope" xml:space="preserve">
-    <value>请先完成或停止当前扫描，或者等待报告导出完成，再分析其他位置。</value>
-  </data>
-  <data name="Analysis_ConnectionInvalidated" xml:space="preserve">
-    <value>连接已更改或移除，存储分析器已关闭。请重新打开以分析当前位置。</value>
-  </data>
 </root>

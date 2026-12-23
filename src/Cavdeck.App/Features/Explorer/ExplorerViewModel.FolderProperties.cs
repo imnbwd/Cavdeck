@@ -83,17 +83,16 @@ public sealed partial class ExplorerViewModel
 
     private void OpenStorageAnalyzer(StorageConnection connection, string bucket, string prefix)
     {
-        if (_disposed || _reconnectPending || _connection?.Id != connection.Id ||
-            new Cavdeck.Application.Connections.ConnectionChange(connection, _connection).RequiresReconnect)
+        if (_disposed || _reconnectPending || _connection is not { } current || current.Id != connection.Id ||
+            new Cavdeck.Application.Connections.ConnectionChange(connection, current).RequiresReconnect)
             return;
 
-        // The analysis window may outlive this tab. Capture the shell's navigation
-        // handler while the tab is alive rather than looking it up at click time.
-        var openNewTab = OpenNewTabRequested;
-        var opened = StorageAnalyzerWindow.Open(_texts, _explorer, connection, bucket, prefix,
-            confirmRoot: prefix == ObjectLayout.RootPrefix(connection),
+        StorageAnalyzerWindow.Open(_texts, _explorer, connection, bucket, prefix,
+            confirmRoot: prefix == ObjectLayout.RootPrefix(connection), _dialogs,
             (key, file) =>
             {
+                // The originating tab may have been closed while the analyzer was open.
+                if (_disposed || OpenNewTabRequested is null) return "Analysis_SourceClosed";
                 // The analyzer stores exact keys; only navigate those that Explorer can represent.
                 var parent = file ? key[..(key.LastIndexOf('/') + 1)] : key;
                 try
@@ -104,28 +103,17 @@ public sealed partial class ExplorerViewModel
                         parsedBucket != bucket || target.Key != key ||
                         ObjectLayout.NormalizePrefix(parent) != parent || file && target.DirectoryOnly)
                     {
-                        _toasts.Show(new ToastRequest { Title = _texts["Analysis_Unbrowsable"], Tone = ToastTone.Information });
-                        return;
+                        return "Analysis_Unbrowsable";
                     }
-                    if (openNewTab is null)
-                    {
-                        _toasts.Show(new ToastRequest { Title = _texts["Analysis_Unbrowsable"], Tone = ToastTone.Information });
-                        return;
-                    }
-                    openNewTab(this, new ExplorerPlace(connection, bucket, parent, false)
+                    OpenNewTabRequested?.Invoke(this, new ExplorerPlace(connection, bucket, parent, false)
                     { ObjectKey = file ? key : null, RequireExactLocation = true });
+                    return null;
                 }
                 catch (Exception exception)
                 {
                     Surface(exception, keepList: true);
+                    return "Analysis_OpenFailed";
                 }
             }, CopyDetailValue);
-        if (!opened)
-            _dialogs.Show(null, new DialogRequest
-            {
-                Title = _texts["Analysis_Title"],
-                Message = _texts["Analysis_BusyOtherScope"],
-                PrimaryText = _texts["Dialog_Close"]
-            });
     }
 }

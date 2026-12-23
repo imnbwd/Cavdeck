@@ -51,7 +51,7 @@ public sealed class CloudStorageTests
             Assert.Equal(8, head.SizeBytes);
             var page = await objects.ListExactPageAsync(connection, bucket, key, true, null, 1, token);
             Assert.Equal(key, Assert.Single(page.Objects).Key);
-            await VerifyAnalysisAsync();
+            await VerifyStorageAnalysisAsync(providers, connection, lease, bucket, key, prefix, token);
             await using var body = await lease.OpenDownloadAsync(bucket, key, null, token);
             using var reader = new StreamReader(body.Content);
             Assert.Equal("original", await reader.ReadToEndAsync(token));
@@ -86,84 +86,105 @@ public sealed class CloudStorageTests
             }
         }
 
-        // A small, isolated fixture verifies actual provider pagination and both
-        // analysis use cases without uploading thousands of test objects.
-        async Task VerifyAnalysisAsync()
-        {
-            var explorer = new ExplorerService(providers);
-            var scope = key[..(key.IndexOf('/', prefix.Length) + 1)];
-            var zero = scope + "zero.txt";
-            var marker = scope + "empty/";
-            var created = new List<string>();
-            try
-            {
-                foreach (var fixture in new[] { zero, marker })
-                {
-                    using var content = new MemoryStream();
-                    await lease.PutConditionalAsync(bucket, fixture, content, 0, "text/plain",
-                        Digest(content), null, true, token);
-                    created.Add(fixture);
-                }
-
-                var readOnly = connection with { IsReadOnly = true, KeyPrefix = scope };
-                var listed = new HashSet<string>(StringComparer.Ordinal);
-                string? cursor = null;
-                var requests = 0;
-                do
-                {
-                    Assert.True(++requests <= 4, "The provider did not terminate the small paginated listing.");
-                    var next = await explorer.ListExactPageAsync(readOnly, bucket, scope, true, cursor, 1, token);
-                    Assert.Empty(next.CommonPrefixes);
-                    Assert.True(next.Objects.Count <= 1);
-                    foreach (var item in next.Objects)
-                        Assert.True(listed.Add(item.Key), "A paginated key was returned twice.");
-                    cursor = next.ContinuationToken;
-                } while (!string.IsNullOrEmpty(cursor));
-                Assert.Equal(new[] { key, zero, marker }.Order(StringComparer.Ordinal), listed.Order(StringComparer.Ordinal));
-                Assert.True(requests >= 3);
-
-                var analysis = await explorer.ScanStorageAsync(explorer.CreateStorageAnalysis(
-                    readOnly, bucket, ""), null, token);
-                Assert.Equal(AnalysisStatus.Completed, analysis.Status);
-                Assert.Equal(scope, analysis.Prefix);
-                Assert.Equal(8, analysis.SizeBytes);
-                Assert.Equal(2, analysis.Files);
-                Assert.Equal(2, analysis.TopLevelFolders);
-                Assert.Equal(key, analysis.LargestFiles[0].Key);
-                Assert.Contains(analysis.LargestFiles, entry => entry.Key == zero && entry.SizeBytes == 0);
-                Assert.DoesNotContain(analysis.LargestFiles, entry => entry.Key == marker);
-                Assert.Equal(8, analysis.SizeRanges.Sum(r => r.SizeBytes));
-                Assert.Equal(2, analysis.AgeRanges.Sum(r => r.Files));
-                Assert.Equal(8, analysis.FileTypes.Sum(r => r.SizeBytes));
-                Assert.Equal(2, analysis.Folders.Sum(r => r.Files));
-
-                var (_, properties) = await explorer.GetPrefixPropertiesAsync(readOnly, bucket, "", null, token);
-                Assert.Equal(analysis.SizeBytes, properties.SizeBytes);
-                Assert.Equal(analysis.Files, properties.Files);
-                Assert.Equal(0, properties.HeadRequests);
-                var denied = Assert.Throws<StorageException>(() =>
-                    explorer.CreateStorageAnalysis(readOnly, bucket, prefix));
-                Assert.Equal(StorageFailureKind.AccessDenied, denied.Failure.Kind);
-
-                var empty = await explorer.ScanStorageAsync(explorer.CreateStorageAnalysis(
-                    readOnly, bucket, scope + "no-objects/"), null, token);
-                Assert.Equal(AnalysisStatus.Completed, empty.Status);
-                Assert.Equal(0, empty.Files);
-                Assert.Equal(0, empty.SizeBytes);
-            }
-            finally
-            {
-                using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-                foreach (var fixture in created)
-                    await lease.DeleteAsync(bucket, fixture, cleanup.Token);
-            }
-        }
-
         async Task PutAsync(string data)
         {
             using var content = new MemoryStream(Encoding.UTF8.GetBytes(data));
             await lease.PutConditionalAsync(bucket, key, content, content.Length, "text/plain",
                 Digest(content), null, true, token);
+        }
+    }
+
+    // Dedicated, randomly named scope already created by VerifyAsync. Only two
+    // additional test objects are written; cleanup never touches unowned keys.
+    private static async Task VerifyStorageAnalysisAsync(S3ProviderFactory providers,
+        StorageConnection connection, IRemoteTransferLease lease, string bucket, string key,
+        string prefix, CancellationToken token)
+    {
+        var scope = key[..(key.IndexOf('/', prefix.Length) + 1)];
+        var zero = scope + "zero.txt";
+        var marker = scope + "empty/";
+        var owned = new List<string>();
+        var explorer = new ExplorerService(providers);
+        var readOnly = connection with { IsReadOnly = true, KeyPrefix = scope };
+        try
+        {
+            foreach (var objectKey in new[] { zero, marker })
+            {
+                using var data = new MemoryStream();
+                await lease.PutConditionalAsync(bucket, objectKey, data, 0, "application/octet-stream",
+                    Digest(data), null, true, token);
+                owned.Add(objectKey);
+            }
+
+            var denied = Assert.Throws<StorageException>(() => explorer.CreateStorageAnalysis(readOnly, bucket, prefix));
+            Assert.Equal(StorageFailureKind.AccessDenied, denied.Failure.Kind);
+            var session = explorer.CreateStorageAnalysis(readOnly, bucket, "");
+            Assert.Equal(scope, session.Prefix);
+            var analysis = await explorer.ScanStorageAsync(session, null, token);
+            Assert.Equal(AnalysisStatus.Completed, analysis.Status);
+            Assert.Equal(8, analysis.SizeBytes);
+            Assert.Equal(2, analysis.Files);
+            Assert.Equal(2, analysis.TopLevelFolders);
+            Assert.Equal(1, analysis.ListRequests);
+            Assert.Equal(key, analysis.LargestFiles[0].Key);
+            Assert.Contains(analysis.LargestFiles, file => file.Key == zero && file.SizeBytes == 0);
+            Assert.Contains(analysis.Folders, folder => folder.Prefix == marker && folder.Files == 0);
+            Assert.Equal(8, analysis.SizeRanges.Sum(r => r.SizeBytes));
+            Assert.Equal(2, analysis.AgeRanges.Sum(r => r.Files));
+            Assert.Equal(8, analysis.FileTypes.Sum(r => r.SizeBytes));
+            Assert.Equal(2, analysis.Folders.Sum(r => r.Files));
+            Assert.DoesNotContain(analysis.LargestFiles, file => file.Key == marker);
+
+            var (_, properties) = await explorer.GetPrefixPropertiesAsync(readOnly, bucket, "", null, token);
+            Assert.Equal(analysis.SizeBytes, properties.SizeBytes);
+            Assert.Equal(analysis.Files, properties.Files);
+            Assert.Equal(0, properties.HeadRequests);
+
+            var empty = await explorer.ScanStorageAsync(explorer.CreateStorageAnalysis(readOnly, bucket, marker), null, token);
+            Assert.Equal(AnalysisStatus.Completed, empty.Status);
+            Assert.Equal(0, empty.Files);
+            Assert.Equal(0, empty.SizeBytes);
+            var absent = await explorer.ScanStorageAsync(
+                explorer.CreateStorageAnalysis(readOnly, bucket, scope + "no-objects/"), null, token);
+            Assert.Equal(AnalysisStatus.Completed, absent.Status);
+            Assert.Equal(0, absent.Files);
+            Assert.Equal(0, absent.SizeBytes);
+
+            // Exercise real provider continuation with bounded requests, without
+            // uploading 1,001 objects for every ordinary cloud test.
+            var listed = new HashSet<string>(StringComparer.Ordinal);
+            string? cursor = null;
+            var requests = 0;
+            do
+            {
+                Assert.True(++requests <= 4, "Provider continuation did not terminate.");
+                var page = await explorer.ListExactPageAsync(readOnly, bucket, scope, true, cursor, 1, token);
+                Assert.Empty(page.CommonPrefixes);
+                Assert.True(page.Objects.Count <= 1);
+                foreach (var item in page.Objects)
+                    Assert.True(listed.Add(item.Key), "A paginated key was returned twice.");
+                cursor = page.ContinuationToken;
+            } while (!string.IsNullOrEmpty(cursor));
+            Assert.True(requests >= 3);
+            Assert.Equal(new[] { key, marker, zero }.OrderBy(k => k, StringComparer.Ordinal),
+                listed.OrderBy(k => k, StringComparer.Ordinal));
+
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(token);
+            var cancelled = explorer.CreateStorageAnalysis(readOnly, bucket, "");
+            stop.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                explorer.ScanStorageAsync(cancelled, null, stop.Token));
+            Assert.Equal(AnalysisStatus.Cancelled, cancelled.Result().Status);
+            var rescanned = await explorer.ScanStorageAsync(explorer.CreateStorageAnalysis(readOnly, bucket, ""), null, token);
+            Assert.Equal(analysis.Files, rescanned.Files);
+            Assert.Equal(analysis.SizeBytes, rescanned.SizeBytes);
+            Assert.Equal(analysis.Folders, rescanned.Folders);
+        }
+        finally
+        {
+            using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            foreach (var objectKey in owned)
+                await lease.DeleteAsync(bucket, objectKey, cleanup.Token);
         }
     }
 

@@ -80,12 +80,12 @@ public sealed class StorageAnalysisP1Tests
     }
 
     [Fact]
-    public void Invalidating_connection_removes_all_its_cached_scopes_but_not_other_connections()
+    public void Cache_removes_all_scopes_of_only_the_invalidated_connection()
     {
         var cache = new StorageAnalysisCache();
         var connection = Connection();
         var other = Connection();
-        var now = DateTimeOffset.UnixEpoch.AddYears(55);
+        var now = DateTimeOffset.UtcNow;
         cache.Store(connection, Report("photos/", now), now);
         cache.Store(connection, Report("videos/", now) with { Bucket = "other" }, now);
         var otherReport = Report("photos/", now);
