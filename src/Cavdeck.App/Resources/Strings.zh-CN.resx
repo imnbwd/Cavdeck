@@ -981,6 +981,8 @@
   <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>分析此文件夹</value></data>
   <data name="Analysis_Scanning" xml:space="preserve"><value>正在扫描存储</value></data>
   <data name="Analysis_Ready" xml:space="preserve"><value>开始扫描以分析此位置及其子文件夹。LIST 请求可能产生费用。</value></data>
+  <data name="Analysis_ReadyTitle" xml:space="preserve"><value>分析当前位置</value></data>
+  <data name="Analysis_ReadyDescription" xml:space="preserve"><value>扫描当前位置及其子文件夹，了解存储空间占用并查找最大的文件。</value></data>
   <data name="Analysis_Progress" xml:space="preserve"><value>正在扫描… {0} · 部分结果</value></data>
   <data name="Analysis_Completed" xml:space="preserve"><value>扫描完成 · {0} · 耗时 {2} · {1:g}</value></data>
   <data name="Analysis_LimitedContinue" xml:space="preserve"><value>已达到分段扫描限制。部分结果 · {0} · {2} · {1:g}。可继续扫描。</value></data>

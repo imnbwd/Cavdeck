@@ -1,4 +1,6 @@
 using System.Xml.Linq;
+using Cavdeck.App.Features.StorageAnalysis;
+using Cavdeck.Application.Analysis;
 using Xunit;
 
 namespace Cavdeck.App.Tests;
@@ -9,6 +11,41 @@ public sealed class StorageAnalyzerLayoutTests
     private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
     private static XDocument Window() =>
         XDocument.Load(Path.Combine(AppContext.BaseDirectory, "CavdeckStorageAnalyzerWindow.xaml"));
+
+    [Theory]
+    [InlineData(AnalysisStatus.Ready, false, false, false, false, true)]
+    [InlineData(AnalysisStatus.Ready, true, false, false, false, false)] // cached report
+    [InlineData(AnalysisStatus.Ready, false, true, false, false, false)] // scan starting
+    [InlineData(AnalysisStatus.Ready, false, false, true, false, false)] // automatic folder scan pending
+    [InlineData(AnalysisStatus.Ready, false, false, false, true, false)]
+    [InlineData(AnalysisStatus.Scanning, false, true, false, false, false)]
+    [InlineData(AnalysisStatus.Completed, true, false, false, false, false)]
+    [InlineData(AnalysisStatus.LimitReached, true, false, false, false, false)]
+    [InlineData(AnalysisStatus.Cancelled, true, false, false, false, false)]
+    [InlineData(AnalysisStatus.Failed, true, false, false, true, false)]
+    public void Ready_state_only_appears_when_an_explicit_first_scan_is_needed(
+        AnalysisStatus status, bool hasResult, bool running, bool autoScanPending, bool hasError, bool expected)
+    {
+        Assert.Equal(expected, StorageAnalyzerWindow.ShouldShowReadyState(status, hasResult, running, autoScanPending, hasError));
+    }
+
+    [Fact]
+    public void Ready_state_uses_the_shared_empty_view_and_existing_scan_action()
+    {
+        var view = Window();
+        XElement Named(string name) => Assert.Single(view.Descendants(), e => (string?)e.Attribute(Xaml + "Name") == name);
+        var ready = Named("ReadyPanel");
+        Assert.Equal("Collapsed", (string?)ready.Attribute("Visibility"));
+        Assert.Equal("{StaticResource PageEmptyHost}", (string?)ready.Attribute("Style"));
+        Assert.Equal(Named("OverviewPanel").Parent, ready.Parent);
+        var button = Assert.Single(ready.Descendants(Wpf + "Button"));
+        Assert.Equal(Named("StartScanButton"), button);
+        Assert.Equal("{StaticResource PrimaryButton}", (string?)button.Attribute("Style"));
+        Assert.Equal("{Binding Texts[Analysis_Start]}", (string?)button.Attribute("Content"));
+        Assert.Equal((string?)Named("ScanButton").Attribute("Click"), (string?)button.Attribute("Click"));
+        Assert.Contains(ready.Descendants(Wpf + "TextBlock"),
+            e => (string?)e.Attribute("Text") == "{Binding Texts[Analysis_ScopeHint]}");
+    }
 
     [Fact]
     public void Distribution_progress_is_one_way_and_indeterminate_scan_does_not_invent_a_percentage()

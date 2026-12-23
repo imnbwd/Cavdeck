@@ -981,6 +981,8 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>Analyze folder</value></data>
   <data name="Analysis_Scanning" xml:space="preserve"><value>Scanning storage</value></data>
   <data name="Analysis_Ready" xml:space="preserve"><value>Start scan to analyze this location and its subfolders. LIST request charges may apply.</value></data>
+  <data name="Analysis_ReadyTitle" xml:space="preserve"><value>Analyze this location</value></data>
+  <data name="Analysis_ReadyDescription" xml:space="preserve"><value>Scan this location and its subfolders to see storage usage and find the largest files.</value></data>
   <data name="Analysis_Progress" xml:space="preserve"><value>Scanning… {0} · partial results</value></data>
   <data name="Analysis_Completed" xml:space="preserve"><value>Scan completed · {0} · {2} · {1:g}</value></data>
   <data name="Analysis_LimitedContinue" xml:space="preserve"><value>Scan paused at the segment limit. Partial results · {0} · {2} · {1:g}. Continue to finish.</value></data>

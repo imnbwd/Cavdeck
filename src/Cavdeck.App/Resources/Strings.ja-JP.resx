@@ -977,6 +977,8 @@
   <data name="Analysis_AnalyzeFolder" xml:space="preserve"><value>フォルダーを分析</value></data>
   <data name="Analysis_Scanning" xml:space="preserve"><value>ストレージをスキャン中</value></data>
   <data name="Analysis_Ready" xml:space="preserve"><value>スキャンを開始すると、この場所とサブフォルダーを分析します。LIST リクエストに料金がかかる場合があります。</value></data>
+  <data name="Analysis_ReadyTitle" xml:space="preserve"><value>この場所を分析</value></data>
+  <data name="Analysis_ReadyDescription" xml:space="preserve"><value>この場所とサブフォルダーをスキャンして、ストレージの使用状況と容量の大きいファイルを確認します。</value></data>
   <data name="Analysis_Progress" xml:space="preserve"><value>スキャン中… {0}・途中結果</value></data>
   <data name="Analysis_Completed" xml:space="preserve"><value>スキャン完了・{0}・{2}・{1:g}</value></data>
   <data name="Analysis_LimitedContinue" xml:space="preserve"><value>区間の上限で一時停止。途中結果・{0}・{2}・{1:g}。続行して完了できます。</value></data>

@@ -155,6 +155,29 @@ public sealed class StorageAnalyzerVisualLayoutTests
                 var scroll = FindChild<ScrollViewer>(largest);
                 Assert.NotNull(scroll);
                 Assert.Equal(Visibility.Collapsed, scroll.ComputedHorizontalScrollBarVisibility);
+
+                // Exercise the manual-start layout at the same window sizes and in both themes.
+                foreach (var name in new[] { "TotalsPanel", "ToolbarPanel", "LargestPanel", "SelectionActions",
+                             "StatusPanel", "ScanButton", "CopyButton", "ExportButton" })
+                    Named<FrameworkElement>(name).Visibility = Visibility.Collapsed;
+                var ready = Named<FrameworkElement>("ReadyPanel");
+                ready.Visibility = Visibility.Visible;
+                window.UpdateLayout();
+                var start = Named<Button>("StartScanButton");
+                Assert.True(start.IsVisible && start.IsEnabled);
+                Assert.True(start.ActualWidth > 0 && start.ActualHeight > 0);
+                Assert.Equal(manager.GetString("Analysis_Start", culture), start.Content);
+                var readyRect = ready.TransformToAncestor(visual).TransformBounds(new Rect(ready.RenderSize));
+                Assert.True(readyRect.Top >= 0 && readyRect.Bottom <= visual.ActualHeight + 1, "Ready panel is clipped vertically");
+                Assert.True(readyRect.Left >= 0 && readyRect.Right <= visual.ActualWidth + 1, "Ready panel is clipped horizontally");
+                Assert.InRange(Math.Abs(readyRect.Left + readyRect.Width / 2 - visual.ActualWidth / 2), 0d, 1d);
+                Assert.False(Named<Button>("ScanButton").IsVisible);
+                foreach (var dpi in new[] { 96, 120, 144, 192 })
+                {
+                    var pixels = new RenderTargetBitmap((int)Math.Ceiling(visual.ActualWidth * dpi / 96),
+                        (int)Math.Ceiling(visual.ActualHeight * dpi / 96), dpi, dpi, PixelFormats.Pbgra32);
+                    pixels.Render(visual);
+                }
             }
             finally { window.Close(); }
         });
