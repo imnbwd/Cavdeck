@@ -61,8 +61,9 @@ public sealed class NativeControlThemeTests
                 trigger.Descendants(Wpf + "Setter").Any(setter =>
                     (string?)setter.Attribute("Value") == $"{{DynamicResource {brush}}}"));
         }
-        Assert.Contains(template.Descendants(Wpf + "DataTrigger"), trigger =>
-            ((string?)trigger.Attribute("Binding"))?.Contains("FocusCue.Visible") == true &&
+        Assert.Contains(template.Descendants(Wpf + "Trigger"), trigger =>
+            (string?)trigger.Attribute("Property") == "controls:FocusCue.Visible" &&
+            (string?)trigger.Attribute("Value") == "True" &&
             trigger.Descendants(Wpf + "Setter").Any(setter =>
                 (string?)setter.Attribute("Value") == "{DynamicResource FocusBorderBrush}"));
         Assert.Contains(template.Descendants(Wpf + "Trigger"), trigger =>

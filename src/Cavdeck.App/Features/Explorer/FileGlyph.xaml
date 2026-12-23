@@ -212,9 +212,9 @@
               <Setter TargetName="Tile" Property="Background" Value="{DynamicResource HoverBrush}"/>
               <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
             </MultiTrigger>
-            <DataTrigger Binding="{Binding Path=(controls:FocusCue.Visible), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+            <Trigger Property="controls:FocusCue.Visible" Value="True">
               <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource FocusBorderBrush}"/>
-            </DataTrigger>
+            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>

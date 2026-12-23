@@ -71,9 +71,9 @@
           </BeginStoryboard>
         </Trigger.ExitActions>
       </Trigger>
-      <DataTrigger Binding="{Binding Path=(controls:FocusCue.Visible), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+      <Trigger Property="controls:FocusCue.Visible" Value="True">
         <Setter TargetName="FocusRing" Property="Opacity" Value="1"/>
-      </DataTrigger>
+      </Trigger>
       <Trigger Property="IsEnabled" Value="False">
         <Setter Property="Opacity" Value="0.45"/>
       </Trigger>

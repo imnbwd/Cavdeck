@@ -176,8 +176,9 @@ public sealed class SettingsTabLayoutTests
         Assert.Equal("2,2,2,4", (string?)ring.Attribute("Margin"));
         Assert.Equal("{DynamicResource FocusBorderBrush}", (string?)ring.Attribute("BorderBrush"));
         Assert.Equal("Collapsed", (string?)ring.Attribute("Visibility"));
-        Assert.Contains(template.Descendants(Wpf + "DataTrigger"), trigger =>
-            ((string?)trigger.Attribute("Binding"))?.Contains("FocusCue.Visible") == true);
+        Assert.Contains(template.Descendants(Wpf + "Trigger"), trigger =>
+            (string?)trigger.Attribute("Property") == "controls:FocusCue.Visible" &&
+            (string?)trigger.Attribute("Value") == "True");
     }
 
     [Fact]
