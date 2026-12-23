@@ -116,7 +116,8 @@ public sealed class CloudStorageTests
                 owned.Add(objectKey);
             }
 
-            Assert.Throws<StorageException>(() => explorer.CreateStorageAnalysis(readOnly, bucket, prefix));
+            var denied = Assert.Throws<StorageException>(() => explorer.CreateStorageAnalysis(readOnly, bucket, prefix));
+            Assert.Equal(StorageFailureKind.AccessDenied, denied.Failure.Kind);
             var session = explorer.CreateStorageAnalysis(readOnly, bucket, "");
             Assert.Equal(scope, session.Prefix);
             var analysis = await explorer.ScanStorageAsync(session, null, token);
@@ -130,24 +131,41 @@ public sealed class CloudStorageTests
             Assert.Contains(analysis.Folders, folder => folder.Prefix == marker && folder.Files == 0);
             Assert.Equal(8, analysis.SizeRanges.Sum(r => r.SizeBytes));
             Assert.Equal(2, analysis.AgeRanges.Sum(r => r.Files));
+            Assert.Equal(8, analysis.FileTypes.Sum(r => r.SizeBytes));
+            Assert.Equal(2, analysis.Folders.Sum(r => r.Files));
+            Assert.DoesNotContain(analysis.LargestFiles, file => file.Key == marker);
+
+            var (_, properties) = await explorer.GetPrefixPropertiesAsync(readOnly, bucket, "", null, token);
+            Assert.Equal(analysis.SizeBytes, properties.SizeBytes);
+            Assert.Equal(analysis.Files, properties.Files);
+            Assert.Equal(0, properties.HeadRequests);
 
             var empty = await explorer.ScanStorageAsync(explorer.CreateStorageAnalysis(readOnly, bucket, marker), null, token);
             Assert.Equal(AnalysisStatus.Completed, empty.Status);
             Assert.Equal(0, empty.Files);
             Assert.Equal(0, empty.SizeBytes);
+            var absent = await explorer.ScanStorageAsync(
+                explorer.CreateStorageAnalysis(readOnly, bucket, scope + "no-objects/"), null, token);
+            Assert.Equal(AnalysisStatus.Completed, absent.Status);
+            Assert.Equal(0, absent.Files);
+            Assert.Equal(0, absent.SizeBytes);
 
             // Exercise real provider continuation with bounded requests, without
             // uploading 1,001 objects for every ordinary cloud test.
-            var listed = new List<string>();
+            var listed = new HashSet<string>(StringComparer.Ordinal);
             string? cursor = null;
-            for (var pageNumber = 0; pageNumber < 4; pageNumber++)
+            var requests = 0;
+            do
             {
+                Assert.True(++requests <= 4, "Provider continuation did not terminate.");
                 var page = await explorer.ListExactPageAsync(readOnly, bucket, scope, true, cursor, 1, token);
-                listed.Add(Assert.Single(page.Objects).Key);
+                Assert.Empty(page.CommonPrefixes);
+                Assert.True(page.Objects.Count <= 1);
+                foreach (var item in page.Objects)
+                    Assert.True(listed.Add(item.Key), "A paginated key was returned twice.");
                 cursor = page.ContinuationToken;
-                if (string.IsNullOrEmpty(cursor)) break;
-            }
-            Assert.True(string.IsNullOrEmpty(cursor), "Provider continuation did not terminate.");
+            } while (!string.IsNullOrEmpty(cursor));
+            Assert.True(requests >= 3);
             Assert.Equal(new[] { key, marker, zero }.OrderBy(k => k, StringComparer.Ordinal),
                 listed.OrderBy(k => k, StringComparer.Ordinal));
 

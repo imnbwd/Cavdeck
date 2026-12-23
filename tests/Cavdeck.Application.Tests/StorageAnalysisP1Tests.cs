@@ -87,14 +87,15 @@ public sealed class StorageAnalysisP1Tests
         var other = Connection();
         var now = DateTimeOffset.UtcNow;
         cache.Store(connection, Report("photos/", now), now);
-        cache.Store(connection, Report("videos/", now), now);
-        cache.Store(other, Report("photos/", now), now);
+        cache.Store(connection, Report("videos/", now) with { Bucket = "other" }, now);
+        var otherReport = Report("photos/", now);
+        cache.Store(other, otherReport, now);
 
         cache.RemoveConnection(connection.Id);
 
         Assert.Null(cache.Find(connection, "assets", "photos/", now));
-        Assert.Null(cache.Find(connection, "assets", "videos/", now));
-        Assert.NotNull(cache.Find(other, "assets", "photos/", now));
+        Assert.Null(cache.Find(connection, "other", "videos/", now));
+        Assert.Same(otherReport, cache.Find(other, "assets", "photos/", now));
     }
 
     [Fact]

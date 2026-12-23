@@ -83,6 +83,10 @@ public sealed partial class ExplorerViewModel
 
     private void OpenStorageAnalyzer(StorageConnection connection, string bucket, string prefix)
     {
+        if (_disposed || _reconnectPending || _connection is not { } current || current.Id != connection.Id ||
+            new Cavdeck.Application.Connections.ConnectionChange(connection, current).RequiresReconnect)
+            return;
+
         StorageAnalyzerWindow.Open(_texts, _explorer, connection, bucket, prefix,
             confirmRoot: prefix == ObjectLayout.RootPrefix(connection), _dialogs,
             (key, file) =>
