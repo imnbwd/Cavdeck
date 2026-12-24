@@ -28,7 +28,7 @@
   <a href="https://github.com/imnbwd/Cavdeck/actions/workflows/release.yml"><img alt="Windows Release" src="https://github.com/imnbwd/Cavdeck/actions/workflows/release.yml/badge.svg"></a>
 </p>
 
-Browse buckets, drag and drop files, manage transfers, and preview content without switching cloud consoles. Cavdeck connects directly to your storage providers—no Cavdeck account or subscription required.
+Browse buckets, drag and drop files, manage transfers, preview content, and analyze storage usage without switching cloud consoles. Cavdeck connects directly to your storage providers—no Cavdeck account or subscription required.
 
 [![Cavdeck Explorer in light mode](assets/screenshots/explorer-light.png)](assets/screenshots/explorer-light.png)
 
@@ -37,9 +37,9 @@ Browse buckets, drag and drop files, manage transfers, and preview content witho
 - **Connect to your storage.** Manage Amazon S3, Cloudflare R2, MinIO, and custom S3-compatible endpoints side by side. Save multiple connections, test credentials, and optionally limit access to a specific bucket or prefix.
 - **Manage object metadata.** View HTTP and custom metadata on all four connection types. Edit supported objects using guarded server-side copies on AWS S3, R2 and MinIO; protected objects, unknown providers and objects over 5 GiB remain read-only. Metadata-only concurrent changes may not be detectable; storage charges and version changes may apply.
 - **Inspect folder properties.** Calculate current-object size, file count, and logical subfolder count on demand, including bucket roots and multi-selection. Cancel large scans or copy completed results.
-- **Analyze storage space.** Inspect folder and file-type distributions, compare size and last-modified ranges, explore a treemap, and filter the 100 largest current objects or scanned folder groups. Open results in Explorer or drill into a folder. Analysis runs on demand with cancellation, explicit continuation, short-lived in-memory reuse and JSON or CSV export. (Available in builds after v1.5.0.) A complete report may be reused for up to five minutes (four scopes in memory, at most 10,000 groups per cached report); Rescan always refreshes. The treemap shows at most 24 leading groups plus an aggregate of remaining positive groups. Filters never issue new LIST requests and do not alter report totals. CSV includes scope, timestamps and status on every row; spreadsheet-like names are escaped to prevent formula execution. Use JSON for exact object keys.
+- **Analyze storage space.** Explore folder and file-type distributions, interactive treemaps, file size and last-modified ranges, and the 100 largest objects. Filter results, drill into folders, locate objects in Explorer, and export JSON or CSV reports.
 - **Browse and organize.** Explore buckets with tabs and breadcrumbs, switch between detailed lists and icon views, and quickly find objects with sorting and search. Create folders or text files, rename objects, and remove items with confirmation.
-- **Manage transfers.** Upload files or folders by dragging and dropping, and download individual objects or entire folders. Monitor concurrent transfers, including progress, pause, resume, retry, and failure details. In 1.6 builds, reveal successfully downloaded files directly in Windows File Explorer.
+- **Manage transfers.** Upload files or folders by dragging and dropping, and download individual objects or entire folders. Monitor concurrent transfers, including progress, pause, resume, retry, and failure details. Reveal successfully downloaded files directly in Windows File Explorer.
 - **Copy and move files.** Use familiar clipboard shortcuts or **Copy to…** to work within or across connections and buckets. Choose **Skip**, **Keep Both**, or **Overwrite** for conflicts, and track cross-connection operations in **Transfers**.
 - **Preview and edit.** Preview text, images, PDFs, audio, and video in Cavdeck. Browse image thumbnails, zoom and pan photos, navigate between images, or play media with familiar controls. Edit text with overwrite safeguards, inspect object details, and create sharing links where supported.
 - **Work with confidence.** Configure read-only access or restrict a connection to a bucket or key prefix. Review confirmations before destructive operations, with additional verification for cross-connection moves.
@@ -75,9 +75,9 @@ Browse buckets, drag and drop files, manage transfers, and preview content witho
 
 ## Installation
 
-**Windows x64:** Download releases from the official [GitHub Releases](https://github.com/imnbwd/Cavdeck/releases) page, or [build Cavdeck from source](#building-from-source). Release availability depends on what has been published to that page.
+**Windows x64:** Download the [latest stable release](https://github.com/imnbwd/Cavdeck/releases/latest) from GitHub, or [build Cavdeck from source](#building-from-source).
 
-When available, choose:
+Choose:
 
 - **`Cavdeck-<version>-Setup.exe`** — recommended installer.
 - **`Cavdeck-<version>.msi`** — alternative with per-user or per-machine installation.
@@ -100,11 +100,13 @@ Use least-privilege credentials and read-only mode when you do not need to modif
 - Renaming, moving, or deleting a folder can affect many objects. Review the confirmation details before proceeding.
 - Broader searches may require additional requests and continuation.
 
-### Storage analysis (1.6 builds)
+### Storage analysis
 
 - Right-click a bucket or folder and choose **Analyze storage**. For a bucket root, confirm the initial scan; folder scans start automatically unless a complete cached report is available.
 - Switch between overview, treemap, detailed distributions and largest files. In Overview and Largest files, press **Ctrl+F** to filter the observed results, **Esc** to clear the filter, or **Enter** on a selected table row to locate it in Cavdeck.
-- **Copy summary** copies the scope, totals and scan status. **Export report** saves the full scanned report, not just visible or filtered rows. Check the scan status before interpreting partial totals.
+- **Copy summary** copies the scope, totals and scan status. **Export report** saves the full scanned report, not just visible or filtered rows. Check the scan status before interpreting partial totals. CSV neutralizes spreadsheet formulas in object names; use JSON for exact keys.
+- Scans are read-only and support cancellation and explicit continuation. They cover current objects, not historical versions, incomplete multipart uploads or billed storage. LIST request charges may apply.
+- Completed reports may be reused for up to five minutes (four scopes in memory, at most 10,000 groups per cached report); **Rescan** always refreshes. The treemap displays up to 24 leading groups and aggregates remaining positive groups. Filtering does not issue new LIST requests or change report totals.
 
 ### Copying and moving across connections
 
@@ -130,7 +132,7 @@ Use least-privilege credentials and read-only mode when you do not need to modif
 
 ## Windows CLI
 
-Use the standalone `cavdeck.exe` to manage saved connections, search and manage objects, sign download links, and inspect or resume transfers. Use `cavdeck object metadata` to inspect detailed object properties and HTTP and custom metadata, or `cavdeck du` to calculate current-object storage usage by bucket or prefix. Both commands are read-only and support JSON output. In builds after v1.5.0, `cavdeck analyze` also reports folder and file-type distribution and the largest objects. The CLI shares connections with the desktop app and keeps its transfer history separate. Download the versioned `Cavdeck-Cli-<version>-win-x64.zip` from [GitHub Releases](https://github.com/imnbwd/Cavdeck/releases); the Windows CI also tests the standalone ZIP. See the [CLI guide](docs/cli.md) for installation, PowerShell examples, and provider limits.
+Use the standalone `cavdeck.exe` to manage saved connections, search and manage objects, sign download links, and inspect or resume transfers. Use `cavdeck object metadata` for detailed object metadata, `cavdeck du` for storage totals, or `cavdeck analyze` for folder, file-type, size and age distributions and the largest objects. All three commands are read-only and support JSON output. The CLI shares connections with the desktop app and keeps its transfer history separate. Download the versioned `Cavdeck-Cli-<version>-win-x64.zip` from [GitHub Releases](https://github.com/imnbwd/Cavdeck/releases); the Windows CI also tests the standalone ZIP. See the [CLI guide](docs/cli.md) for installation, PowerShell examples, and provider limits.
 
 ## Building from source
 
