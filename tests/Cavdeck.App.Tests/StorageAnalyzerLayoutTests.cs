@@ -140,6 +140,52 @@ public sealed class StorageAnalyzerLayoutTests
     }
 
     [Fact]
+    public void Table_frames_are_flush_and_only_fixed_distribution_tables_use_content_height()
+    {
+        var view = Window();
+        XElement Named(string name) => Assert.Single(view.Descendants(), e => (string?)e.Attribute(Xaml + "Name") == name);
+        var panelStyle = Assert.Single(view.Descendants(Wpf + "Style"), e => (string?)e.Attribute(Xaml + "Key") == "AnalysisTablePanel");
+        Assert.Contains(panelStyle.Elements(Wpf + "Setter"), e =>
+            (string?)e.Attribute("Property") == "Padding" && (string?)e.Attribute("Value") == "0");
+        foreach (var name in new[] { "FolderGrid", "TypeGrid", "SizeRangeGrid", "AgeRangeGrid", "LargestGrid" })
+        {
+            var grid = Named(name);
+            Assert.Null(grid.Attribute("Margin"));
+            Assert.Equal("{StaticResource AnalysisTablePanel}", (string?)grid.Parent!.Parent!.Attribute("Style"));
+        }
+        Assert.Null(Named("OverviewPanel").Attribute("VerticalAlignment"));
+        Assert.Equal("Top", (string?)Named("BreakdownPanel").Attribute("VerticalAlignment"));
+        Assert.Equal("12", (string?)Named("MapPanel").Attribute("Padding"));
+        foreach (var name in new[] { "FolderLimitPanel", "LargestCountPanel" })
+        {
+            Assert.Equal("Collapsed", (string?)Named(name).Attribute("Visibility"));
+            Assert.Equal("{StaticResource AnalysisTableFooter}", (string?)Named(name).Attribute("Style"));
+        }
+    }
+
+    [Fact]
+    public void Status_strip_keeps_the_full_scan_status_and_visible_scope_summary_with_accessible_details()
+    {
+        var view = Window();
+        XElement Named(string name) => Assert.Single(view.Descendants(), e => (string?)e.Attribute(Xaml + "Name") == name);
+        var status = Named("StatusPanel");
+        Assert.Equal(Wpf + "Border", status.Name);
+        Assert.Equal("0,1,0,0", (string?)status.Attribute("BorderThickness"));
+        Assert.Equal("32", (string?)status.Attribute("MinHeight"));
+        Assert.Null(status.Attribute("Margin"));
+        Assert.Contains(Named("ScanProgress"), status.Descendants());
+        Assert.Equal("Wrap", (string?)Named("StatusText").Attribute("TextWrapping"));
+        Assert.Equal("Polite", (string?)Named("StatusText").Attribute("AutomationProperties.LiveSetting"));
+        Assert.Equal("{Binding Texts[Analysis_ScopeSummary]}", (string?)Named("ScopeSummaryText").Attribute("Text"));
+        var details = Named("ScopeDetailsButton");
+        Assert.Equal("ScopeDetails_Click", (string?)details.Attribute("Click"));
+        Assert.Equal("{Binding Texts[Analysis_ScopeDetails]}", (string?)details.Attribute("AutomationProperties.Name"));
+        Assert.Equal("{Binding Texts[FolderProperties_Hint]}", (string?)details.Attribute("AutomationProperties.HelpText"));
+        Assert.Contains(status.Descendants(Wpf + "ToolTip").Descendants(Wpf + "TextBlock"), e =>
+            (string?)e.Attribute("Text") == "{Binding Texts[FolderProperties_Hint]}");
+    }
+
+    [Fact]
     public void Analysis_is_read_only_and_has_explicit_navigation_and_export_actions()
     {
         var view = Window();

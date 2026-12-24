@@ -16,6 +16,29 @@
         <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
       </Style>
+      <!-- Data panels own their frame, not an additional inset around the native file-list grid. -->
+      <Style x:Key="AnalysisTablePanel" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+      </Style>
+      <Style x:Key="AnalysisTableTitle" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="12,10,12,8"/>
+      </Style>
+      <Style x:Key="AnalysisTableFooter" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+      </Style>
+      <Style x:Key="AnalysisFooterText" TargetType="TextBlock" BasedOn="{StaticResource AnalysisLabel}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}"/>
+      </Style>
       <Style x:Key="AnalysisValue" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
         <Setter Property="FontSize" Value="26"/>
@@ -100,12 +123,12 @@
       </DataTemplate>
     </ResourceDictionary>
   </controls:AppWindow.Resources>
-  <Grid Background="{DynamicResource WindowBackgroundBrush}" Margin="20,12,20,14">
+  <Grid Background="{DynamicResource WindowBackgroundBrush}">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
-    <Grid x:Name="HeaderLayout" Margin="0,0,0,12" SizeChanged="HeaderLayout_SizeChanged">
+    <Grid x:Name="HeaderLayout" Margin="20,12,20,12" SizeChanged="HeaderLayout_SizeChanged">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <StackPanel x:Name="ScopePanel" VerticalAlignment="Center" Margin="0,0,16,0">
@@ -128,7 +151,7 @@
       </WrapPanel>
     </Grid>
     <Border x:Name="TotalsPanel" Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
-            BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="0,0,0,12">
+            BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="20,0,20,12">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
         <StackPanel>
@@ -145,7 +168,7 @@
         </StackPanel>
       </Grid>
     </Border>
-    <StackPanel x:Name="ToolbarPanel" Grid.Row="2" Margin="0,0,0,8">
+    <StackPanel x:Name="ToolbarPanel" Grid.Row="2" Margin="20,0,20,8">
       <DockPanel LastChildFill="True">
         <Border DockPanel.Dock="Right" x:Name="MetricButtons" VerticalAlignment="Top" Margin="8,0,0,0"
                 Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource BorderBrush}"
@@ -177,7 +200,7 @@
         </Button>
       </Grid>
     </StackPanel>
-    <Grid Grid.Row="3">
+    <Grid Grid.Row="3" Margin="20,0,20,8">
       <StackPanel x:Name="ReadyPanel" Style="{StaticResource PageEmptyHost}" MaxWidth="480"
                   TextBlock.TextAlignment="Center" Visibility="Collapsed">
         <Border Style="{StaticResource PageEmptyIcon}">
@@ -195,10 +218,10 @@
       </StackPanel>
       <Grid x:Name="OverviewPanel">
         <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
-        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" Padding="12">
+        <Border Style="{StaticResource AnalysisTablePanel}">
           <Grid>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <TextBlock Text="{Binding Texts[Analysis_FolderDistribution]}" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Texts[Analysis_FolderDistribution]}" Style="{StaticResource AnalysisTableTitle}"/>
             <DataGrid x:Name="FolderGrid" Grid.Row="1" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_FolderDistribution]}"
                       SelectionChanged="SelectionChanged" MouseDoubleClick="Folder_DoubleClick">
               <DataGrid.Columns>
@@ -207,13 +230,15 @@
                 <DataGridTextColumn x:Name="FolderValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
-            <TextBlock x:Name="FolderLimitText" Grid.Row="2" Style="{StaticResource AnalysisLabel}" Margin="0,7,0,0" Visibility="Collapsed"/>
+            <Border x:Name="FolderLimitPanel" Grid.Row="2" Style="{StaticResource AnalysisTableFooter}" Visibility="Collapsed">
+              <TextBlock x:Name="FolderLimitText" Style="{StaticResource AnalysisFooterText}"/>
+            </Border>
           </Grid>
         </Border>
-        <Border Grid.Column="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" Padding="12">
+        <Border Grid.Column="2" Style="{StaticResource AnalysisTablePanel}">
           <Grid>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <TextBlock Text="{Binding Texts[Analysis_TypeDistribution]}" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Texts[Analysis_TypeDistribution]}" Style="{StaticResource AnalysisTableTitle}"/>
             <DataGrid x:Name="TypeGrid" Grid.Row="1" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_TypeDistribution]}">
               <DataGrid.Columns>
                 <DataGridTextColumn x:Name="TypeNameColumn" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="85" SortMemberPath="Name"/>
@@ -221,7 +246,9 @@
                 <DataGridTextColumn x:Name="TypeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="90" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
-            <TextBlock Grid.Row="2" Text="{Binding Texts[Analysis_TypeHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,8,0,0"/>
+            <Border Grid.Row="2" Style="{StaticResource AnalysisTableFooter}">
+              <TextBlock Text="{Binding Texts[Analysis_TypeHint]}" Style="{StaticResource AnalysisFooterText}"/>
+            </Border>
           </Grid>
         </Border>
       </Grid>
@@ -239,12 +266,12 @@
           </Grid>
         </Grid>
       </Border>
-      <Grid x:Name="BreakdownPanel" Visibility="Collapsed">
+      <Grid x:Name="BreakdownPanel" Visibility="Collapsed" VerticalAlignment="Top">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+        <Border Style="{StaticResource AnalysisTablePanel}">
           <Grid>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <TextBlock Text="{Binding Texts[Analysis_SizeDistribution]}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <TextBlock Text="{Binding Texts[Analysis_SizeDistribution]}" Style="{StaticResource AnalysisTableTitle}"/>
             <DataGrid x:Name="SizeRangeGrid" Grid.Row="1" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_SizeDistribution]}">
               <DataGrid.Columns>
                 <DataGridTextColumn x:Name="SizeRangeNameColumn" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="90"/>
@@ -252,13 +279,15 @@
                 <DataGridTextColumn x:Name="SizeRangeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
-            <TextBlock Grid.Row="2" Text="{Binding Texts[Analysis_SizeUnitHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,8,0,0"/>
+            <Border Grid.Row="2" Style="{StaticResource AnalysisTableFooter}">
+              <TextBlock Text="{Binding Texts[Analysis_SizeUnitHint]}" Style="{StaticResource AnalysisFooterText}"/>
+            </Border>
           </Grid>
         </Border>
-        <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+        <Border Grid.Column="2" Style="{StaticResource AnalysisTablePanel}">
           <Grid>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <TextBlock Text="{Binding Texts[Analysis_AgeDistribution]}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <TextBlock Text="{Binding Texts[Analysis_AgeDistribution]}" Style="{StaticResource AnalysisTableTitle}"/>
             <DataGrid x:Name="AgeRangeGrid" Grid.Row="1" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_AgeDistribution]}">
               <DataGrid.Columns>
                 <DataGridTextColumn x:Name="AgeRangeNameColumn" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="90"/>
@@ -266,27 +295,31 @@
                 <DataGridTextColumn x:Name="AgeRangeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
-            <TextBlock Grid.Row="2" Text="{Binding Texts[Analysis_AgeHint]}" Style="{StaticResource AnalysisLabel}" Margin="0,8,0,0"/>
+            <Border Grid.Row="2" Style="{StaticResource AnalysisTableFooter}">
+              <TextBlock Text="{Binding Texts[Analysis_AgeHint]}" Style="{StaticResource AnalysisFooterText}"/>
+            </Border>
           </Grid>
         </Border>
       </Grid>
-      <Border x:Name="LargestPanel" Visibility="Collapsed" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-              CornerRadius="6" Background="{DynamicResource SurfaceBrush}" Padding="12">
+      <Border x:Name="LargestPanel" Visibility="Collapsed" Style="{StaticResource AnalysisTablePanel}"
+              SizeChanged="LargestPanel_SizeChanged">
         <Grid>
           <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <DataGrid x:Name="LargestGrid" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_LargestFiles]}"
-                  SelectionChanged="SelectionChanged" MouseDoubleClick="File_DoubleClick">
-          <DataGrid.Columns>
-            <DataGridTemplateColumn x:Name="KeyColumn" CellTemplate="{StaticResource AnalysisFileKeyCell}" Width="*" MinWidth="200" SortMemberPath="Key"/>
-            <DataGridTextColumn x:Name="FileSizeColumn" Binding="{Binding Size, Mode=OneWay}" Width="130" SortMemberPath="SizeBytes" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
-            <DataGridTextColumn x:Name="ModifiedColumn" Binding="{Binding Modified, Mode=OneWay}" Width="190" SortMemberPath="LastModified"/>
-          </DataGrid.Columns>
-        </DataGrid>
-          <TextBlock x:Name="LargestCountText" Grid.Row="1" Style="{StaticResource AnalysisLabel}" Margin="0,8,0,0"/>
+          <DataGrid x:Name="LargestGrid" Style="{StaticResource AnalysisGrid}" AutomationProperties.Name="{Binding Texts[Analysis_LargestFiles]}"
+                    SelectionChanged="SelectionChanged" MouseDoubleClick="File_DoubleClick">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn x:Name="KeyColumn" CellTemplate="{StaticResource AnalysisFileKeyCell}" Width="*" MinWidth="200" SortMemberPath="Key"/>
+              <DataGridTextColumn x:Name="FileSizeColumn" Binding="{Binding Size, Mode=OneWay}" Width="130" SortMemberPath="SizeBytes" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
+              <DataGridTextColumn x:Name="ModifiedColumn" Binding="{Binding Modified, Mode=OneWay}" Width="190" SortMemberPath="LastModified"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <Border x:Name="LargestCountPanel" Grid.Row="1" Style="{StaticResource AnalysisTableFooter}" Visibility="Collapsed">
+            <TextBlock x:Name="LargestCountText" Style="{StaticResource AnalysisFooterText}"/>
+          </Border>
         </Grid>
       </Border>
     </Grid>
-    <Grid x:Name="SelectionActions" Grid.Row="4" Margin="0,8,0,6" MinHeight="{DynamicResource ControlHeight}">
+    <Grid x:Name="SelectionActions" Grid.Row="4" Margin="20,0,20,8" MinHeight="{DynamicResource ControlHeight}">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Grid Margin="0,0,12,0" VerticalAlignment="Center">
         <TextBlock x:Name="SelectionPrompt" Style="{StaticResource AnalysisLabel}" TextTrimming="CharacterEllipsis"/>
@@ -308,16 +341,34 @@
                 Click="Open_Click" IsEnabled="False"/>
       </WrapPanel>
     </Grid>
-    <StackPanel x:Name="StatusPanel" Grid.Row="5">
-      <ProgressBar x:Name="ScanProgress" IsIndeterminate="True" Height="4" Visibility="Collapsed"
-                   Style="{StaticResource ThemedProgressBar}" AutomationProperties.Name="{Binding Texts[Analysis_Scanning]}"/>
-      <TextBlock x:Name="StatusText" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap"
-                 Margin="0,6,0,4" AutomationProperties.LiveSetting="Polite"/>
-      <TextBlock Text="{Binding Texts[Analysis_ScopeHint]}" Style="{StaticResource AnalysisLabel}">
-        <TextBlock.ToolTip>
-          <ToolTip><TextBlock Text="{Binding Texts[FolderProperties_Hint]}" TextWrapping="Wrap" MaxWidth="480"/></ToolTip>
-        </TextBlock.ToolTip>
-      </TextBlock>
-    </StackPanel>
+    <!-- Match the shell status strip. Keep complete operational text and a concise, always visible scope/cost hint. -->
+    <Border x:Name="StatusPanel" Grid.Row="5" Background="{DynamicResource WindowBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,3" MinHeight="32">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <ProgressBar x:Name="ScanProgress" IsIndeterminate="True" Height="4" Visibility="Collapsed" Margin="0,0,0,4"
+                     Style="{StaticResource ThemedProgressBar}" AutomationProperties.Name="{Binding Texts[Analysis_Scanning]}"/>
+        <Grid Grid.Row="1">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock x:Name="StatusText" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap"
+                     FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center" Margin="0,0,12,0"
+                     AutomationProperties.LiveSetting="Polite"/>
+          <Grid x:Name="ScopeStatus" Grid.Column="1" MaxWidth="340" VerticalAlignment="Center">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Grid.ToolTip>
+              <ToolTip><TextBlock Text="{Binding Texts[FolderProperties_Hint]}" TextWrapping="Wrap" MaxWidth="480"/></ToolTip>
+            </Grid.ToolTip>
+            <Button x:Name="ScopeDetailsButton" Style="{StaticResource IconButton}" Click="ScopeDetails_Click"
+                    Width="24" Height="24" MinWidth="0" MinHeight="0" Margin="0,0,4,0"
+                    Foreground="{DynamicResource MutedTextBrush}" AutomationProperties.Name="{Binding Texts[Analysis_ScopeDetails]}"
+                    AutomationProperties.HelpText="{Binding Texts[FolderProperties_Hint]}">
+              <Path Style="{StaticResource IconGlyph}" Data="{StaticResource IconInfo}"/>
+            </Button>
+            <TextBlock x:Name="ScopeSummaryText" Grid.Column="1" Text="{Binding Texts[Analysis_ScopeSummary]}"
+                       Style="{StaticResource AnalysisFooterText}" VerticalAlignment="Center"/>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
   </Grid>
 </controls:AppWindow>

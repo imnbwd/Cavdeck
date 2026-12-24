@@ -36,8 +36,10 @@ public sealed class StorageAnalyzerVisualLayoutTests(WpfApplicationTestHost host
 
     [Theory]
     [InlineData("Light", "en-US", 1100, 760)]
+    [InlineData("Light", "zh-CN", 1100, 760)]
     [InlineData("Dark", "de-DE", 760, 560)]
-    public void Toolbar_and_selection_summary_fit_the_real_markup_and_rasterize_at_common_scales(
+    [InlineData("Dark", "ja-JP", 760, 560)]
+    public void Analyzer_views_fit_the_real_markup_and_rasterize_at_common_scales(
         string theme, string language, double width, double height)
     {
         host.Run(theme, _ =>
@@ -78,6 +80,12 @@ public sealed class StorageAnalyzerVisualLayoutTests(WpfApplicationTestHost host
             window.WindowStyle = WindowStyle.None;
             T Named<T>(string name) where T : FrameworkElement => (T)window.FindName(name);
             var footer = Named<Grid>("SelectionActions");
+            var status = Named<Border>("StatusPanel");
+            var statusText = Named<TextBlock>("StatusText");
+            var scanDate = new DateTime(2026, 12, 24, 17, 0, 0);
+            var completed = string.Format(culture, manager.GetString("Analysis_Completed", culture)!,
+                "1 LIST", scanDate, "0.49 s");
+            statusText.Text = completed;
             Named<FrameworkElement>("SelectionPrompt").Visibility = Visibility.Collapsed;
             Named<FrameworkElement>("SelectionSummary").Visibility = Visibility.Visible;
             Named<TextBlock>("SelectionName").Text = "very-long-folder-name/" + new string('x', 240);
@@ -120,10 +128,38 @@ public sealed class StorageAnalyzerVisualLayoutTests(WpfApplicationTestHost host
                 Assert.Equal(Named<Button>("SizeMetric").ActualHeight, Named<Button>("CountMetric").ActualHeight);
                 Assert.True(metric.ActualWidth > 0);
                 Assert.True(Named<FrameworkElement>("OverviewPanel").ActualHeight > 0);
+                AssertFlushGrid(Named<DataGrid>("FolderGrid"));
+                AssertFlushGrid(Named<DataGrid>("TypeGrid"));
+                var visual = (FrameworkElement)window.Content;
+
+                void AssertStatusFits()
+                {
+                    var region = status.TransformToAncestor(visual).TransformBounds(new Rect(status.RenderSize));
+                    Assert.InRange(Math.Abs(region.Left), 0d, 1d);
+                    Assert.InRange(Math.Abs(region.Right - visual.ActualWidth), 0d, 1d);
+                    Assert.InRange(Math.Abs(region.Bottom - visual.ActualHeight), 0d, 1d);
+                    var textRect = statusText.TransformToAncestor(status).TransformBounds(new Rect(statusText.RenderSize));
+                    var scope = Named<FrameworkElement>("ScopeStatus");
+                    var scopeRect = scope.TransformToAncestor(status).TransformBounds(new Rect(scope.RenderSize));
+                    Assert.True(textRect.Width > 0 && textRect.Height > 0);
+                    Assert.True(textRect.Right <= scopeRect.Left + 1, "Status text overlaps scope information");
+                    Assert.True(scopeRect.Right <= status.ActualWidth + 1 && scopeRect.Bottom <= status.ActualHeight + 1);
+                    Assert.True(Named<Button>("ScopeDetailsButton").ActualWidth > 0);
+                    Assert.Equal(manager.GetString("Analysis_ScopeSummary", culture), Named<TextBlock>("ScopeSummaryText").Text);
+                }
+                AssertStatusFits();
+                if (width >= 1100)
+                    Assert.InRange(status.ActualHeight, 32d, 36d);
+                // Longer partial-report messages may wrap, but must not cover the scope or disappear.
+                statusText.Text = string.Format(culture, manager.GetString("Analysis_LimitedContinue", culture)!,
+                    "125 LIST", scanDate, "48.3 s") + " · " + manager.GetString("Analysis_Cached", culture);
+                window.UpdateLayout();
+                AssertStatusFits();
+                statusText.Text = completed;
+                window.UpdateLayout();
 
                 // Rasterization at typical scale factors is not a per-monitor DPI test,
                 // but catches rendering failures while exercising the real resource dictionaries.
-                var visual = (FrameworkElement)window.Content;
                 foreach (var dpi in new[] { 96, 120, 144, 192 })
                 {
                     var pixels = new RenderTargetBitmap((int)Math.Ceiling(visual.ActualWidth * dpi / 96),
@@ -134,7 +170,31 @@ public sealed class StorageAnalyzerVisualLayoutTests(WpfApplicationTestHost host
                     Assert.True(pixel[3] > 0, "The analyzer surface was not rendered");
                 }
                 Named<FrameworkElement>("OverviewPanel").Visibility = Visibility.Collapsed;
+                var breakdown = Named<Grid>("BreakdownPanel");
+                breakdown.Visibility = Visibility.Visible;
+                footer.Visibility = Visibility.Collapsed;
+                Named<FrameworkElement>("FilterPanel").Visibility = Visibility.Collapsed;
+                var bins = Enumerable.Range(0, 6).Select(i => new
+                    { Name = $"Range {i}", Value = "120 MB", Share = 16.7, ShareText = "16.7%" }).ToArray();
+                var sizeGrid = Named<DataGrid>("SizeRangeGrid");
+                var ageGrid = Named<DataGrid>("AgeRangeGrid");
+                sizeGrid.ItemsSource = ageGrid.ItemsSource = bins;
+                window.UpdateLayout();
+                AssertFlushGrid(sizeGrid);
+                AssertFlushGrid(ageGrid);
+                var available = ((FrameworkElement)breakdown.Parent).ActualHeight;
+                Assert.True(breakdown.ActualHeight > 0 && breakdown.ActualHeight <= available + 1);
+                if (width >= 1100)
+                    Assert.True(breakdown.ActualHeight < available - 16, "Fixed bins should not stretch to fill the workspace");
+                AssertStatusFits();
+
+                breakdown.Visibility = Visibility.Collapsed;
                 Named<FrameworkElement>("LargestPanel").Visibility = Visibility.Visible;
+                footer.Visibility = Visibility.Visible;
+                Named<FrameworkElement>("FilterPanel").Visibility = Visibility.Visible;
+                Named<FrameworkElement>("LargestCountPanel").Visibility = Visibility.Visible;
+                Named<TextBlock>("LargestCountText").Text = string.Format(culture,
+                    manager.GetString("Analysis_FilterLargest", culture)!, 1, 1, 1);
                 Named<FrameworkElement>("MetricButtons").Visibility = Visibility.Collapsed;
                 Named<FrameworkElement>("AnalyzeFolderButton").Visibility = Visibility.Collapsed;
                 Named<Button>("OverviewTab").Style = (Style)window.FindResource("AnalysisChoice");
@@ -146,7 +206,8 @@ public sealed class StorageAnalyzerVisualLayoutTests(WpfApplicationTestHost host
                         IconKind = FileIconKind.Default, Size = "120 MB", Modified = "2026-12-22" }
                 };
                 window.UpdateLayout();
-                Assert.True(largest.ActualHeight > 0);
+                AssertFlushGrid(largest);
+                AssertStatusFits();
                 var scroll = FindChild<ScrollViewer>(largest);
                 Assert.NotNull(scroll);
                 Assert.Equal(Visibility.Collapsed, scroll.ComputedHorizontalScrollBarVisibility);
@@ -176,6 +237,16 @@ public sealed class StorageAnalyzerVisualLayoutTests(WpfApplicationTestHost host
             }
             finally { window.Close(); }
         });
+    }
+
+    private static void AssertFlushGrid(DataGrid grid)
+    {
+        var panel = Assert.IsType<Border>(((FrameworkElement)grid.Parent).Parent);
+        Assert.Equal(new Thickness(0), panel.Padding);
+        var rect = grid.TransformToAncestor(panel).TransformBounds(new Rect(grid.RenderSize));
+        Assert.True(rect.Height > 0);
+        Assert.InRange(Math.Abs(rect.Left - panel.BorderThickness.Left), 0d, 1d);
+        Assert.InRange(Math.Abs(rect.Right - (panel.ActualWidth - panel.BorderThickness.Right)), 0d, 1d);
     }
 
     private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject

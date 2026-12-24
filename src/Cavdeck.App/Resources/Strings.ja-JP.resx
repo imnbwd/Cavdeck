@@ -1044,4 +1044,6 @@
   <data name="Analysis_SelectFolder" xml:space="preserve"><value>フォルダーを選択して操作を表示します。</value></data>
   <data name="Analysis_SelectFile" xml:space="preserve"><value>ファイルを選択して操作を表示します。</value></data>
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>現在のオブジェクトのみ。過去のバージョンや未完了のアップロードは除外。リクエストには料金がかかる場合があります。</value></data>
+  <data name="Analysis_ScopeSummary" xml:space="preserve"><value>現在のオブジェクトのみ・リクエストは有料の場合あり</value></data>
+  <data name="Analysis_ScopeDetails" xml:space="preserve"><value>スキャン範囲と料金の説明</value></data>
 </root>

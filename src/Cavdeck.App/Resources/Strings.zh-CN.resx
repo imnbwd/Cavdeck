@@ -1048,4 +1048,6 @@
   <data name="Analysis_SelectFolder" xml:space="preserve"><value>选择文件夹以查看可用操作。</value></data>
   <data name="Analysis_SelectFile" xml:space="preserve"><value>选择文件以查看可用操作。</value></data>
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>仅统计当前对象，不含历史版本或未完成的上传。请求可能产生费用。</value></data>
+  <data name="Analysis_ScopeSummary" xml:space="preserve"><value>仅当前对象 · 请求可能计费</value></data>
+  <data name="Analysis_ScopeDetails" xml:space="preserve"><value>扫描范围与费用说明</value></data>
 </root>
