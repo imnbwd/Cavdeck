@@ -1,8 +1,8 @@
 # Cavdeck CLI User Guide
 
-Cavdeck CLI lets you manage S3-compatible storage from PowerShell or another Windows terminal. You can list buckets, upload and download files, search objects, copy or move data between connections, create download links, and inspect or resume transfer runs.
+Cavdeck CLI lets you manage S3-compatible storage from PowerShell or another Windows terminal. You can list buckets, upload and download files, search objects, analyze storage usage, copy or move data between connections, create download links, and inspect or resume transfer runs.
 
-**Platform:** Windows x64. **Version covered:** Cavdeck CLI 1.5.0, plus storage analysis in upcoming 1.6 builds. **Command:** `cavdeck`.
+**Platform:** Windows x64. **Version covered:** Cavdeck CLI 1.6.0. **Command:** `cavdeck`.
 
 The CLI and Cavdeck Desktop use the same saved connections **when run as the same Windows user**, but maintain separate transfer queues and history. The CLI does not require the desktop window to be open. Its help, messages, and errors are in English; Unicode connection names, paths, and object keys are supported.
 
@@ -25,7 +25,7 @@ The CLI and Cavdeck Desktop use the same saved connections **when run as the sam
 
 ### Option A: Desktop + CLI (recommended)
 
-Download **Cavdeck-1.5.0-Setup.exe** or **Cavdeck-1.5.0.msi** from the [official GitHub Releases](https://github.com/imnbwd/Cavdeck/releases/tag/v1.5.0). Both install the desktop app and CLI for the current Windows user and add the installed CLI directory to the **user PATH**.
+Download **Cavdeck-1.6.0-Setup.exe** or **Cavdeck-1.6.0.msi** from the [official GitHub Releases](https://github.com/imnbwd/Cavdeck/releases/tag/v1.6.0). Both install the desktop app and CLI for the current Windows user and add the installed CLI directory to the **user PATH**.
 
 Open a **new** PowerShell or terminal window after installation:
 
@@ -39,7 +39,7 @@ The normal Setup.exe location is `%LOCALAPPDATA%\Cavdeck\current\cli\cavdeck.exe
 
 ### Option B: CLI-only ZIP
 
-Download **Cavdeck-Cli-1.5.0-win-x64.zip** from the same release, extract **all** files into one directory, and run:
+Download **Cavdeck-Cli-1.6.0-win-x64.zip** from the same release, extract **all** files into one directory, and run:
 
 ```powershell
 # From the extracted directory:
@@ -56,8 +56,9 @@ The ZIP can be used without Cavdeck Desktop. In that case, use `cavdeck connecti
 Release installers are currently **not code-signed**; Windows may display an Unknown Publisher or SmartScreen warning. Download only from the official release and compare the SHA-256 result with that release's checksum table or `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash '.\Cavdeck-1.5.0-Setup.exe' -Algorithm SHA256
-Get-FileHash '.\Cavdeck-Cli-1.5.0-win-x64.zip' -Algorithm SHA256
+Get-FileHash '.\Cavdeck-1.6.0-Setup.exe' -Algorithm SHA256
+Get-FileHash '.\Cavdeck-1.6.0.msi' -Algorithm SHA256
+Get-FileHash '.\Cavdeck-Cli-1.6.0-win-x64.zip' -Algorithm SHA256
 ```
 
 ### Updates and running commands
@@ -239,7 +240,7 @@ Use `cavdeck object <command>` for the grouped form, or its top-level alias wher
 | `object stat` / `stat` | `<s3-uri> -c <connection>` | Show basic object properties |
 | `object metadata` | `<object-uri> -c <connection>` | Show detailed object properties and HTTP and custom metadata |
 | `object du` / `du` | `<bucket-or-prefix-uri> -c <connection>` | Count current objects and their bytes across all pages |
-| `object analyze` / `analyze` | `<bucket-or-prefix-uri> -c <connection>` | Analyze folder and file type distributions and largest objects (development builds after 1.5.0) |
+| `object analyze` / `analyze` | `<bucket-or-prefix-uri> -c <connection>` | Analyze folder, file type, size and age distributions and the largest objects |
 | `object search` / `search` | `<query> --in <s3-uri> -c <connection> [--match name\|key-prefix] [--page-token <token>]` | Search keys under a prefix |
 | `object mkdir` / `mkdir` | `<s3-prefix/> -c <connection>` | Create a directory marker |
 | `object copy` / `cp` | `<source-uri> <dest-uri>` + connection selection, `[--recursive] [--on-conflict <policy>] [--yes]` | Copy objects |
@@ -255,7 +256,7 @@ Use `cavdeck object <command>` for the grouped form, or its top-level alias wher
 
 **Capacity.** `du` scans all pages of the exact S3 key prefix. Use `s3://bucket/` for the bucket root or `s3://bucket/images/` for the logical folder. A prefix without a trailing slash matches any key beginning with those characters. On a prefix-restricted connection, the bucket-root URI scans the connection's configured prefix. `du --json` reports operation `object.du` with `bucket`, the effective `prefix` (empty for a bucket-wide scan), `sizeBytes`, `files`, `subfolders`, and `listRequests`. Zero-byte folder markers contribute to folder counts where applicable. File and byte totals cover current objects; older versions, incomplete multipart uploads, and billed storage are outside these totals. Scans can incur LIST charges. Press Ctrl+C to cancel. Interactive progress goes to stderr and is suppressed with `--quiet`, JSON output, or redirection.
 
-**Storage analysis (development builds after 1.5.0).** `cavdeck analyze 's3://my-bucket/images/' -c prod-r2 --json` uses the same exact-prefix semantics as `du`. It returns operation `object.analyze`, current-object `sizeBytes`, `files`, `topLevelFolders`, immediate folder groups (including direct files), file types inferred from names, size and last-modified range distributions, and up to 100 largest objects. Table output lists the top 20 folder groups; JSON contains every retained group. The additive JSON fields `sizeRanges` and `ageRanges` contain fixed non-overlapping ranges, each with exact bytes and file counts, including empty ranges. Size ranges use binary units (1 KiB, 1 MiB, 10 MiB, 100 MiB, 1 GiB as exclusive upper bounds, then 1 GiB and above). Age is calculated as of scan start using 7, 30, 90 and 365 days as exclusive upper bounds, then 365 days and above; missing or future timestamps are `Unknown`. Resumed segments use the same reference time. The scanner uses one recursive LIST traversal without downloading objects or performing per-object HEAD requests. CLI advances scan segments automatically; hard safety limits of 100,000 distinct immediate folder groups or 100,000 LIST pages produce `LimitReached` rather than a complete result. Check `status` for `Completed` before treating totals as complete. Cancellation and request failures use the existing CLI error path. No historical versions, incomplete multipart uploads or billed-storage totals are included. LIST request charges may apply; results reflect observations over the scan, not a transactional snapshot.
+**Storage analysis.** `cavdeck analyze 's3://my-bucket/images/' -c prod-r2 --json` uses the same exact-prefix semantics as `du`. It returns operation `object.analyze`, current-object `sizeBytes`, `files`, `topLevelFolders`, immediate folder groups (including direct files), file types inferred from names, size and last-modified range distributions, and up to 100 largest objects. Table output lists the top 20 folder groups; JSON contains every retained group. The additive JSON fields `sizeRanges` and `ageRanges` contain fixed non-overlapping ranges, each with exact bytes and file counts, including empty ranges. Size ranges use binary units (1 KiB, 1 MiB, 10 MiB, 100 MiB, 1 GiB as exclusive upper bounds, then 1 GiB and above). Age is calculated as of scan start using 7, 30, 90 and 365 days as exclusive upper bounds, then 365 days and above; missing or future timestamps are `Unknown`. Resumed segments use the same reference time. The scanner uses one recursive LIST traversal without downloading objects or performing per-object HEAD requests. CLI advances scan segments automatically; hard safety limits of 100,000 distinct immediate folder groups or 100,000 LIST pages produce `LimitReached` rather than a complete result. Check `status` for `Completed` before treating totals as complete. Cancellation and request failures use the existing CLI error path. No historical versions, incomplete multipart uploads or billed-storage totals are included. LIST request charges may apply; results reflect observations over the scan, not a transactional snapshot.
 
 **Search:** Default `--match name` is a case-insensitive filename substring match. `--match key-prefix` matches a **case-sensitive full key prefix** within the requested scope. Search returns bounded segments (up to 20 list requests, 20,000 scanned objects, 2,000 matches, or a 20-second budget per segment). If `complete` is `false`, continue with `nextPageToken` and identical search inputs. Large search tokens can be local checkpoints under `%LOCALAPPDATA%\CavdeckData\cli\search`; keep those files until the search is complete.
 
@@ -310,6 +311,22 @@ if ($page.data.nextPageToken) {
 ```
 
 This fetches at most two pages. A complete listing requires repeating until `nextPageToken` is null.
+
+### Analyze storage usage
+
+```powershell
+# Inspect a bucket's storage distribution:
+cavdeck analyze 's3://assets/' -c prod-r2
+
+# Analyze a logical folder and save a JSON report:
+$report = cavdeck analyze 's3://assets/images/' -c prod-r2 --json --no-input
+if ($LASTEXITCODE -ne 0) { throw 'Storage analysis failed' }
+$result = $report | ConvertFrom-Json
+if ($result.data.status -ne 'Completed') { throw 'Storage analysis is incomplete' }
+$report | Set-Content '.\storage-analysis.json' -Encoding UTF8
+```
+
+Use a read-only connection where possible. Large scans can generate LIST request charges. A successful command may return an incomplete report at a safety limit, so check `data.status` before using totals in scripts.
 
 ### Upload a file or folder
 

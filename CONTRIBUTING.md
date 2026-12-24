@@ -31,7 +31,7 @@ dotnet build Cavdeck.sln -c Release --no-restore
 dotnet test Cavdeck.sln -c Release --no-build
 ```
 
-Manually verify affected behavior. Builds and unit tests do **not** replace checks against real storage providers or an installed release. The [CI workflow](.github/workflows/ci.yml) restores, builds, and tests for every PR and main push. Full installer packaging and installation checks run only for manually dispatched CI runs, reducing hosted Runner usage.
+Manually verify affected behavior. Builds and unit tests do **not** replace checks against real storage providers or an installed release. The [CI workflow](.github/workflows/ci.yml) restores, builds, tests, packages, and smoke-tests the installers and CLI for every PR, `main` push, and manual run.
 
 ### Documentation screenshots
 
@@ -82,7 +82,7 @@ For user-visible behavior, limitations, and cross-connection copy safeguards, se
 
 ## Release validation
 
-Release preparation and publication are maintainer responsibilities. The [CI workflow](.github/workflows/ci.yml) builds and tests each PR and `main` push; manually triggered CI runs also package and smoke-test installers. Passing CI does not prove compatibility with real storage providers or safe behavior after installation.
+Release preparation and publication are maintainer responsibilities. The [CI workflow](.github/workflows/ci.yml) builds, tests, packages, and smoke-tests installers for each PR, `main` push, and manual run. Passing CI does not prove compatibility with real storage providers or safe behavior after installation.
 
 ### Package rehearsal
 

@@ -53,7 +53,7 @@ Manual release testing covers installed builds, AWS S3/R2/MinIO interoperability
 
 See [release validation](../CONTRIBUTING.md#release-validation). Passing CI does not prove installer trust or provider compatibility.
 
-### Storage Analyzer release gate (1.6)
+### Storage Analyzer release gate
 
 Run the complete Windows suite at least three times without rebuilding between
 runs; record each result, including skipped tests. This is a stability check,
@@ -96,7 +96,7 @@ Compare the CLI response's `data` with the GUI report. Record provider, build,
 request count and PASS/FAIL/BLOCKED for every row outside source control.
 Never treat skipped provider tests or a green ordinary CI as live acceptance.
 
-### 1.6 desktop polish acceptance
+### Desktop usability acceptance
 
 - Windows app tests run serially within their assembly because WPF WindowChrome and property descriptor caches are shared across STA hosts. The collection owning the shared WPF Application runs last, before its one-time shutdown. Other test assemblies keep their normal execution settings.
 - With an existing JSON or CSV report, a failed export must leave the original intact; successful export includes the chosen filename in the status and leaves no temporary sibling files.
