@@ -11,5 +11,6 @@ public interface IApplicationActivityGate
     IDisposable? TryAcquireUpdateLease();
     void MarkUpdatePending(string targetVersion);
     void ClearUpdatePending();
-    void ReconcileUpdatePending(string currentVersion, bool hasPendingUpdate);
+    // True only when a persisted update target matches the running version and is reconciled.
+    bool ReconcileUpdatePending(string currentVersion, bool hasPendingUpdate);
 }

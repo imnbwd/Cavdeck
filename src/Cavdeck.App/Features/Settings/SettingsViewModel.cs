@@ -2,7 +2,6 @@ using System.Windows.Input;
 using System.Windows;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using Cavdeck.App.Controls;
 using Cavdeck.App.Features.Diagnostics;
 using Cavdeck.App.Features.Updates;
@@ -74,6 +73,7 @@ public sealed class SettingsViewModel : ViewModelBase
         OpenDocumentationCommand = new RelayCommand(_ => OpenExternalResource(AboutResource.Documentation));
         ReportIssueCommand = new RelayCommand(_ => OpenExternalResource(AboutResource.ReportIssue));
         OpenLicenseCommand = new RelayCommand(_ => OpenExternalResource(AboutResource.License));
+        OpenWhatsNewCommand = new RelayCommand(_ => OpenWhatsNew());
         ChooseDownloadDirectoryCommand = CreateAsyncCommand(_ => ChooseDownloadDirectoryAsync());
         _state.ExplorerDisplayChanged += (_, _) => RefreshExplorerChoices();
         Texts.PropertyChanged += (_, _) => RefreshLabels();
@@ -138,6 +138,7 @@ public sealed class SettingsViewModel : ViewModelBase
     public ICommand OpenDocumentationCommand { get; }
     public ICommand ReportIssueCommand { get; }
     public ICommand OpenLicenseCommand { get; }
+    public ICommand OpenWhatsNewCommand { get; }
     public string? ResourceStatus => _resourceOpenFailed ? Texts["About_OpenLinkFailed"] : null;
     public ICommand ChooseDownloadDirectoryCommand { get; }
     public IReadOnlyList<int> ConcurrencyChoices { get; } = [1, 2, 3, 4, 6, 8];
@@ -487,10 +488,7 @@ public sealed class SettingsViewModel : ViewModelBase
         UpdateStatus.Failed => Texts["Update_Failed"],
         _ => Texts["Update_Idle"]
     };
-    public string VersionText => string.Format(Texts["About_VersionFormat"],
-        typeof(SettingsViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
-            .InformationalVersion.Split('+')[0] ??
-        typeof(SettingsViewModel).Assembly.GetName().Version?.ToString() ?? "—");
+    public string VersionText => string.Format(Texts["About_VersionFormat"], WhatsNewService.CurrentVersionText);
     public string? UpdateDiagnostic => _updates.Diagnostic;
     public string? SaveError => _saveError;
 
@@ -570,6 +568,12 @@ public sealed class SettingsViewModel : ViewModelBase
         RefreshGlobalHotkeyStatus();
         if (_saveError is not null)
             ShowSaveError();
+    }
+
+    private void OpenWhatsNew()
+    {
+        _resourceOpenFailed = !WhatsNewService.OpenChangelog(Texts, _toasts);
+        OnPropertyChanged(nameof(ResourceStatus));
     }
 
     private void OpenExternalResource(AboutResource resource)

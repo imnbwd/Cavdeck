@@ -21,6 +21,10 @@
   <data name="Scaffold_Description" xml:space="preserve"><value>已接入主题切换、实时多语言、MVVM 与 Velopack 更新边界。连接与传输功能尚待开发。</value></data>
   <data name="Update_NoticeAvailableTitle" xml:space="preserve"><value>发现 Cavdeck 新版本</value></data>
   <data name="Update_NoticeReadyTitle" xml:space="preserve"><value>Cavdeck 更新已就绪</value></data>
+  <data name="WhatsNew_UpdateCompleted" xml:space="preserve"><value>已更新至 Cavdeck {0}</value></data>
+  <data name="WhatsNew_Description" xml:space="preserve"><value>查看此版本的新功能和改进。</value></data>
+  <data name="WhatsNew_ViewChanges" xml:space="preserve"><value>更新内容</value></data>
+  <data name="WhatsNew_OpenInBrowser" xml:space="preserve"><value>在浏览器中打开更新日志</value></data>
   <data name="Update_ViewDetails" xml:space="preserve"><value>查看更新</value></data>
   <data name="Update_TrayAvailable" xml:space="preserve"><value>发现新版本：{0}</value></data>
   <data name="Update_TrayReady" xml:space="preserve"><value>更新已就绪：{0}</value></data>

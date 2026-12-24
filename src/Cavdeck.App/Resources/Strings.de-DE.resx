@@ -21,6 +21,10 @@
   <data name="Scaffold_Description" xml:space="preserve"><value>Designwechsel, sofortige Sprachumschaltung, MVVM und eine Velopack-Aktualisierungsschnittstelle sind eingerichtet. Speicherverbindungen und Übertragungen sind geplant, aber noch nicht implementiert.</value></data>
   <data name="Update_NoticeAvailableTitle" xml:space="preserve"><value>Cavdeck-Update verfügbar</value></data>
   <data name="Update_NoticeReadyTitle" xml:space="preserve"><value>Cavdeck-Update bereit</value></data>
+  <data name="WhatsNew_UpdateCompleted" xml:space="preserve"><value>Cavdeck auf {0} aktualisiert</value></data>
+  <data name="WhatsNew_Description" xml:space="preserve"><value>Neue Funktionen und Verbesserungen dieser Version ansehen.</value></data>
+  <data name="WhatsNew_ViewChanges" xml:space="preserve"><value>Neuerungen</value></data>
+  <data name="WhatsNew_OpenInBrowser" xml:space="preserve"><value>Versionshinweise im Browser öffnen</value></data>
   <data name="Update_ViewDetails" xml:space="preserve"><value>Update anzeigen</value></data>
   <data name="Update_TrayAvailable" xml:space="preserve"><value>Update verfügbar: {0}</value></data>
   <data name="Update_TrayReady" xml:space="preserve"><value>Update bereit: {0}</value></data>

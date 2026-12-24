@@ -21,6 +21,10 @@
   <data name="Scaffold_Description" xml:space="preserve"><value>Theme switching, live localization, MVVM and a Velopack update boundary are wired. Storage connections and transfers are planned, not yet implemented.</value></data>
   <data name="Update_NoticeAvailableTitle" xml:space="preserve"><value>Cavdeck update available</value></data>
   <data name="Update_NoticeReadyTitle" xml:space="preserve"><value>Cavdeck update ready</value></data>
+  <data name="WhatsNew_UpdateCompleted" xml:space="preserve"><value>Cavdeck updated to {0}</value></data>
+  <data name="WhatsNew_Description" xml:space="preserve"><value>View new features and improvements in this version.</value></data>
+  <data name="WhatsNew_ViewChanges" xml:space="preserve"><value>What's new</value></data>
+  <data name="WhatsNew_OpenInBrowser" xml:space="preserve"><value>Open the release notes in your browser</value></data>
   <data name="Update_ViewDetails" xml:space="preserve"><value>View update</value></data>
   <data name="Update_TrayAvailable" xml:space="preserve"><value>Update available: {0}</value></data>
   <data name="Update_TrayReady" xml:space="preserve"><value>Update ready: {0}</value></data>

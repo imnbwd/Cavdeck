@@ -17,7 +17,8 @@ public sealed class AboutPageTests
         var attrs = string.Join(" ", tab.DescendantsAndSelf().Attributes().Select(a => a.Value));
         foreach (var name in new[] { "CheckUpdatesCommand", "CopyDiagnosticCommand", "OpenLogsCommand",
                      "OpenProjectPageCommand", "OpenDocumentationCommand", "ReportIssueCommand",
-                     "OpenLicenseCommand", "About_PrivacySummary", "About_LicenseSummary" })
+                     "OpenLicenseCommand", "OpenWhatsNewCommand", "WhatsNew_ViewChanges",
+                     "About_PrivacySummary", "About_LicenseSummary" })
             Assert.Contains(name, attrs);
         Assert.DoesNotContain("http://", attrs);
         Assert.DoesNotContain("https://", attrs);

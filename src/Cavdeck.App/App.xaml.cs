@@ -111,7 +111,7 @@ public partial class App : System.Windows.Application
 #else
             RegisterServices();
 #endif
-            ReconcileUpdateActivity();
+            var updateStartup = ReconcileUpdateActivity();
 
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
@@ -224,6 +224,11 @@ public partial class App : System.Windows.Application
 
             ShowConfigurationRecoveryNotice(window, settingsStore, connectionCatalog, connections);
             _services.GetRequiredService<UpdateNoticeService>().Start();
+#if !DEBUG
+            // A local, non-blocking notice; never activate the window or check the website.
+            if (updateStartup.Installed)
+                _services.GetRequiredService<WhatsNewService>().Start(window, updateStartup.CompletedUpdate);
+#endif
             _ = _services.GetRequiredService<UpdateCoordinator>().CheckOnStartupAsync();
             // Defer non-critical disk maintenance until the main window is visible and startup work is complete.
             StartPreviewCacheCleanup();
@@ -263,30 +268,34 @@ public partial class App : System.Windows.Application
         });
     }
 
-    private void ReconcileUpdateActivity()
+    private (bool Installed, bool CompletedUpdate) ReconcileUpdateActivity()
     {
+        var installed = false;
         try
         {
             var updateState = Services.GetRequiredService<IUpdateService>().GetLocalState();
             // If Velopack cannot read its local state, keep the marker and fail closed.
             if (updateState.Status == UpdateStatus.Failed)
-                return;
+                return (false, false);
 
+            installed = updateState.Status is UpdateStatus.Idle or UpdateStatus.Downloaded;
             var processPath = Environment.ProcessPath;
             if (string.IsNullOrWhiteSpace(processPath))
-                return;
+                return (installed, false);
 
             var currentVersion = FileVersionInfo.GetVersionInfo(processPath).ProductVersion;
             if (string.IsNullOrWhiteSpace(currentVersion))
-                return;
+                return (installed, false);
 
-            Services.GetRequiredService<IApplicationActivityGate>().ReconcileUpdatePending(
+            var completed = Services.GetRequiredService<IApplicationActivityGate>().ReconcileUpdatePending(
                 currentVersion, updateState.Status == UpdateStatus.Downloaded);
+            return (installed, completed);
         }
         catch (Exception ex)
         {
             // Coordination recovery must not prevent the Desktop from starting.
             DiagnosticLog.Current.Queue("update-coordination", ex);
+            return (installed, false);
         }
     }
 
@@ -360,6 +369,7 @@ public partial class App : System.Windows.Application
         registrations.AddSingleton<IUpdateService, VelopackUpdateService>();
         registrations.AddSingleton<UpdateCoordinator>();
         registrations.AddSingleton<UpdateNoticeService>();
+        registrations.AddSingleton<WhatsNewService>();
         registrations.AddSingleton<IUpdateCoordinator>(sp => sp.GetRequiredService<UpdateCoordinator>());
         registrations.AddSingleton<ShellViewModel>();
         registrations.AddSingleton<ShellWindow>();

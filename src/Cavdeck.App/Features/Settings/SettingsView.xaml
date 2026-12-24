@@ -469,8 +469,17 @@
                 <TextBlock Text="Cavdeck" Style="{StaticResource TextTitle}"/>
                 <TextBlock Text="{Binding Texts[About_Description]}" Style="{StaticResource TextCaption}"
                            Margin="0,4,0,0" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding VersionText}" Style="{StaticResource TextCaption}"
-                           Margin="0,8,0,0"/>
+                <WrapPanel Margin="0,4,0,0">
+                  <TextBlock Text="{Binding VersionText}" Style="{StaticResource TextCaption}"
+                             VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <Button Content="{Binding Texts[WhatsNew_ViewChanges]}"
+                          Command="{Binding OpenWhatsNewCommand}"
+                          Style="{StaticResource GhostButton}"
+                          Foreground="{DynamicResource AccentBrush}"
+                          ToolTip="{Binding Texts[WhatsNew_OpenInBrowser]}"
+                          AutomationProperties.Name="{Binding Texts[WhatsNew_ViewChanges]}"
+                          AutomationProperties.HelpText="{Binding Texts[WhatsNew_OpenInBrowser]}"/>
+                </WrapPanel>
               </StackPanel>
             </Grid>
           </Border>
