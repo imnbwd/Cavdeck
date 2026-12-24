@@ -1,3 +1,4 @@
+using System.IO;
 using Cavdeck.Domain.Transfers;
 
 namespace Cavdeck.App.Features.Transfers;
@@ -7,6 +8,10 @@ public enum TransferStatusFilter { All, Running, Queued, Paused, Failed, Complet
 
 internal static class TransferViewRules
 {
+    internal static bool CanRevealDownload(TransferKind kind, TransferState state, bool skipped, string? localPath) =>
+        kind == TransferKind.Download && state == TransferState.Completed && !skipped &&
+        !string.IsNullOrWhiteSpace(localPath) && Path.IsPathFullyQualified(localPath);
+
     internal static bool Matches(TransferState state, bool history, TransferStatusFilter filter)
     {
         var inTab = history

@@ -1050,4 +1050,11 @@ Repair the file and retry before changing connections.</value></data>
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>Current objects only; no historical versions or unfinished uploads. Requests may incur charges.</value></data>
   <data name="Analysis_ScopeSummary" xml:space="preserve"><value>Current objects only · Requests may incur charges</value></data>
   <data name="Analysis_ScopeDetails" xml:space="preserve"><value>Scan scope and charges</value></data>
+  <data name="Analysis_CopySummary" xml:space="preserve"><value>Copy summary</value></data>
+  <data name="Analysis_ExportHint" xml:space="preserve"><value>Export the full scanned report, including scope and status. The current filter does not affect the export.</value></data>
+  <data name="Analysis_EmptyScope" xml:space="preserve"><value>No files or folders to display.</value></data>
+  <data name="Analysis_EmptyFiles" xml:space="preserve"><value>No files in this scope.</value></data>
+  <data name="Analysis_NoMatchingResults" xml:space="preserve"><value>No matching results. Change or clear the filter.</value></data>
+  <data name="Transfer_RevealDownload" xml:space="preserve"><value>Show in File Explorer</value></data>
+  <data name="Transfer_DownloadFileMissing" xml:space="preserve"><value>The downloaded file is no longer available.</value></data>
 </root>

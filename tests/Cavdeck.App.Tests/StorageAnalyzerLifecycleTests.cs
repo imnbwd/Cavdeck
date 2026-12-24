@@ -107,6 +107,24 @@ public sealed class StorageAnalyzerLifecycleTests(WpfApplicationTestHost host)
                 Assert.False(Button(window, "ContinueButton").IsEnabled);
                 Assert.False(Button(window, "BackButton").IsEnabled);
 
+                var folders = (DataGrid)window.FindName("FolderGrid");
+                var filter = (TextBox)window.FindName("FilterInput");
+                folders.SelectedIndex = 0;
+                Assert.True(Button(window, "OpenButton").IsEnabled);
+                Click(window, "CountMetric");
+                Assert.NotNull(folders.SelectedItem);
+                Assert.True(Button(window, "OpenButton").IsEnabled);
+
+                filter.Text = "does-not-match";
+                await WaitUntil(() => ((TextBlock)window.FindName("FolderEmptyText")).IsVisible);
+                Assert.Null(folders.SelectedItem);
+                Assert.False(Button(window, "OpenButton").IsEnabled);
+                filter.Clear();
+                await WaitUntil(() => folders.Items.Count > 0);
+                Assert.Null(folders.SelectedItem);
+                Assert.False(((TextBlock)window.FindName("FolderEmptyText")).IsVisible);
+                Assert.Equal(1, provider.Requests);
+
                 var directory = Directory.CreateTempSubdirectory("cavdeck-analysis-");
                 try
                 {
@@ -119,6 +137,7 @@ public sealed class StorageAnalyzerLifecycleTests(WpfApplicationTestHost host)
                     });
                     Assert.True(File.Exists(report));
                     Assert.Contains(texts["Analysis_Exported"], ((TextBlock)window.FindName("StatusText")).Text);
+                    Assert.Contains("report.json", ((TextBlock)window.FindName("StatusText")).Text);
                     Assert.True(Button(window, "ExportButton").IsEnabled);
                     Assert.False(Button(window, "ContinueButton").IsEnabled);
                     Assert.False(Button(window, "BackButton").IsEnabled);

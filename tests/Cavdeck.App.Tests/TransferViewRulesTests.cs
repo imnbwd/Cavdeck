@@ -7,6 +7,17 @@ namespace Cavdeck.App.Tests;
 public sealed class TransferViewRulesTests
 {
     [Theory]
+    [InlineData(TransferKind.Download, TransferState.Completed, false, @"C:\Downloads\file.txt", true)]
+    [InlineData(TransferKind.Download, TransferState.Completed, true, @"C:\Downloads\file.txt", false)]
+    [InlineData(TransferKind.Download, TransferState.Running, false, @"C:\Downloads\file.txt", false)]
+    [InlineData(TransferKind.Upload, TransferState.Completed, false, @"C:\Downloads\file.txt", false)]
+    [InlineData(TransferKind.Download, TransferState.Completed, false, "file.txt", false)]
+    [InlineData(TransferKind.Download, TransferState.Completed, false, null, false)]
+    public void Reveal_is_only_available_for_completed_non_skipped_local_downloads(
+        TransferKind kind, TransferState state, bool skipped, string? path, bool expected) =>
+        Assert.Equal(expected, TransferViewRules.CanRevealDownload(kind, state, skipped, path));
+
+    [Theory]
     [InlineData(TransferState.Queued, TransferStatusFilter.Queued, true)]
     [InlineData(TransferState.WaitingRetry, TransferStatusFilter.Queued, true)]
     [InlineData(TransferState.Running, TransferStatusFilter.Running, true)]

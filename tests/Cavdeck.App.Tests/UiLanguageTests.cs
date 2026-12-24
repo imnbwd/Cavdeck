@@ -3,6 +3,7 @@ using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Windows.Controls;
 using System.Windows.Markup;
+using System.Windows.Threading;
 using Cavdeck.App.Controls;
 using Cavdeck.App.Localization;
 using Xunit;
@@ -20,10 +21,11 @@ public sealed class UiLanguageTests
 
         var thread = new Thread(() =>
         {
+            AppWindow? window = null;
             try
             {
                 var texts = new LocalizationService();
-                var window = new AppWindow();
+                window = new AppWindow();
                 window.UseTexts(texts);
 
                 var content = new TextBlock { Text = "设置 Settings" };
@@ -44,8 +46,17 @@ public sealed class UiLanguageTests
             }
             finally
             {
-                CultureInfo.DefaultThreadCurrentCulture = previousDefaultCulture;
-                CultureInfo.DefaultThreadCurrentUICulture = previousDefaultUiCulture;
+                try
+                {
+                    window?.Close();
+                    Dispatcher.CurrentDispatcher.InvokeShutdown();
+                }
+                catch (Exception exception) { failure ??= exception; }
+                finally
+                {
+                    CultureInfo.DefaultThreadCurrentCulture = previousDefaultCulture;
+                    CultureInfo.DefaultThreadCurrentUICulture = previousDefaultUiCulture;
+                }
             }
         });
 

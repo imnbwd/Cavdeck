@@ -3,7 +3,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Cavdeck.App.Controls"
                     Title="{Binding Texts[Analysis_Title]}"
-                    Style="{StaticResource AppWindowStyle}"
+                    Style="{StaticResource AppWindowStyle}" PreviewKeyDown="Analyzer_PreviewKeyDown"
                     Width="1100" Height="760" MinWidth="760" MinHeight="560"
                     WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
                     UseLayoutRounding="True" SnapsToDevicePixels="True">
@@ -144,9 +144,9 @@
                 Visibility="Collapsed" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
         <Button x:Name="StopButton" Content="{Binding Texts[Explorer_CancelScan]}" Click="Stop_Click"
                 Visibility="Collapsed" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
-        <Button x:Name="CopyButton" Content="{Binding Texts[FolderProperties_Copy]}" Click="Copy_Click"
+        <Button x:Name="CopyButton" Content="{Binding Texts[Analysis_CopySummary]}" Click="Copy_Click"
                 IsEnabled="False" Style="{StaticResource GhostButton}" Margin="0,0,6,0"/>
-        <Button x:Name="ExportButton" Content="{Binding Texts[Analysis_Export]}" Click="Export_Click"
+        <Button x:Name="ExportButton" Content="{Binding Texts[Analysis_Export]}" ToolTip="{Binding Texts[Analysis_ExportHint]}" Click="Export_Click"
                 IsEnabled="False" Style="{StaticResource GhostButton}" Margin="0"/>
       </WrapPanel>
     </Grid>
@@ -230,6 +230,9 @@
                 <DataGridTextColumn x:Name="FolderValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="100" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
+            <TextBlock x:Name="FolderEmptyText" Grid.Row="1" Style="{StaticResource AnalysisLabel}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" TextWrapping="Wrap"
+                       TextAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
             <Border x:Name="FolderLimitPanel" Grid.Row="2" Style="{StaticResource AnalysisTableFooter}" Visibility="Collapsed">
               <TextBlock x:Name="FolderLimitText" Style="{StaticResource AnalysisFooterText}"/>
             </Border>
@@ -246,6 +249,9 @@
                 <DataGridTextColumn x:Name="TypeValueColumn" Binding="{Binding Value, Mode=OneWay}" Width="90" SortMemberPath="SortValue" ElementStyle="{StaticResource AnalysisNumericText}" HeaderStyle="{StaticResource AnalysisNumericHeader}" CellStyle="{StaticResource AnalysisNumericCell}"/>
               </DataGrid.Columns>
             </DataGrid>
+            <TextBlock x:Name="TypeEmptyText" Grid.Row="1" Style="{StaticResource AnalysisLabel}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" TextWrapping="Wrap"
+                       TextAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
             <Border Grid.Row="2" Style="{StaticResource AnalysisTableFooter}">
               <TextBlock Text="{Binding Texts[Analysis_TypeHint]}" Style="{StaticResource AnalysisFooterText}"/>
             </Border>
@@ -313,6 +319,9 @@
               <DataGridTextColumn x:Name="ModifiedColumn" Binding="{Binding Modified, Mode=OneWay}" Width="190" SortMemberPath="LastModified"/>
             </DataGrid.Columns>
           </DataGrid>
+            <TextBlock x:Name="LargestEmptyText" Grid.Row="0" Style="{StaticResource AnalysisLabel}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" TextWrapping="Wrap"
+                       TextAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
           <Border x:Name="LargestCountPanel" Grid.Row="1" Style="{StaticResource AnalysisTableFooter}" Visibility="Collapsed">
             <TextBlock x:Name="LargestCountText" Style="{StaticResource AnalysisFooterText}"/>
           </Border>

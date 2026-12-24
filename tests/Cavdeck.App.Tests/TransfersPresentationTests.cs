@@ -22,7 +22,8 @@ public sealed class TransfersPresentationTests
                 "Transfer_ConcurrencySaveFailed", "Transfer_ActionFailed",
                 "Transfer_BatchProgress", "Transfer_ClearFailed",
                 "Transfer_ClearHistory", "Transfer_RemoveRecord",
-                "Transfer_FailureCategory", "Transfer_ErrorCode", "Transfer_CopyFailure"
+                "Transfer_FailureCategory", "Transfer_ErrorCode", "Transfer_CopyFailure",
+                "Transfer_RevealDownload", "Transfer_DownloadFileMissing"
             })
                 Assert.False(string.IsNullOrWhiteSpace(resourceManager.GetString(key, locale)));
         }
@@ -45,6 +46,11 @@ public sealed class TransfersPresentationTests
             (string?)concurrency.Attribute("SelectedItem"));
         Assert.Equal("{Binding Texts[Transfer_ConcurrencyHelp]}",
             (string?)concurrency.Attribute("ToolTip"));
+
+        var reveal = Assert.Single(document.Descendants(), element =>
+            ((string?)element.Attribute("Command"))?.Contains("RevealDownloadCommand") == true);
+        Assert.Contains("CanRevealDownload", (string?)reveal.Attribute("Visibility"));
+        Assert.Contains("Transfer_RevealDownload", (string?)reveal.Attribute("AutomationProperties.Name"));
 
         var progress = document.Descendants().Where(element =>
             element.Name.LocalName == "ProgressBar").ToArray();

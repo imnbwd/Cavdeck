@@ -121,11 +121,15 @@ public sealed class PlacesPageViewModel : ViewModelBase, IDisposable
     {
         var connections = _connections().ToDictionary(item => item.Id);
         var source = IsFavorites ? _library.Favorites : _library.Recent;
+        var previous = Selected?.Place;
         Selected = null;
         Items.Clear();
         foreach (var place in source)
             if (connections.TryGetValue(place.ConnectionId, out var connection))
                 Items.Add(new PlaceRow(place, connection, !IsFavorites, _texts));
+        if (previous is not null)
+            Selected = Items.FirstOrDefault(row => row.Place.ConnectionId == previous.ConnectionId &&
+                row.Place.Bucket == previous.Bucket && row.Place.Prefix == previous.Prefix);
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(HasItems));
         OnPropertyChanged(nameof(ShowClear));
