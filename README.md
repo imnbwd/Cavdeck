@@ -39,7 +39,7 @@ Browse buckets, drag and drop files, manage transfers, and preview content witho
 - **Inspect folder properties.** Calculate current-object size, file count, and logical subfolder count on demand, including bucket roots and multi-selection. Cancel large scans or copy completed results.
 - **Analyze storage space.** Inspect folder and file-type distributions, compare size and last-modified ranges, explore a treemap, and filter the 100 largest current objects or scanned folder groups. Open results in Explorer or drill into a folder. Analysis runs on demand with cancellation, explicit continuation, short-lived in-memory reuse and JSON or CSV export. (Available in builds after v1.5.0.) A complete report may be reused for up to five minutes (four scopes in memory, at most 10,000 groups per cached report); Rescan always refreshes. The treemap shows at most 24 leading groups plus an aggregate of remaining positive groups. Filters never issue new LIST requests and do not alter report totals. CSV includes scope, timestamps and status on every row; spreadsheet-like names are escaped to prevent formula execution. Use JSON for exact object keys.
 - **Browse and organize.** Explore buckets with tabs and breadcrumbs, switch between detailed lists and icon views, and quickly find objects with sorting and search. Create folders or text files, rename objects, and remove items with confirmation.
-- **Manage transfers.** Upload files or folders by dragging and dropping, and download individual objects or entire folders. Monitor concurrent transfers, including progress, pause, resume, retry, and failure details.
+- **Manage transfers.** Upload files or folders by dragging and dropping, and download individual objects or entire folders. Monitor concurrent transfers, including progress, pause, resume, retry, and failure details. In 1.6 builds, reveal successfully downloaded files directly in Windows File Explorer.
 - **Copy and move files.** Use familiar clipboard shortcuts or **Copy to…** to work within or across connections and buckets. Choose **Skip**, **Keep Both**, or **Overwrite** for conflicts, and track cross-connection operations in **Transfers**.
 - **Preview and edit.** Preview text, images, PDFs, audio, and video in Cavdeck. Browse image thumbnails, zoom and pan photos, navigate between images, or play media with familiar controls. Edit text with overwrite safeguards, inspect object details, and create sharing links where supported.
 - **Work with confidence.** Configure read-only access or restrict a connection to a bucket or key prefix. Review confirmations before destructive operations, with additional verification for cross-connection moves.
@@ -99,6 +99,12 @@ Use least-privilege credentials and read-only mode when you do not need to modif
 - S3 folders are **object-key prefixes**, not real directories.
 - Renaming, moving, or deleting a folder can affect many objects. Review the confirmation details before proceeding.
 - Broader searches may require additional requests and continuation.
+
+### Storage analysis (1.6 builds)
+
+- Right-click a bucket or folder and choose **Analyze storage**. For a bucket root, confirm the initial scan; folder scans start automatically unless a complete cached report is available.
+- Switch between overview, treemap, detailed distributions and largest files. In Overview and Largest files, press **Ctrl+F** to filter the observed results, **Esc** to clear the filter, or **Enter** on a selected table row to locate it in Cavdeck.
+- **Copy summary** copies the scope, totals and scan status. **Export report** saves the full scanned report, not just visible or filtered rows. Check the scan status before interpreting partial totals.
 
 ### Copying and moving across connections
 

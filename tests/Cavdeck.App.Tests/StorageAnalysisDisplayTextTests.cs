@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Resources;
 using Cavdeck.App.Features.StorageAnalysis;
 using Cavdeck.App.Localization;
+using Cavdeck.Application.Analysis;
 using Xunit;
 
 namespace Cavdeck.App.Tests;
@@ -9,6 +10,19 @@ namespace Cavdeck.App.Tests;
 public sealed class StorageAnalysisDisplayTextTests
 {
     private static readonly ResourceManager Strings = new("Cavdeck.App.Resources.Strings", typeof(LocalizationService).Assembly);
+
+    [Theory]
+    [InlineData(AnalysisStatus.Completed, 0, 0, "Empty")]
+    [InlineData(AnalysisStatus.Completed, 3, 0, "Analysis_NoMatchingResults")]
+    [InlineData(AnalysisStatus.Completed, 3, 1, null)]
+    [InlineData(AnalysisStatus.Ready, 0, 0, null)]
+    [InlineData(AnalysisStatus.Scanning, 0, 0, null)]
+    [InlineData(AnalysisStatus.Cancelled, 0, 0, null)]
+    [InlineData(AnalysisStatus.LimitReached, 0, 0, null)]
+    [InlineData(AnalysisStatus.Failed, 0, 0, null)]
+    public void Empty_messages_never_claim_partial_reports_are_empty(
+        AnalysisStatus status, int available, int visible, string? expected) =>
+        Assert.Equal(expected, StorageAnalysisDisplayText.EmptyListKey(status, available, visible, "Empty"));
 
     [Theory]
     [InlineData(0, "0.0%")]

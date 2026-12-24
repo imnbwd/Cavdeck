@@ -1,10 +1,15 @@
 using System.Globalization;
+using Cavdeck.Application.Analysis;
 
 namespace Cavdeck.App.Features.StorageAnalysis;
 
 // Display-only formatting. Scan totals and exported values remain unchanged.
 internal static class StorageAnalysisDisplayText
 {
+    internal static string? EmptyListKey(AnalysisStatus status, int available, int visible, string emptyKey) =>
+        status != AnalysisStatus.Completed || visible != 0 ? null :
+        available == 0 ? emptyKey : "Analysis_NoMatchingResults";
+
     public static string FormatShare(double percent, CultureInfo culture) =>
         percent > 0 && percent < 0.1
             ? "<" + 0.001.ToString("P1", culture)

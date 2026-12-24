@@ -296,6 +296,14 @@
                     <Path Style="{StaticResource IconGlyph}" Data="{StaticResource IconClose}"/>
                   </Button>
                   <Button Style="{StaticResource IconButton}" Width="32" Height="32" MinWidth="32" MinHeight="32"
+                          Command="{Binding DataContext.Transfers.RevealDownloadCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                          CommandParameter="{Binding Id}"
+                          ToolTip="{Binding DataContext.Texts[Transfer_RevealDownload], RelativeSource={RelativeSource AncestorType=ListBox}}"
+                          AutomationProperties.Name="{Binding DataContext.Texts[Transfer_RevealDownload], RelativeSource={RelativeSource AncestorType=ListBox}}"
+                          Visibility="{Binding CanRevealDownload, Converter={StaticResource BoolVis}}">
+                    <Path Style="{StaticResource IconGlyph}" Data="{StaticResource IconFolder}"/>
+                  </Button>
+                  <Button Style="{StaticResource IconButton}" Width="32" Height="32" MinWidth="32" MinHeight="32"
                           Command="{Binding DataContext.Transfers.RemoveRecordCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                           CommandParameter="{Binding Id}"
                           ToolTip="{Binding DataContext.Texts[Transfer_RemoveRecord], RelativeSource={RelativeSource AncestorType=ListBox}}"

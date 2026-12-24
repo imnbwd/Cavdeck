@@ -1046,4 +1046,11 @@
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>現在のオブジェクトのみ。過去のバージョンや未完了のアップロードは除外。リクエストには料金がかかる場合があります。</value></data>
   <data name="Analysis_ScopeSummary" xml:space="preserve"><value>現在のオブジェクトのみ・リクエストは有料の場合あり</value></data>
   <data name="Analysis_ScopeDetails" xml:space="preserve"><value>スキャン範囲と料金の説明</value></data>
+  <data name="Analysis_CopySummary" xml:space="preserve"><value>概要をコピー</value></data>
+  <data name="Analysis_ExportHint" xml:space="preserve"><value>範囲とステータスを含むスキャン結果全体をエクスポートします。現在のフィルターはエクスポートに影響しません。</value></data>
+  <data name="Analysis_EmptyScope" xml:space="preserve"><value>表示するファイルやフォルダーがありません。</value></data>
+  <data name="Analysis_EmptyFiles" xml:space="preserve"><value>この範囲にファイルがありません。</value></data>
+  <data name="Analysis_NoMatchingResults" xml:space="preserve"><value>一致する結果がありません。フィルターを変更またはクリアしてください。</value></data>
+  <data name="Transfer_RevealDownload" xml:space="preserve"><value>エクスプローラーで表示</value></data>
+  <data name="Transfer_DownloadFileMissing" xml:space="preserve"><value>ダウンロードしたファイルが見つかりません。</value></data>
 </root>

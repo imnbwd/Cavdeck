@@ -1050,4 +1050,11 @@
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>仅统计当前对象，不含历史版本或未完成的上传。请求可能产生费用。</value></data>
   <data name="Analysis_ScopeSummary" xml:space="preserve"><value>仅当前对象 · 请求可能计费</value></data>
   <data name="Analysis_ScopeDetails" xml:space="preserve"><value>扫描范围与费用说明</value></data>
+  <data name="Analysis_CopySummary" xml:space="preserve"><value>复制摘要</value></data>
+  <data name="Analysis_ExportHint" xml:space="preserve"><value>导出完整的已扫描报告，包括范围和状态。当前筛选条件不影响导出。</value></data>
+  <data name="Analysis_EmptyScope" xml:space="preserve"><value>没有可显示的文件或文件夹。</value></data>
+  <data name="Analysis_EmptyFiles" xml:space="preserve"><value>当前范围没有文件。</value></data>
+  <data name="Analysis_NoMatchingResults" xml:space="preserve"><value>没有匹配的结果，请修改或清除筛选条件。</value></data>
+  <data name="Transfer_RevealDownload" xml:space="preserve"><value>在文件资源管理器中显示</value></data>
+  <data name="Transfer_DownloadFileMissing" xml:space="preserve"><value>下载的文件已不存在或无法访问。</value></data>
 </root>

@@ -44,6 +44,7 @@ public partial class StorageAnalyzerWindow : AppWindow
     private CancellationTokenSource? _operation;
     private StorageAnalysisProgress? _progress;
     private string? _errorKey, _invalidatedKey, _exportStatusKey;
+    private string? _exportedPath;
     private StorageFailure? _failure;
     private bool _byCount, _closeAfterScan, _closed, _exporting;
 
@@ -127,6 +128,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         window._cached = false;
         window._history.Clear();
         window._exportStatusKey = null;
+        window._exportedPath = null;
         window.RenderResult();
         window.UpdateControls();
     }
@@ -162,6 +164,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         }
         _errorKey = null;
         _exportStatusKey = null;
+        _exportedPath = null;
         _failure = null;
         using var operation = new CancellationTokenSource();
         _operation = operation;
@@ -265,7 +268,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         ModifiedColumn.Header = Texts["Analysis_Modified"];
         UpdateFilterPrompt();
         UpdateChoiceStyles();
-        RenderResult();
+        RenderResult(preserveSelection: true);
         UpdateControls();
     }
 
@@ -323,9 +326,10 @@ public partial class StorageAnalyzerWindow : AppWindow
         : f.Prefix[_result!.Prefix.Length..], f.Prefix, f.IsRootObjects, f.SizeBytes, f.Files)
         with { FullPath = ObjectLayout.ObjectUri(_result!.Bucket, f.Prefix) };
 
-    private void RenderResult()
+    private void RenderResult(bool preserveSelection = false)
     {
         if (_closed) return;
+        var previousMap = preserveSelection ? _mapSelection : null;
         FolderValueColumn.Header = TypeValueColumn.Header = SizeRangeValueColumn.Header = AgeRangeValueColumn.Header =
             Texts[_byCount ? "Analysis_ByCount" : "Analysis_BySize"];
         if (_result is not { } result)
@@ -337,12 +341,14 @@ public partial class StorageAnalyzerWindow : AppWindow
             FolderLimitPanel.Visibility = Visibility.Collapsed;
             LargestCountPanel.Visibility = Visibility.Collapsed;
             LargestCountText.Text = "";
+            FolderEmptyText.Visibility = TypeEmptyText.Visibility = LargestEmptyText.Visibility = Visibility.Collapsed;
             _mapRows = [];
         }
         else
         {
             ShowTotals(result.SizeBytes, result.Files, result.TopLevelFolders);
-            RenderLists();
+            RenderLists(preserveSelection);
+            SetEmptyState(TypeEmptyText, result, result.FileTypes.Count, result.FileTypes.Count, "Analysis_EmptyFiles");
             TypeGrid.ItemsSource = result.FileTypes.OrderByDescending(f => _byCount ? f.Files : f.SizeBytes)
                 .Select(f => Row(Texts["Analysis_Type_" + f.Type], "", false, f.SizeBytes, f.Files)).ToArray();
             SizeRangeGrid.ItemsSource = result.SizeRanges.Select(f => Row(Texts["Analysis_Size_" + f.Range],
@@ -351,14 +357,19 @@ public partial class StorageAnalyzerWindow : AppWindow
                 "", false, f.SizeBytes, f.Files)).ToArray();
             _mapRows = BuildMapRows(result);
         }
-        _mapSelection = null;
+        _mapSelection = previousMap is null ? null : _mapRows.FirstOrDefault(row => SameFolder(row, previousMap));
         RenderMap();
         UpdateSelection();
     }
 
-    private void RenderLists()
+    private static bool SameFolder(DistributionRow left, DistributionRow right) =>
+        left.IsRootObjects == right.IsRootObjects && string.Equals(left.Prefix, right.Prefix, StringComparison.Ordinal);
+
+    private void RenderLists(bool preserveSelection = true)
     {
         if (_result is not { } result) return;
+        var oldFolder = preserveSelection ? FolderGrid.SelectedItem as DistributionRow : null;
+        var oldFile = preserveSelection ? LargestGrid.SelectedItem as FileRow : null;
         var query = FilterInput.Text;
         bool Matches(string name) => query.Length == 0 || name.Contains(query, StringComparison.OrdinalIgnoreCase);
         var folders = result.Folders.Where(f => Matches(f.Prefix) ||
@@ -366,6 +377,8 @@ public partial class StorageAnalyzerWindow : AppWindow
         var visible = folders.OrderByDescending(f => _byCount ? f.Files : f.SizeBytes)
             .ThenBy(f => f.Prefix, StringComparer.Ordinal).Take(VisibleFoldersLimit).Select(FolderRow).ToArray();
         FolderGrid.ItemsSource = visible;
+        FolderGrid.SelectedItem = oldFolder is null ? null : visible.FirstOrDefault(row => SameFolder(row, oldFolder));
+        SetEmptyState(FolderEmptyText, result, result.Folders.Count, visible.Length, "Analysis_EmptyScope");
         FolderLimitPanel.Visibility = folders.Length > VisibleFoldersLimit || query.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         FolderLimitText.Text = query.Length == 0
             ? string.Format(Texts["Analysis_FolderLimit"], visible.Length, folders.Length)
@@ -373,9 +386,18 @@ public partial class StorageAnalyzerWindow : AppWindow
         var largest = result.LargestFiles.Where(f => Matches(f.Key)).Select(f => new FileRow(f.Key, f.SizeBytes, f.LastModified,
             ExplorerText.FormatBytes(f.SizeBytes), f.LastModified.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))).ToArray();
         LargestGrid.ItemsSource = largest;
+        LargestGrid.SelectedItem = oldFile is null ? null : largest.FirstOrDefault(row => string.Equals(row.Key, oldFile.Key, StringComparison.Ordinal));
+        SetEmptyState(LargestEmptyText, result, result.LargestFiles.Count, largest.Length, "Analysis_EmptyFiles");
         LargestCountPanel.Visibility = Visibility.Visible;
         LargestCountText.Text = string.Format(Texts["Analysis_FilterLargest"], largest.Length, result.LargestFiles.Count, result.Files);
         UpdateSelection();
+    }
+
+    private void SetEmptyState(TextBlock label, StorageAnalysisResult result, int available, int visible, string emptyKey)
+    {
+        var key = StorageAnalysisDisplayText.EmptyListKey(result.Status, available, visible, emptyKey);
+        label.Text = key is null ? "" : Texts[key];
+        label.Visibility = key is null || _operation is not null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void Filter_Changed(object sender, TextChangedEventArgs args)
@@ -404,6 +426,30 @@ public partial class StorageAnalyzerWindow : AppWindow
     {
         FilterInput.Clear();
         FilterInput.Focus();
+    }
+
+    private void Analyzer_PreviewKeyDown(object sender, KeyEventArgs args)
+    {
+        if (args.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control &&
+            FilterInput.IsVisible && FilterInput.IsEnabled)
+        {
+            FilterInput.Focus();
+            FilterInput.SelectAll();
+            args.Handled = true;
+        }
+        else if (args.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None &&
+            FilterInput.IsVisible && FilterInput.IsEnabled && FilterInput.Text.Length > 0)
+        {
+            ClearFilter_Click(sender, args);
+            args.Handled = true;
+        }
+        else if (args.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && OpenButton.IsEnabled &&
+            ((_mode == ViewMode.Overview && FolderGrid.IsKeyboardFocusWithin) ||
+             (_mode == ViewMode.Largest && LargestGrid.IsKeyboardFocusWithin)) && IsRowSource(args.OriginalSource))
+        {
+            args.Handled = true;
+            OpenSelected();
+        }
     }
 
     private void Filter_KeyDown(object sender, KeyEventArgs args)
@@ -545,24 +591,36 @@ public partial class StorageAnalyzerWindow : AppWindow
         UpdateClearFilter();
         BackButton.Visibility = _history.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         BackButton.IsEnabled = valid && !running && !_exporting && _history.Count > 0;
+        StatusText.ToolTip = null;
         if (!valid) StatusText.Text = Texts[_invalidatedKey!];
         else if (running) RenderProgress();
         else if (_errorKey is not null)
             StatusText.Text = Texts[_errorKey] + (_failure is null ? "" : " · " + ExplorerText.FailureTitle(Texts, _failure));
         else if (_result is { } r)
-            StatusText.Text = string.Format(Texts[r.Status switch
-            {
-                AnalysisStatus.Completed => "Analysis_Completed",
-                AnalysisStatus.LimitReached when r.CanContinue => "Analysis_LimitedContinue",
-                AnalysisStatus.LimitReached => "Analysis_Limited",
-                AnalysisStatus.Cancelled => "Analysis_Cancelled",
-                _ => "Analysis_FailedReport"
-            }], RequestText(r.ListRequests), r.FinishedAt.ToLocalTime(), DurationText(r.FinishedAt - r.StartedAt));
+            StatusText.Text = FormatReportStatus(r);
         else StatusText.Text = Texts["Analysis_Ready"];
         if (valid && !running && _cached) StatusText.Text += " · " + Texts["Analysis_Cached"];
-        if (valid && !running && _exportStatusKey is not null) StatusText.Text += " · " + Texts[_exportStatusKey];
+        if (valid && !running && _exportStatusKey is not null)
+        {
+            StatusText.Text += " · " + Texts[_exportStatusKey];
+            if (_exportedPath is { } path)
+            {
+                StatusText.Text += " · " + Path.GetFileName(path);
+                StatusText.ToolTip = PathTooltip(StatusText.Text + "\n" + path);
+            }
+        }
         UpdateSelection();
     }
+
+    private string FormatReportStatus(StorageAnalysisResult r) =>
+        string.Format(Texts[r.Status switch
+        {
+            AnalysisStatus.Completed => "Analysis_Completed",
+            AnalysisStatus.LimitReached when r.CanContinue => "Analysis_LimitedContinue",
+            AnalysisStatus.LimitReached => "Analysis_Limited",
+            AnalysisStatus.Cancelled => "Analysis_Cancelled",
+            _ => "Analysis_FailedReport"
+        }], RequestText(r.ListRequests), r.FinishedAt.ToLocalTime(), DurationText(r.FinishedAt - r.StartedAt));
 
     // Cached/partial reports, automatic scans and failed scans retain the existing result/status view.
     internal static bool ShouldShowReadyState(AnalysisStatus status, bool hasResult, bool running,
@@ -616,8 +674,8 @@ public partial class StorageAnalyzerWindow : AppWindow
     private void Map_Click(object sender, RoutedEventArgs args) => SetMode(ViewMode.Map);
     private void Breakdown_Click(object sender, RoutedEventArgs args) => SetMode(ViewMode.Breakdown);
     private void Largest_Click(object sender, RoutedEventArgs args) => SetMode(ViewMode.Largest);
-    private void SizeMetric_Click(object sender, RoutedEventArgs args) { if (!_byCount) return; _byCount = false; RenderResult(); SetMode(_mode); }
-    private void CountMetric_Click(object sender, RoutedEventArgs args) { if (_byCount) return; _byCount = true; RenderResult(); SetMode(_mode); }
+    private void SizeMetric_Click(object sender, RoutedEventArgs args) { if (!_byCount) return; _byCount = false; RenderResult(preserveSelection: true); SetMode(_mode); }
+    private void CountMetric_Click(object sender, RoutedEventArgs args) { if (_byCount) return; _byCount = true; RenderResult(preserveSelection: true); SetMode(_mode); }
 
     private void SelectionChanged(object sender, SelectionChangedEventArgs args) => UpdateSelection();
     private DistributionRow? SelectedFolder() => _mode switch
@@ -687,9 +745,9 @@ public partial class StorageAnalyzerWindow : AppWindow
         Owner?.Activate();
     }
 
-    private static bool IsRowDoubleClick(MouseButtonEventArgs args)
+    private static bool IsRowSource(object? originalSource)
     {
-        if (args.OriginalSource is not DependencyObject source) return false;
+        if (originalSource is not DependencyObject source) return false;
         for (var node = source; node is Visual; node = VisualTreeHelper.GetParent(node))
         {
             if (node is DataGridRow) return true;
@@ -698,9 +756,9 @@ public partial class StorageAnalyzerWindow : AppWindow
         return false;
     }
     private void Folder_DoubleClick(object sender, MouseButtonEventArgs args)
-    { if (IsRowDoubleClick(args)) OpenSelected(); }
+    { if (IsRowSource(args.OriginalSource)) OpenSelected(); }
     private void File_DoubleClick(object sender, MouseButtonEventArgs args)
-    { if (IsRowDoubleClick(args)) OpenSelected(); }
+    { if (IsRowSource(args.OriginalSource)) OpenSelected(); }
 
     private void CopyPath_Click(object sender, RoutedEventArgs args)
     { if (CopyPathButton.IsEnabled && Selection() is { } selected) _copy(ObjectLayout.ObjectUri(_session.Bucket, selected.Key)); }
@@ -728,6 +786,7 @@ public partial class StorageAnalyzerWindow : AppWindow
         _progress = null;
         _errorKey = null;
         _exportStatusKey = null;
+        _exportedPath = null;
         _failure = null;
         FilterInput.Clear();
         ScopeText.Text = ObjectLayout.ObjectUri(_session.Bucket, _session.Prefix);
@@ -743,7 +802,7 @@ public partial class StorageAnalyzerWindow : AppWindow
             Texts["FolderProperties_TotalSize"] + ": " + ExplorerText.FormatBytes(r.SizeBytes),
             Texts["FolderProperties_Files"] + ": " + r.Files.ToString("N0"),
             Texts["Analysis_TopLevelFolders"] + ": " + r.TopLevelFolders.ToString("N0"),
-            StatusText.Text, Texts["FolderProperties_Hint"]));
+            FormatReportStatus(r) + (_cached ? " · " + Texts["Analysis_Cached"] : ""), Texts["FolderProperties_Hint"]));
     }
 
     private async void Export_Click(object sender, RoutedEventArgs args) => await ExportAsync(() =>
@@ -751,7 +810,8 @@ public partial class StorageAnalyzerWindow : AppWindow
         var dialog = new SaveFileDialog
         {
             Title = Texts["Analysis_Export"], Filter = Texts["Analysis_JsonFilter"] + "|" + Texts["Analysis_CsvFilter"],
-            AddExtension = true, FileName = "storage-analysis"
+            AddExtension = true, FileName = _result is { } report
+                ? StorageAnalysisReportFile.DefaultName(report.Bucket, report.Prefix, report.FinishedAt) : "storage-analysis"
         };
         return dialog.ShowDialog(this) == true ? (dialog.FileName, dialog.FilterIndex == 2) : null;
     });
@@ -761,24 +821,25 @@ public partial class StorageAnalyzerWindow : AppWindow
         if (!ExportButton.IsEnabled || _result is not { } r) return;
         _exporting = true;
         _exportStatusKey = null;
+        _exportedPath = null;
         UpdateControls();
         try
         {
             if (chooseFile() is not { } target || _closed || _invalidatedKey is not null) return;
-            if (target.Csv)
+            await Task.Run(() => StorageAnalysisReportFile.WriteAtomic(target.FileName, stream =>
             {
-                await Task.Run(() =>
+                if (target.Csv)
                 {
-                    using var writer = new StreamWriter(target.FileName, false, new UTF8Encoding(true));
+                    using var writer = new StreamWriter(stream, new UTF8Encoding(true), 1024, leaveOpen: true);
                     StorageAnalysisCsv.Write(writer, r);
-                });
-            }
-            else
-            {
-                var json = await Task.Run(() => JsonSerializer.Serialize(r,
-                    new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }));
-                await File.WriteAllTextAsync(target.FileName, json);
-            }
+                }
+                else
+                {
+                    JsonSerializer.Serialize(stream, r,
+                        new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true });
+                }
+            }));
+            _exportedPath = Path.GetFullPath(target.FileName);
             _exportStatusKey = "Analysis_Exported";
         }
         catch (Exception)

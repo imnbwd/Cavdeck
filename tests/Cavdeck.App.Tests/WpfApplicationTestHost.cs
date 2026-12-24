@@ -8,8 +8,8 @@ using WpfApplication = System.Windows.Application;
 
 namespace Cavdeck.App.Tests;
 
-// xUnit runs non-parallel collections after parallel ones. Only this collection
-// creates an Application, so detached resource/STA tests never see its resources.
+// Only this collection creates an Application. The assembly collection orderer
+// runs it last; serialization protects WPF's shared caches across STA hosts.
 [CollectionDefinition(WpfApplicationCollection.Name, DisableParallelization = true)]
 public sealed class WpfApplicationCollection : ICollectionFixture<WpfApplicationTestHost>
 {

@@ -1046,4 +1046,11 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>Nur aktuelle Objekte, ohne frühere Versionen oder unvollständige Uploads. Anfragen können Kosten verursachen.</value></data>
   <data name="Analysis_ScopeSummary" xml:space="preserve"><value>Nur aktuelle Objekte · Anfragen ggf. kostenpflichtig</value></data>
   <data name="Analysis_ScopeDetails" xml:space="preserve"><value>Scan-Umfang und mögliche Kosten</value></data>
+  <data name="Analysis_CopySummary" xml:space="preserve"><value>Zusammenfassung kopieren</value></data>
+  <data name="Analysis_ExportHint" xml:space="preserve"><value>Den vollständigen Scanbericht mit Bereich und Status exportieren. Der aktuelle Filter wirkt sich nicht auf den Export aus.</value></data>
+  <data name="Analysis_EmptyScope" xml:space="preserve"><value>Keine Dateien oder Ordner zum Anzeigen.</value></data>
+  <data name="Analysis_EmptyFiles" xml:space="preserve"><value>Keine Dateien in diesem Bereich.</value></data>
+  <data name="Analysis_NoMatchingResults" xml:space="preserve"><value>Keine passenden Ergebnisse. Ändern oder löschen Sie den Filter.</value></data>
+  <data name="Transfer_RevealDownload" xml:space="preserve"><value>Im Datei-Explorer anzeigen</value></data>
+  <data name="Transfer_DownloadFileMissing" xml:space="preserve"><value>Die heruntergeladene Datei ist nicht mehr verfügbar.</value></data>
 </root>

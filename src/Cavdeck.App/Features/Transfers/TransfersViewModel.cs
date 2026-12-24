@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.IO;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
@@ -105,6 +107,7 @@ public sealed class TransfersViewModel : ViewModelBase
         ClearFailedCommand = new RelayCommand(_ => _ = ClearHistoryAsync(TransferHistoryScope.Failed));
         ClearFinishedCommand = new RelayCommand(_ => _ = ClearHistoryAsync(TransferHistoryScope.Finished));
         CopyFailureCommand = new RelayCommand(CopyFailure);
+        RevealDownloadCommand = new RelayCommand(RevealDownload);
         ToggleBatchCommand = new RelayCommand(parameter =>
         {
             if (parameter is Guid id && _batchRows.TryGetValue(id, out var batch))
@@ -169,6 +172,7 @@ public sealed class TransfersViewModel : ViewModelBase
     public ICommand ClearFailedCommand { get; }
     public ICommand ClearFinishedCommand { get; }
     public ICommand CopyFailureCommand { get; }
+    public ICommand RevealDownloadCommand { get; }
     public ICommand ToggleBatchCommand { get; }
     public ICommand ToggleDetailsCommand { get; }
     public ICommand ShowActiveCommand { get; }
@@ -710,6 +714,34 @@ public sealed class TransfersViewModel : ViewModelBase
         });
     }
 
+    private void RevealDownload(object? parameter)
+    {
+        if (parameter is not Guid id || _engine.TryCurrent(id) is not { } job ||
+            !TransferViewRules.CanRevealDownload(job.Kind, job.State, job.Skipped, job.LocalPath))
+            return;
+        try
+        {
+            var path = Path.GetFullPath(job.LocalPath!);
+            if (!File.Exists(path))
+            {
+                _toasts.Show(new ToastRequest { Title = _texts["Transfer_DownloadFileMissing"], Tone = ToastTone.Information });
+                return;
+            }
+            // Reveal the downloaded file in Windows Explorer, never execute it.
+            using var process = Process.Start(new ProcessStartInfo
+            {
+                FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
+                Arguments = "/select,\"" + path + "\"",
+                UseShellExecute = false
+            });
+        }
+        catch (Exception error)
+        {
+            DiagnosticLog.Current.Queue("transfer", error);
+            _toasts.Show(new ToastRequest { Title = _texts["Transfer_ActionFailed"], Tone = ToastTone.Error });
+        }
+    }
+
     private void CopyFailure(object? parameter)
     {
         if (parameter is not Guid id || _engine.TryCurrent(id) is not { Failure: { } failure } job)
@@ -914,6 +946,7 @@ public sealed class TransferRowViewModel : ViewModelBase
     public bool CanResume => _job.State == TransferState.Paused;
     public bool CanRetry => _job.State == TransferState.Failed;
     public bool CanCancel => _job.IsOpen;
+    public bool CanRevealDownload => TransferViewRules.CanRevealDownload(_job.Kind, _job.State, _job.Skipped, _job.LocalPath);
     public bool CanRemoveRecord => TransferHistoryRules.CanRemove(
         _job, TransferHistoryScope.Single, _job.Id);
     public string FailureCategory => _job.Failure?.Kind.ToString() ?? nameof(TransferFailureKind.Unknown);
@@ -960,6 +993,7 @@ public sealed class TransferRowViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanRetry));
         OnPropertyChanged(nameof(CanCancel));
         OnPropertyChanged(nameof(CanRemoveRecord));
+        OnPropertyChanged(nameof(CanRevealDownload));
         OnPropertyChanged(nameof(FailureCategory));
         OnPropertyChanged(nameof(FailureCode));
         OnPropertyChanged(nameof(FailureAttempts));

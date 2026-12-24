@@ -89,6 +89,11 @@ public sealed class AppWindowFullscreenTests
         {
             try { action(); }
             catch (Exception error) { failure = error; }
+            finally
+            {
+                try { Dispatcher.CurrentDispatcher.InvokeShutdown(); }
+                catch (Exception error) { failure ??= error; }
+            }
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
