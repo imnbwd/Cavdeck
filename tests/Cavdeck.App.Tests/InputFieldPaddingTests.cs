@@ -1,4 +1,7 @@
+using System.Windows;
+using System.Windows.Controls;
 using System.Xml.Linq;
+using Cavdeck.App.Controls;
 using Xunit;
 
 namespace Cavdeck.App.Tests;
@@ -37,7 +40,9 @@ public sealed class InputFieldPaddingTests
             var placeholder = template.Descendants(Wpf + "TextBlock").Single(element =>
                 (string?)element.Attribute(Xaml + "Name") == "Placeholder");
 
-            Assert.Equal("{TemplateBinding Padding}", (string?)contentHost.Attribute("Margin"));
+            // WPF forwards Padding to the ScrollViewer automatically. A margin
+            // would add the same inset a second time for the actual text.
+            Assert.Null(contentHost.Attribute("Margin"));
             Assert.Equal("{TemplateBinding Padding}", (string?)placeholder.Attribute("Margin"));
         }
     }
@@ -60,4 +65,79 @@ public sealed class InputFieldPaddingTests
     private static string? SetterValue(XElement owner, string property) =>
         (string?)owner.Elements(Wpf + "Setter").Single(setter =>
             (string?)setter.Attribute("Property") == property).Attribute("Value");
+}
+
+[Collection(WpfApplicationCollection.Name)]
+public sealed class InputFieldVisualPaddingTests(WpfApplicationTestHost host)
+{
+    [Theory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void Native_text_inset_matches_placeholder_for_default_and_custom_padding(string theme)
+    {
+        host.Run(theme, _ =>
+        {
+            Control[] fields =
+            [
+                new TextBox(),
+                new TextBox { Padding = new Thickness(30, 0, 34, 0) },
+                new TextBox { AcceptsReturn = true },
+                new PasswordBox(),
+                new PasswordBox { Padding = new Thickness(30, 0, 34, 0) }
+            ];
+            var panel = new StackPanel();
+            foreach (var field in fields)
+            {
+                field.Focusable = false;
+                InputAssist.SetPlaceholder(field, "Example");
+                panel.Children.Add(field);
+            }
+
+            var window = new Window
+            {
+                Content = panel, Width = 360, Height = 340,
+                ShowActivated = false, ShowInTaskbar = false
+            };
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+
+                foreach (var field in fields)
+                {
+                    var contentHost = Assert.IsType<ScrollViewer>(field.Template.FindName("PART_ContentHost", field));
+                    var placeholder = Assert.IsType<TextBlock>(field.Template.FindName("Placeholder", field));
+                    Assert.Equal(Visibility.Visible, placeholder.Visibility);
+                    Assert.Equal(new Thickness(0), contentHost.Margin);
+                    Assert.Equal(field.Padding, contentHost.Padding);
+
+                    var presenter = Assert.IsType<ScrollContentPresenter>(
+                        contentHost.Template.FindName("PART_ScrollContentPresenter", contentHost));
+                    var placeholderX = placeholder.TranslatePoint(new Point(), field).X;
+                    var contentX = presenter.TranslatePoint(new Point(), field).X;
+                    var expectedX = field.BorderThickness.Left + field.Padding.Left;
+                    Assert.InRange(Math.Abs(placeholderX - expectedX), 0, 1);
+                    Assert.InRange(Math.Abs(contentX - placeholderX), 0, 1);
+
+                    if (field is TextBox textBox)
+                    {
+                        textBox.Text = "Example";
+                        window.UpdateLayout();
+                        var firstCharacter = textBox.GetRectFromCharacterIndex(0);
+                        Assert.False(firstCharacter.IsEmpty);
+                        // Native text formatting can include a small glyph/caret inset.
+                        Assert.InRange(Math.Abs(firstCharacter.X - placeholderX), 0, 4);
+                    }
+                    else if (field is PasswordBox passwordBox)
+                    {
+                        passwordBox.Password = "example";
+                        window.UpdateLayout();
+                        Assert.Equal(Visibility.Collapsed, placeholder.Visibility);
+                        Assert.InRange(Math.Abs(presenter.TranslatePoint(new Point(), field).X - placeholderX), 0, 1);
+                    }
+                }
+            }
+            finally { window.Close(); }
+        });
+    }
 }

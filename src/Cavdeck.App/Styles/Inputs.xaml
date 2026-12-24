@@ -34,9 +34,9 @@
                   CornerRadius="{DynamicResource RadiusSmall}"
                   SnapsToDevicePixels="True">
             <Grid>
+              <!-- WPF forwards the control Padding to PART_ContentHost itself. -->
               <ScrollViewer x:Name="PART_ContentHost"
                             Focusable="False"
-                            Margin="{TemplateBinding Padding}"
                             VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                             HorizontalScrollBarVisibility="Hidden"
                             VerticalScrollBarVisibility="Hidden"/>
@@ -98,9 +98,9 @@
                   CornerRadius="{DynamicResource RadiusSmall}"
                   SnapsToDevicePixels="True">
             <Grid>
+              <!-- WPF forwards the control Padding to PART_ContentHost itself. -->
               <ScrollViewer x:Name="PART_ContentHost"
                             Focusable="False"
-                            Margin="{TemplateBinding Padding}"
                             VerticalAlignment="Center"/>
               <TextBlock x:Name="Placeholder"
                          Text="{Binding Path=(controls:InputAssist.Placeholder), RelativeSource={RelativeSource TemplatedParent}}"
