@@ -117,9 +117,10 @@ The script requires a clean `main` checkout matching `origin/main`, rejects inva
 1. Inspect Git history, release assets, and screenshots for secrets or private data. Review transitive licenses and redistributed notices using [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 2. Protect `main`, configure release approvals where supported, and verify the private vulnerability-reporting path described in [SECURITY.md](SECURITY.md) before publishing the repository.
 3. Validate AWS S3, Cloudflare R2, and MinIO behavior with disposable buckets and least-privilege credentials. Keep sensitive test evidence outside source control.
-4. Test both installers and a **two-version upgrade** in a clean VM. Confirm that connections, settings, favorites, and transfer history survive, and that active transfers or unsaved work cannot be interrupted unsafely.
+4. Test both installers and a **two-version upgrade** in a clean VM. Confirm that connections, settings, favorites, and transfer history survive, and that active transfers or unsaved work cannot be interrupted unsafely. Verify the What's New notice appears once after an upgrade, not on a fresh installation, and that About opens the installed version's changelog.
 5. Verify downloaded installer SHA-256 checksums, the stable update feed, and all required third-party notices. Clearly disclose that installers are unsigned; checksums do not establish publisher identity.
-6. Publish the reviewed draft manually only after these checks pass. Publishing a stable release makes it available to installed clients through the official GitHub update feed.
+6. Verify the matching release changelog on `cavdeck.com/{locale}/changelog/{version}` in all supported languages before publishing, since the desktop What's New links use those paths.
+7. Publish the reviewed draft manually only after these checks pass. Publishing a stable release makes it available to installed clients through the official GitHub update feed.
 
 ## Licensing
 

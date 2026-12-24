@@ -48,6 +48,8 @@ public sealed class UserPreferences
     public bool CheckForUpdates { get; set; } = true;
     public bool DownloadUpdatesInBackground { get; set; } = true;
     public string UpdateChannel { get; set; } = "stable";
+    // Highest installed version already handled by the post-update notice.
+    public string? LastWhatsNewHandledVersion { get; set; }
     public int MaxConcurrentTransfers { get; set; } = 3;
     // In-app completed/skipped transfer toasts; errors always remain visible.
     public bool NotifyTransferCompletion { get; set; } = true;

@@ -62,6 +62,9 @@ public sealed class ApplicationActivityGateTests
             }
 
             Assert.Throws<ApplicationUpdateInProgressException>(() => gate.AcquireCliLease());
+            // A matched target with no remaining package is also a successful update.
+            Assert.True(gate.ReconcileUpdatePending("1.2.3", hasPendingUpdate: false));
+            using var cli = gate.AcquireCliLease();
         }
         finally
         {
@@ -82,10 +85,11 @@ public sealed class ApplicationActivityGateTests
                 gate.MarkUpdatePending("1.2.3");
             }
 
-            gate.ReconcileUpdatePending("1.2.2", hasPendingUpdate: true);
+            Assert.False(gate.ReconcileUpdatePending("1.2.2", hasPendingUpdate: true));
             Assert.Throws<ApplicationUpdateInProgressException>(() => gate.AcquireCliLease());
 
-            gate.ReconcileUpdatePending("1.2.3.0+commit", hasPendingUpdate: true);
+            Assert.True(gate.ReconcileUpdatePending("1.2.3.0+commit", hasPendingUpdate: true));
+            Assert.False(gate.ReconcileUpdatePending("1.2.3", hasPendingUpdate: false));
             using var cli = gate.AcquireCliLease();
         }
         finally
@@ -107,7 +111,7 @@ public sealed class ApplicationActivityGateTests
                 gate.MarkUpdatePending("1.2.3");
             }
 
-            gate.ReconcileUpdatePending("1.2.2", hasPendingUpdate: false);
+            Assert.False(gate.ReconcileUpdatePending("1.2.2", hasPendingUpdate: false));
             using var cli = gate.AcquireCliLease();
         }
         finally

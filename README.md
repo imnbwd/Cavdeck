@@ -158,7 +158,7 @@ Cavdeck connects directly to your configured storage endpoints and stores creden
   - **Transfer history and recovery data:** `%LOCALAPPDATA%\CavdeckData\`
   - **Diagnostic logs:** `%LOCALAPPDATA%\CavdeckData\Logs\`. Preview-related temporary files may contain object names or paths; review them before sharing.
 - **File operations:** Confirm destructive changes and use appropriate backups and least-privilege credentials. Provider permissions remain authoritative.
-- **Updates:** Installed releases can check the official GitHub Releases feed automatically or on demand and optionally download updates in the background. Applying an update requires confirmation and is blocked while unfinished transfers remain. Builds run from source do not use this update flow.
+- **Updates:** Installed releases can check the official GitHub Releases feed automatically or on demand and optionally download updates in the background. Applying an update requires confirmation and is blocked while unfinished transfers remain. Builds run from source do not use this update flow. After an installed release is updated, a one-time What's New notification links to the corresponding website changelog, which is also available from Settings → About.
 - **Diagnostics:** Logs stay local unless you share them. Review logs and screenshots before reporting issues.
 
 Do not include credentials, private object names, file contents, or presigned links in public reports. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).

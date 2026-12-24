@@ -108,19 +108,21 @@ public sealed class FileApplicationActivityGate : IApplicationActivityGate
         File.Delete(markerPath);
     }
 
-    public void ReconcileUpdatePending(string currentVersion, bool hasPendingUpdate)
+    public bool ReconcileUpdatePending(string currentVersion, bool hasPendingUpdate)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(currentVersion);
         using var updateLease = TryAcquireUpdateLease();
         if (updateLease is null)
-            return;
+            return false;
 
         var pendingVersion = ReadPendingUpdateVersion();
         if (pendingVersion is null)
-            return;
+            return false;
 
-        if (!hasPendingUpdate || VersionsEqual(pendingVersion, currentVersion))
+        var completed = VersionsEqual(pendingVersion, currentVersion);
+        if (!hasPendingUpdate || completed)
             ClearUpdatePending();
+        return completed;
     }
 
     private bool HasPendingUpdateMarker()

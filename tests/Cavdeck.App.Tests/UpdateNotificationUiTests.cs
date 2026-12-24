@@ -21,7 +21,9 @@ public sealed class UpdateNotificationUiTests
         var names = new[]
         {
             "Update_NoticeAvailableTitle", "Update_NoticeReadyTitle",
-            "Update_ViewDetails", "Update_TrayAvailable", "Update_TrayReady"
+            "Update_ViewDetails", "Update_TrayAvailable", "Update_TrayReady",
+            "WhatsNew_UpdateCompleted", "WhatsNew_Description",
+            "WhatsNew_ViewChanges", "WhatsNew_OpenInBrowser"
         };
         foreach (var resource in new[] { "Strings.resx", "Strings.zh-CN.resx",
                      "Strings.ja-JP.resx", "Strings.de-DE.resx" })

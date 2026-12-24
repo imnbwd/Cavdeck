@@ -19,6 +19,7 @@ public sealed class JsonSettingsStoreTests
             await File.WriteAllTextAsync(path, json);
             var preferences = await new JsonSettingsStore(path).LoadAsync();
             Assert.Equal(expected, preferences.WindowCloseBehavior);
+            Assert.Null(preferences.LastWhatsNewHandledVersion);
         }
         finally
         {
@@ -37,11 +38,13 @@ public sealed class JsonSettingsStoreTests
             await store.SaveAsync(new UserPreferences
             {
                 WindowCloseBehavior = WindowCloseBehavior.MinimizeToTray,
-                MaxConcurrentTransfers = 6
+                MaxConcurrentTransfers = 6,
+                LastWhatsNewHandledVersion = "1.7.0"
             });
             var loaded = await store.LoadAsync();
             Assert.Equal(WindowCloseBehavior.MinimizeToTray, loaded.WindowCloseBehavior);
             Assert.Equal(6, loaded.MaxConcurrentTransfers);
+            Assert.Equal("1.7.0", loaded.LastWhatsNewHandledVersion);
         }
         finally
         {
