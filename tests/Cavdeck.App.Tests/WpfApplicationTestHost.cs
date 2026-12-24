@@ -8,8 +8,8 @@ using WpfApplication = System.Windows.Application;
 
 namespace Cavdeck.App.Tests;
 
-// Only this collection creates an Application. Assembly-wide serialization also
-// protects WPF's shared caches when detached STA tests create and close windows.
+// Only this collection creates an Application. The assembly collection orderer
+// runs it last; serialization protects WPF's shared caches across STA hosts.
 [CollectionDefinition(WpfApplicationCollection.Name, DisableParallelization = true)]
 public sealed class WpfApplicationCollection : ICollectionFixture<WpfApplicationTestHost>
 {

@@ -98,7 +98,7 @@ Never treat skipped provider tests or a green ordinary CI as live acceptance.
 
 ### 1.6 desktop polish acceptance
 
-- Windows app tests run serially within their assembly because WPF WindowChrome and property descriptor caches are shared across STA hosts. Other test assemblies keep their normal execution settings.
+- Windows app tests run serially within their assembly because WPF WindowChrome and property descriptor caches are shared across STA hosts. The collection owning the shared WPF Application runs last, before its one-time shutdown. Other test assemblies keep their normal execution settings.
 - With an existing JSON or CSV report, a failed export must leave the original intact; successful export includes the chosen filename in the status and leaves no temporary sibling files.
 - Filter and metric changes preserve a selected row or treemap cell when still present. An excluded result clears selection; changing analysis scope clears it. No-match and empty-scope messages appear only for completed scans. Verify Ctrl+F, Esc and Enter, including keyboard access in both themes.
 - In Transfers history, reveal a completed, non-skipped download in Windows File Explorer; a deleted or inaccessible local file gives a non-blocking message. Uploads, skipped and incomplete transfers do not expose this action.
