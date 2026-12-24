@@ -241,6 +241,19 @@ public partial class StorageAnalyzerWindow : AppWindow
         ScopePanel.Margin = compact ? new Thickness(0, 0, 0, 6) : new Thickness(0, 0, 16, 0);
     }
 
+    // A WPF Border's CornerRadius does not clip its child. The largest-file header
+    // reaches the frame, so clip the local surface to keep its rounded corners clean.
+    private void LargestPanel_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (sender is Border panel)
+        {
+            var radius = panel.CornerRadius.TopLeft;
+            panel.Clip = new RectangleGeometry(new Rect(args.NewSize), radius, radius);
+        }
+    }
+
+    private void ScopeDetails_Click(object sender, RoutedEventArgs args) => ShowNotice("FolderProperties_Hint");
+
     private void ApplyLanguage()
     {
         FolderNameColumn.Header = Texts["Explorer_CopyToFolder"];
@@ -321,7 +334,8 @@ public partial class StorageAnalyzerWindow : AppWindow
             SizeText.ToolTip = null;
             FolderGrid.ItemsSource = TypeGrid.ItemsSource = LargestGrid.ItemsSource = null;
             SizeRangeGrid.ItemsSource = AgeRangeGrid.ItemsSource = null;
-            FolderLimitText.Visibility = Visibility.Collapsed;
+            FolderLimitPanel.Visibility = Visibility.Collapsed;
+            LargestCountPanel.Visibility = Visibility.Collapsed;
             LargestCountText.Text = "";
             _mapRows = [];
         }
@@ -352,13 +366,14 @@ public partial class StorageAnalyzerWindow : AppWindow
         var visible = folders.OrderByDescending(f => _byCount ? f.Files : f.SizeBytes)
             .ThenBy(f => f.Prefix, StringComparer.Ordinal).Take(VisibleFoldersLimit).Select(FolderRow).ToArray();
         FolderGrid.ItemsSource = visible;
-        FolderLimitText.Visibility = folders.Length > VisibleFoldersLimit || query.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        FolderLimitPanel.Visibility = folders.Length > VisibleFoldersLimit || query.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         FolderLimitText.Text = query.Length == 0
             ? string.Format(Texts["Analysis_FolderLimit"], visible.Length, folders.Length)
             : string.Format(Texts["Analysis_FilterFolders"], visible.Length, folders.Length, result.Folders.Count);
         var largest = result.LargestFiles.Where(f => Matches(f.Key)).Select(f => new FileRow(f.Key, f.SizeBytes, f.LastModified,
             ExplorerText.FormatBytes(f.SizeBytes), f.LastModified.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))).ToArray();
         LargestGrid.ItemsSource = largest;
+        LargestCountPanel.Visibility = Visibility.Visible;
         LargestCountText.Text = string.Format(Texts["Analysis_FilterLargest"], largest.Length, result.LargestFiles.Count, result.Files);
         UpdateSelection();
     }

@@ -1044,4 +1044,6 @@ Bitte reparieren Sie die Datei und versuchen Sie es erneut, bevor Sie Verbindung
   <data name="Analysis_SelectFolder" xml:space="preserve"><value>Ordner auswählen, um Aktionen anzuzeigen.</value></data>
   <data name="Analysis_SelectFile" xml:space="preserve"><value>Datei auswählen, um Aktionen anzuzeigen.</value></data>
   <data name="Analysis_ScopeHint" xml:space="preserve"><value>Nur aktuelle Objekte, ohne frühere Versionen oder unvollständige Uploads. Anfragen können Kosten verursachen.</value></data>
+  <data name="Analysis_ScopeSummary" xml:space="preserve"><value>Nur aktuelle Objekte · Anfragen ggf. kostenpflichtig</value></data>
+  <data name="Analysis_ScopeDetails" xml:space="preserve"><value>Scan-Umfang und mögliche Kosten</value></data>
 </root>
